@@ -129,12 +129,14 @@ the hop terms; it does not run a different search.
 
 | `prefer=` | key |
 |---|---|
-| `"fewest_hops"` (default) | `(flagged_hops, hops, multilingual_hops, non_specialist_hops, recency, licence_tier, pivot_rank, size, model_ids)` |
+| `"fewest_hops"` (default) | `(flagged_hops, hops, unproven_hops, multilingual_hops, non_specialist_hops, recency, licence_tier, pivot_rank, size, model_ids)` |
 | `"dedicated"` | `(flagged_hops, multilingual_hops, hops, non_specialist_hops, recency, licence_tier, pivot_rank, size, model_ids)` |
 
 Read in order, that means:
 
 1. **Hop count or dedication**, depending on the policy.
+   Under `fewest_hops`, a hop served by a specialist in `OUTRANKS_DEDICATED`
+   comes next: see "A measured specialist outranks a dedicated model" below.
 2. **A dedicated bilingual model beats a multilingual one for the same pair.**
    `en -> pt` picks `opus-mt-en-pt` over M2M100, under both policies.
 3. **Specialist provenance**: the institution that owns the language beats a
@@ -213,9 +215,9 @@ not count as "specialist" for that leg; only its claim on the language(s) the
 table names does.
 
 This is a **default policy, not a wall** - consistent with the rest of this
-module's design (see "Choosing the path yourself" below). It only ever breaks
-a tie between routes that already tied on hop count and dedicated-vs-
-multilingual status. A generalist still wins, and is still used, whenever no
+module's design (see "Choosing the path yourself" below). For a specialist
+that is not in `OUTRANKS_DEDICATED`, it only breaks a tie between routes that
+already tied on hop count and dedicated-vs-multilingual status. A generalist still wins, and is still used, whenever no
 specialist model covers the pair at all - Basque is served by MADLAD or
 M2M100 just fine when no HiTZ model is in the graph. And a hand-built `Route`
 passed to `translate(route=...)` or resolved from an explicit `models=[...]`
@@ -224,6 +226,28 @@ which model they want. The ranking is inspectable, not just applied: every
 `Hop` carries `.specialist`, `.provenance_org`, and `.release_date`, and
 `Route.specialist_hops` / `Route.n_non_specialist_hops` summarise them, so a
 caller can see *why* a route won without re-deriving it from the registry.
+
+### A measured specialist outranks a dedicated model
+
+`OUTRANKS_DEDICATED` in `linguonnx/translate/graph.py` names the specialists
+whose multilingual model scores better than the dedicated bilingual model for
+their languages. Under `fewest_hops`, a route through such a specialist beats
+a route with the same hop count through a dedicated model. Under `dedicated`,
+the dedicated model still wins.
+
+The set holds AI4Bharat. On the first 100 rows of NTREX-128, chrF:
+
+| Pair | opus-mt | IndicTrans2 dist-200M |
+|---|---:|---:|
+| `en -> hi` | 28.0 | 44.8 |
+| `hi -> en` | 39.8 | 57.1 |
+| `en -> ur` | 26.3 | 51.5 |
+| `ur -> en` | 31.5 | 62.6 |
+| `en -> mr` | 10.3 | 50.9 |
+
+TartuNLP is not in the set. Its smugri model scores lower than opus-mt for
+Estonian: `en -> et` 43.0 against 49.5, and `et -> en` 47.3 against 56.0. A
+specialist enters the set only with a measurement like this one.
 
 ### The rule behind the table, not just the table
 
