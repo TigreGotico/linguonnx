@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.8a3](https://github.com/TigreGotico/linguonnx/tree/0.26.8a3) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a2...0.26.8a3)
+
+**Merged pull requests:**
+
+- docs\(routing\): chrF for 11 more Indic pairs behind OUTRANKS\_DEDICATED [\#209](https://github.com/TigreGotico/linguonnx/pull/209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.8a2](https://github.com/TigreGotico/linguonnx/tree/0.26.8a2) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a1...0.26.8a2)
@@ -403,10 +411,6 @@
 ## [0.14.1a1](https://github.com/TigreGotico/linguonnx/tree/0.14.1a1) (2026-09-17)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.14.0a1...0.14.1a1)
-
-**Merged pull requests:**
-
-- fix: exclude orphaned onnx 1.23.0rc1 \(test dep\) [\#93](https://github.com/TigreGotico/linguonnx/pull/93) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.14.0a1](https://github.com/TigreGotico/linguonnx/tree/0.14.0a1) (2026-09-01)
 
