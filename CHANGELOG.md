@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.8a4](https://github.com/TigreGotico/linguonnx/tree/0.26.8a4) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a3...0.26.8a4)
+
+**Merged pull requests:**
+
+- chore: load the models from the Linguonnx Hugging Face org [\#211](https://github.com/TigreGotico/linguonnx/pull/211) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.8a3](https://github.com/TigreGotico/linguonnx/tree/0.26.8a3) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a2...0.26.8a3)
@@ -403,10 +411,6 @@
 ## [0.14.1a2](https://github.com/TigreGotico/linguonnx/tree/0.14.1a2) (2026-09-18)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.14.1a1...0.14.1a2)
-
-**Merged pull requests:**
-
-- test: pin opset and IR in the toy models; keep dead rows dead in log-softmax [\#95](https://github.com/TigreGotico/linguonnx/pull/95) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.14.1a1](https://github.com/TigreGotico/linguonnx/tree/0.14.1a1) (2026-09-17)
 
