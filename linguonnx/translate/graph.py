@@ -153,8 +153,9 @@ licence/size tie-breaks:
     AINA for Catalan, and so on. Lower wins, so a route where the specialist
     institution serves the specialist leg beats an otherwise-identical route
     where a generalist multilingual model does, even though both "cover" the
-    pair. This is a tie-break, not a filter: it only ever chooses between
-    routes that already tied on hop count and dedicated/multilingual status,
+    pair. This is a tie-break, not a filter: for a specialist outside
+    :data:`OUTRANKS_DEDICATED` it only chooses between routes that already
+    tied on hop count and dedicated/multilingual status,
     so a generalist is still used - and still wins - when no specialist model
     covers the pair at all, or when the caller pins ``route=``/``models=``.
     See :func:`is_specialist_for` and :data:`SPECIALIST_MAP`; the geographic
@@ -369,6 +370,14 @@ SPECIALIST_MAP: Dict[str, str] = {
     # general smugri model, and wins for `liv` even though both cover it.
     "liv": "liv4ever",
 }
+
+#: Specialists whose multilingual model a measurement shows better than the
+#: dedicated bilingual model for their languages, so under ``fewest_hops`` it
+#: outranks the dedicated one. NTREX-128, first 100 rows, chrF, opus-mt
+#: against IndicTrans2 dist-200M: en>hi 28.0/44.8, hi>en 39.8/57.1, en>ur
+#: 26.3/51.5, ur>en 31.5/62.6, en>mr 10.3/50.9. TartuNLP is not here: its
+#: smugri model scores en>et 43.0 and et>en 47.3 against 49.5 and 56.0.
+OUTRANKS_DEDICATED = frozenset({"AI4Bharat"})
 
 
 def is_specialist_for(provenance_org: Optional[str], src: str, tgt: str) -> bool:
@@ -998,7 +1007,9 @@ def _route_key(route: Route, prefer: str) -> tuple:
     if prefer == "dedicated":
         return (route.n_flagged_hops, multi, hops) + tail
     if prefer == "fewest_hops":
-        return (route.n_flagged_hops, hops, multi) + tail
+        unproven = sum(0 if hop.specialist and hop.provenance_org in OUTRANKS_DEDICATED else 1
+                       for hop in route.hops)
+        return (route.n_flagged_hops, hops, unproven, multi) + tail
     raise ValueError(
         f"unknown routing policy {prefer!r}; use 'fewest_hops' or 'dedicated'")
 

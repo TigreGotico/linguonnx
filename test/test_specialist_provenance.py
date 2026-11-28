@@ -1,8 +1,10 @@
-"""Specialist-provenance tie-break: the router prefers the institution that
-*owns* a language over a generalist that merely covers it, but only as a
-tie-break - never overriding hop count, dedicated-vs-multilingual, or an
-explicit caller-supplied route.
+"""Specialist provenance: the router prefers the institution that *owns* a
+language over a generalist that merely covers it. It never overrides hop
+count or an explicit route, and it overrides dedicated-vs-multilingual only
+for a specialist in OUTRANKS_DEDICATED.
 """
+
+from dataclasses import replace
 
 import pytest
 
@@ -141,3 +143,28 @@ def test_aina_wins_aragonese_over_nos_by_proximity():
     route = graph.route("es", "an")
     assert route.hops[0].model_id == "aina-es-an"
     assert route.hops[0].provenance_org == "Projecte AINA"
+
+
+# --- a measured specialist outranks a dedicated bilingual model ---------------
+
+INDIC = replace(generalist("indictrans2-en-indic", {"en", "hi", "ur"}, size_mb=230), provenance_org="AI4Bharat")
+OPUS_EN_HI = specialist("opus-mt-en-hi", ("en", "hi"), None, size_mb=150)
+SMUGRI = replace(generalist("m2m100-smugri", {"en", "et"}), provenance_org="TartuNLP")
+OPUS_EN_ET = specialist("opus-mt-en-et", ("en", "et"), None, size_mb=150)
+
+
+def test_a_measured_specialist_outranks_a_dedicated_model():
+    """NTREX-128 en>hi: IndicTrans2 chrF 44.8, opus-mt 28.0."""
+    graph = TranslationGraph([OPUS_EN_HI, INDIC])
+    assert graph.route("en", "hi").model_ids == ("indictrans2-en-indic",)
+
+
+def test_an_unmeasured_specialist_does_not_outrank_a_dedicated_model():
+    """NTREX-128 en>et: smugri chrF 43.0, opus-mt 49.5."""
+    graph = TranslationGraph([OPUS_EN_ET, SMUGRI])
+    assert graph.route("en", "et").model_ids == ("opus-mt-en-et",)
+
+
+def test_the_dedicated_policy_keeps_the_dedicated_model():
+    graph = TranslationGraph([OPUS_EN_HI, INDIC])
+    assert graph.route("en", "hi", prefer="dedicated").model_ids == ("opus-mt-en-hi",)
