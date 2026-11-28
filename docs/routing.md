@@ -300,7 +300,7 @@ specialist provenance have all already tied.
 "Recently published" means the **upstream** model's own creation date -
 `Capability.release_date`, sourced by hand from each institution's *source*
 repository on the Hub (`HiTZ/mt-hitz-es-eu`, `projecte-aina/...`,
-`ai4bharat/...`, and so on), never this project's own `TigreGotico` mirror.
+`ai4bharat/...`, and so on), never this project's own `Linguonnx` mirror.
 That distinction matters because it is a trap otherwise: every mirror this
 project exports gets a fresh `lastModified` the day it is exported, so if the
 mirror's own timestamp were used, re-uploading *any* model - fixing a

@@ -190,7 +190,7 @@ def test_card_language_cache_covers_every_registered_repo():
 #: multilingual base, which is what this test is for; it is not authoritative
 #: everywhere.
 _CARD_IS_NOT_THE_BOUND = {
-    # The TigreGotico export cards for these are written by the export script
+    # The Linguonnx export cards for these are written by the export script
     # and collapse script variants: they name 23 languages where the model's
     # own tag set has 26, distinguishing `kas_Arab`/`kas_Deva`,
     # `mni_Beng`/`mni_Mtei` and `snd_Arab`/`snd_Deva`. The tag set is quoted

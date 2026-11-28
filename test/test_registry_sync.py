@@ -806,7 +806,7 @@ class TestSeparateVocabularies:
     `vocab.json`: 21% of the pieces `source.spm` produces have an id, so the
     encoder reads English as `<unk>` and the decoder answers fluent Korean
     nonsense. `transformers` builds the same ids from the same files. The
-    TigreGotico repo carries the source ids in `vocab.json` and the target ids
+    Linguonnx repo carries the source ids in `vocab.json` and the target ids
     in `target_vocab.json`, and the entry has to name both: decoding
     liv4ever-mt's output with `vocab.json` gives text in no language.
     """
