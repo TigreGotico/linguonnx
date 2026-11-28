@@ -36,22 +36,22 @@ when you need the exact variety and script the classifier chose.
 | `afrolid_1.5-int8` | `model.int8.onnx` | 313 MB | 518 | int8 | Apache-2.0 |
 | `afrolid_1.5` | `model.onnx` | 1.15 GB | 518 | fp32 | Apache-2.0 |
 
-[**GlotLID**](https://huggingface.co/TigreGotico/glotlid-onnx) has 2102
+[**GlotLID**](https://huggingface.co/Linguonnx/glotlid-onnx) has 2102
 language-script labels, by far the widest coverage, and is the default. It is
 also Apache-2.0, which is the other reason it is the default.
 
-[**lid.176**](https://huggingface.co/TigreGotico/lid176-onnx) is Meta's
+[**lid.176**](https://huggingface.co/Linguonnx/lid176-onnx) is Meta's
 original fastText identifier: 176 languages and only 33 MB in int8, so it is
 the one to reach for on a small device. It is a 16-dimension model and leans
 on diacritics to separate close Romance languages, so feed it properly
 accented text or it will guess.
 
-[**OpenLID**](https://huggingface.co/TigreGotico/openlid-onnx) and
-[**OpenLID-v2**](https://huggingface.co/TigreGotico/openlid-v2-onnx) cover 201
+[**OpenLID**](https://huggingface.co/Linguonnx/openlid-onnx) and
+[**OpenLID-v2**](https://huggingface.co/Linguonnx/openlid-v2-onnx) cover 201
 and 200 curated FLORES-200 varieties, trained on audited data. Prefer v2
 unless you need parity with the original OpenLID paper. Both are GPL-3.0.
 
-[**AfroLID v1.5**](https://huggingface.co/TigreGotico/afrolid_1.5-onnx) is
+[**AfroLID v1.5**](https://huggingface.co/Linguonnx/afrolid_1.5-onnx) is
 UBC-NLP's identifier for 517 African languages and varieties, many of which
 no other model here knows. It is a transformer, not a fastText model. See
 [Transformer classifiers](#transformer-classifiers).

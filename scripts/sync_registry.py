@@ -107,7 +107,7 @@ from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
 
 HF_API = "/api/models"
 HF_RAW = "/{repo}/raw/main/{path}"
-AUTHOR = "TigreGotico"
+AUTHOR = "Linguonnx"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INDEX_DIR = REPO_ROOT / "linguonnx" / "model_index"
@@ -218,7 +218,7 @@ BILINGUAL_FINETUNES: Dict[str, Dict] = {
     #: reused an *existing* M2M100 token, `__sw__` (Swahili), as the model's
     #: own stand-in for whichever of the five it does not have a token for.
     #: Every one of the ten repo cards says so explicitly, e.g.
-    #: https://huggingface.co/TigreGotico/m2m100_418M_bam_fr_rel_news_ft-onnx :
+    #: https://huggingface.co/Linguonnx/m2m100_418M_bam_fr_rel_news_ft-onnx :
     #: "You must set the source language on the tokenizer: `tokenizer.src_lang
     #: = "sw"` ... which is *not* the ISO code of Bambara." Without
     #: `native_codes` recording that reuse, `native_code("bam")` answers

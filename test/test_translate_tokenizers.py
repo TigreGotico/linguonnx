@@ -52,7 +52,7 @@ def test_marian_ids_match_transformers():
 
     model = TranslationModel("opus-mt-en-pt-int8")
     reference = transformers.AutoTokenizer.from_pretrained(
-        "TigreGotico/opus-mt-en-pt-onnx", subfolder="int8")
+        "Linguonnx/opus-mt-en-pt-onnx", subfolder="int8")
     for text in CASES:
         assert model.tokenizer.encode(text) == reference(text)["input_ids"], text
 
@@ -64,7 +64,7 @@ def test_m2m100_ids_match_transformers():
 
     model = TranslationModel("m2m100-418M-int8")
     reference = transformers.AutoTokenizer.from_pretrained(
-        "TigreGotico/m2m100-418M-onnx", subfolder="int8")
+        "Linguonnx/m2m100-418M-onnx", subfolder="int8")
     for source in ("en", "pt"):
         reference.src_lang = source
         for text in CASES:
@@ -81,7 +81,7 @@ def test_nllb_ids_match_transformers():
 
     model = TranslationModel("nllb-600M-int8")
     reference = transformers.AutoTokenizer.from_pretrained(
-        "TigreGotico/nllb-200-distilled-600M-onnx", use_fast=False)
+        "Linguonnx/nllb-200-distilled-600M-onnx", use_fast=False)
     for source in ("eng_Latn", "por_Latn"):
         reference.src_lang = source
         for text in CASES:

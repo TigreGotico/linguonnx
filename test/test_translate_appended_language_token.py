@@ -6,8 +6,8 @@ holds only while the names and the ids agree.
 
 A Projecte Aina fine-tune **appends** its new language to the base NLLB
 tokenizer, after the base tokenizer's own ``<mask>``. Measured over the
-network on ``TigreGotico/aina-translator-es-oc-onnx`` and
-``TigreGotico/aina-translator-es-an-onnx``, 2026-09-28:
+network on ``Linguonnx/aina-translator-es-oc-onnx`` and
+``Linguonnx/aina-translator-es-an-onnx``, 2026-09-28:
 
     additional_special_tokens           203, the new code last
     block start (256000 + 1)            256001

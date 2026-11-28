@@ -220,7 +220,7 @@ def tokenizer_json_added_tokens(path) -> tuple[dict[str, int], set]:
     was derived by counting through ``special_tokens_map.json``: ``lang_block_start + i``.
     That holds only while the two agree, and a fine-tune that **appends** a
     language breaks it. Measured on
-    ``TigreGotico/aina-translator-es-oc-onnx``: ``additional_special_tokens``
+    ``Linguonnx/aina-translator-es-oc-onnx``: ``additional_special_tokens``
     carries 203 names with ``arn_Latn`` last, so counting gives it 256203 -
     which is ``<mask>``. Its real id is 256204, because the fine-tune added it
     after the base tokenizer's own ``<mask>``. The model was therefore told to

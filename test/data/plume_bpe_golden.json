@@ -1,7 +1,7 @@
 {
  "tokenizers": "0.23.3",
  "repos": {
-  "TigreGotico/Plume32k-onnx": {
+  "Linguonnx/Plume32k-onnx": {
    "revision": "886483f3c10fad4d80be7c8f689bd944aa169e04",
    "cases": [
     {
@@ -1672,7 +1672,7 @@
     }
    ]
   },
-  "TigreGotico/Plume128k-onnx": {
+  "Linguonnx/Plume128k-onnx": {
    "revision": "f43ab6b13d51211c8a1f1ea30918f11eba692680",
    "cases": [
     {

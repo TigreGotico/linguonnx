@@ -6,7 +6,7 @@ NLLB ships no ``added_tokens.json``, so the language block is positional:
 the export's order, and handing it to the tokenizer put every language after
 the first divergence on another language's token.
 
-Measured on ``TigreGotico/nllb-200-distilled-600M-onnx`` before this fix: a
+Measured on ``Linguonnx/nllb-200-distilled-600M-onnx`` before this fix: a
 request for ``kab`` forced id 256085, which that export spells ``kas_Deva``,
 Kashmiri in the Devanagari script. 148 of its 202 languages were affected.
 ``en`` forced ``epo_Latn`` and ``fr`` forced ``gla_Latn``.

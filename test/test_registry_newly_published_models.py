@@ -86,7 +86,7 @@ def test_the_registry_still_has_bilingual_finetune_entries():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("hf_repo,expect_substring", [
-    ("TigreGotico/arabic-MARBERT-dialect-identification-city-onnx",
+    ("Linguonnx/arabic-MARBERT-dialect-identification-city-onnx",
      "exclusively for research"),
 ])
 def test_unregisterable_repos_are_recorded_with_their_real_reason(
@@ -101,14 +101,14 @@ def test_unregisterable_repos_are_recorded_with_their_real_reason(
 ])
 def test_afrolid_is_registered_for_the_transformer_engine(model_id, onnx_file):
     entry = LID[model_id]
-    assert entry["hf_repo"] == "TigreGotico/afrolid_1.5-onnx"
+    assert entry["hf_repo"] == "Linguonnx/afrolid_1.5-onnx"
     assert entry["engine"] == "transformer-onnx"
     assert entry["onnx_file"] == onnx_file
     assert entry["side_files"] == {"tokenizer_json": "tokenizer.json",
                                    "config": "config.json"}
     assert entry["num_labels"] == 518
     assert entry["license"] == "Apache-2.0"
-    assert "TigreGotico/afrolid_1.5-onnx" not in SKIPPED
+    assert "Linguonnx/afrolid_1.5-onnx" not in SKIPPED
 
 
 @pytest.mark.parametrize("model_id", ["afrolid_1.5", "afrolid_1.5-int8"])
@@ -122,5 +122,5 @@ def test_afrolid_upstream_yoruba_caveat_is_in_the_notes(model_id):
 
 def test_marbert_is_not_registered():
     claimed = {entry.get("hf_repo") for entry in LID.values()}
-    assert ("TigreGotico/arabic-MARBERT-dialect-identification-city-onnx"
+    assert ("Linguonnx/arabic-MARBERT-dialect-identification-city-onnx"
             not in claimed)

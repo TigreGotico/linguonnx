@@ -1,5 +1,5 @@
-"""fastText feature hashing, vendored from TigreGotico/glotlid-onnx's
-``glotlid_hash.py`` (https://huggingface.co/TigreGotico/glotlid-onnx).
+"""fastText feature hashing, vendored from Linguonnx/glotlid-onnx's
+``glotlid_hash.py`` (https://huggingface.co/Linguonnx/glotlid-onnx).
 
 This is the reference implementation the ONNX graph was designed against —
 kept logically identical on purpose, including the sign-extension of bytes

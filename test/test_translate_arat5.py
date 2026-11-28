@@ -45,7 +45,7 @@ def test_registered_as_dialects_into_standard_arabic_only(model_id):
     entry = TRANSLATE[model_id]
     assert entry["arch"] == "t5-fast"
     assert entry["extra"] == "fast-tokenizers"
-    assert entry["hf_repo"] == "TigreGotico/arat5-arabic-dialects-translation-onnx"
+    assert entry["hf_repo"] == "Linguonnx/arat5-arabic-dialects-translation-onnx"
     capability = capability_from_entry(entry)
     assert capability.src_languages == frozenset(SOURCES)
     assert capability.tgt_languages == frozenset({"ar"})
@@ -58,7 +58,7 @@ def test_registered_as_dialects_into_standard_arabic_only(model_id):
 def test_not_skipped_any_more():
     skipped = json.loads((ROOT / "linguonnx" / "model_index" / "skipped.json")
                          .read_text(encoding="utf-8"))
-    assert "TigreGotico/arat5-arabic-dialects-translation-onnx" not in skipped
+    assert "Linguonnx/arat5-arabic-dialects-translation-onnx" not in skipped
     assert MODEL_ID not in sync_registry._KNOWN_ARCH_MISMATCH
 
 

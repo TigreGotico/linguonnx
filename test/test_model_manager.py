@@ -17,23 +17,23 @@ FAKE_ONNX_BYTES = b"\x9a\x06\x00"
 
 EXPECTED = {
     # model_id: (hf_repo, license, loss, num_labels, precision)
-    "glotlid": ("TigreGotico/glotlid-onnx", "Apache-2.0", "softmax", 2102, "fp32"),
-    "glotlid-int8": ("TigreGotico/glotlid-onnx", "Apache-2.0", "softmax", 2102, "int8"),
-    "lid176": ("TigreGotico/lid176-onnx", "CC-BY-SA-3.0", "hs", 176, "fp32"),
-    "lid176-int8": ("TigreGotico/lid176-onnx", "CC-BY-SA-3.0", "hs", 176, "int8"),
-    "openlid": ("TigreGotico/openlid-onnx", "GPL-3.0", "softmax", 201, "fp32"),
-    "openlid-int8": ("TigreGotico/openlid-onnx", "GPL-3.0", "softmax", 201, "int8"),
-    "openlid-v2": ("TigreGotico/openlid-v2-onnx", "GPL-3.0", "softmax", 200, "fp32"),
-    "openlid-v2-int8": ("TigreGotico/openlid-v2-onnx", "GPL-3.0", "softmax", 200, "int8"),
-    "lid218e": ("TigreGotico/lid218e-onnx", "CC-BY-NC-4.0", "softmax", 218, "fp32"),
-    "lid218e-int8": ("TigreGotico/lid218e-onnx", "CC-BY-NC-4.0", "softmax", 218, "int8"),
+    "glotlid": ("Linguonnx/glotlid-onnx", "Apache-2.0", "softmax", 2102, "fp32"),
+    "glotlid-int8": ("Linguonnx/glotlid-onnx", "Apache-2.0", "softmax", 2102, "int8"),
+    "lid176": ("Linguonnx/lid176-onnx", "CC-BY-SA-3.0", "hs", 176, "fp32"),
+    "lid176-int8": ("Linguonnx/lid176-onnx", "CC-BY-SA-3.0", "hs", 176, "int8"),
+    "openlid": ("Linguonnx/openlid-onnx", "GPL-3.0", "softmax", 201, "fp32"),
+    "openlid-int8": ("Linguonnx/openlid-onnx", "GPL-3.0", "softmax", 201, "int8"),
+    "openlid-v2": ("Linguonnx/openlid-v2-onnx", "GPL-3.0", "softmax", 200, "fp32"),
+    "openlid-v2-int8": ("Linguonnx/openlid-v2-onnx", "GPL-3.0", "softmax", 200, "int8"),
+    "lid218e": ("Linguonnx/lid218e-onnx", "CC-BY-NC-4.0", "softmax", 218, "fp32"),
+    "lid218e-int8": ("Linguonnx/lid218e-onnx", "CC-BY-NC-4.0", "softmax", 218, "int8"),
 }
 
 TRANSFORMER_EXPECTED = {
     # model_id: (hf_repo, license, onnx_file, num_labels, precision)
-    "afrolid_1.5": ("TigreGotico/afrolid_1.5-onnx", "Apache-2.0", "model.onnx",
+    "afrolid_1.5": ("Linguonnx/afrolid_1.5-onnx", "Apache-2.0", "model.onnx",
                     518, "fp32"),
-    "afrolid_1.5-int8": ("TigreGotico/afrolid_1.5-onnx", "Apache-2.0",
+    "afrolid_1.5-int8": ("Linguonnx/afrolid_1.5-onnx", "Apache-2.0",
                          "model.int8.onnx", 518, "int8"),
 }
 

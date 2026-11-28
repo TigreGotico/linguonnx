@@ -1,7 +1,7 @@
 """Hierarchical-softmax output combination for fastText LID models.
 
-Vendored from TigreGotico/lid176-onnx (``hs_tree.py`` and the ``HSCombiner``
-class in ``lid176_hash.py``, https://huggingface.co/TigreGotico/lid176-onnx).
+Vendored from Linguonnx/lid176-onnx (``hs_tree.py`` and the ``HSCombiner``
+class in ``lid176_hash.py``, https://huggingface.co/Linguonnx/lid176-onnx).
 
 fastText models trained with ``loss=hs`` do not reduce to a flat softmax over
 the output matrix: each row of the output matrix is a binary classifier for

@@ -550,7 +550,7 @@ def test_masakhane_reused_tokens_are_declared_in_native_codes(model_id):
     that the file, once fetched, contains a token for the language the entry
     claims to serve. These ten fine-tunes all keep the unmodified base
     M2M100 vocabulary and reuse an existing token as a stand-in (the
-    ``TigreGotico/m2m100_418M_bam_fr_rel_news_ft-onnx`` card: `"src_lang is
+    ``Linguonnx/m2m100_418M_bam_fr_rel_news_ft-onnx`` card: `"src_lang is
     'sw', which is *not* the ISO code of Bambara"`); the registry has to
     record that reuse as a ``native_codes`` override, or every call raises.
     """
