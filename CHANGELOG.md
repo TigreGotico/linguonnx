@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.8a2](https://github.com/TigreGotico/linguonnx/tree/0.26.8a2) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a1...0.26.8a2)
+
+**Merged pull requests:**
+
+- ci: add the informational docs standard check [\#207](https://github.com/TigreGotico/linguonnx/pull/207) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.8a1](https://github.com/TigreGotico/linguonnx/tree/0.26.8a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.7a1...0.26.8a1)
