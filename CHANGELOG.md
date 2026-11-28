@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.8a1](https://github.com/TigreGotico/linguonnx/tree/0.26.8a1) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.7a1...0.26.8a1)
+
+**Merged pull requests:**
+
+- fix: a measured specialist outranks a dedicated model [\#204](https://github.com/TigreGotico/linguonnx/pull/204) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.7a1](https://github.com/TigreGotico/linguonnx/tree/0.26.7a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.6a1...0.26.7a1)
