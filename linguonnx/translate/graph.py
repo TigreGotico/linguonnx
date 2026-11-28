@@ -373,10 +373,10 @@ SPECIALIST_MAP: Dict[str, str] = {
 
 #: Specialists whose multilingual model a measurement shows better than the
 #: dedicated bilingual model for their languages, so under ``fewest_hops`` it
-#: outranks the dedicated one. NTREX-128, first 100 rows, chrF, opus-mt
-#: against IndicTrans2 dist-200M: en>hi 28.0/44.8, hi>en 39.8/57.1, en>ur
-#: 26.3/51.5, ur>en 31.5/62.6, en>mr 10.3/50.9. TartuNLP is not here: its
-#: smugri model scores en>et 43.0 and et>en 47.3 against 49.5 and 56.0.
+#: outranks the dedicated one. IndicTrans2 dist-200M scores higher on all
+#: 16 measured Indic pairs; docs/routing.md holds the chrF table. TartuNLP is
+#: not here: its smugri model scores en>et 43.0 and et>en 47.3 against 49.5
+#: and 56.0.
 OUTRANKS_DEDICATED = frozenset({"AI4Bharat"})
 
 
