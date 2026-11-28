@@ -235,15 +235,27 @@ their languages. Under `fewest_hops`, a route through such a specialist beats
 a route with the same hop count through a dedicated model. Under `dedicated`,
 the dedicated model still wins.
 
-The set holds AI4Bharat. On the first 100 rows of NTREX-128, chrF:
+The set holds AI4Bharat. On the first 100 rows of NTREX-128, chrF. "Other model" is the
+model that IndicTrans2 is compared with.
 
-| Pair | opus-mt | IndicTrans2 dist-200M |
-|---|---:|---:|
-| `en -> hi` | 28.0 | 44.8 |
-| `hi -> en` | 39.8 | 57.1 |
-| `en -> ur` | 26.3 | 51.5 |
-| `ur -> en` | 31.5 | 62.6 |
-| `en -> mr` | 10.3 | 50.9 |
+| Pair | Other model | Its chrF | IndicTrans2 dist-200M |
+|---|---|---:|---:|
+| `en -> hi` | opus-mt | 28.0 | 44.8 |
+| `hi -> en` | opus-mt | 39.8 | 57.1 |
+| `en -> ur` | opus-mt | 26.3 | 51.5 |
+| `ur -> en` | opus-mt | 31.5 | 62.6 |
+| `en -> mr` | opus-mt | 10.3 | 50.9 |
+| `mr -> en` | opus-mt | 18.1 | 64.1 |
+| `en -> ml` | opus-mt | 29.9 | 50.3 |
+| `ml -> en` | opus-mt | 31.7 | 60.2 |
+| `bn -> en` | opus-mt | 44.2 | 53.8 |
+| `pa -> en` | opus-mt | 29.0 | 65.8 |
+| `en -> gu` | m2m100-418M | 7.2 | 48.4 |
+| `gu -> en` | m2m100-418M | 10.3 | 61.7 |
+| `en -> kn` | m2m100-418M | 13.7 | 46.3 |
+| `kn -> en` | m2m100-418M | 9.9 | 58.1 |
+| `en -> ta` | m2m100-418M | 20.9 | 53.4 |
+| `ta -> en` | m2m100-418M | 30.9 | 55.9 |
 
 TartuNLP is not in the set. Its smugri model scores lower than opus-mt for
 Estonian: `en -> et` 43.0 against 49.5, and `et -> en` 47.3 against 56.0. A
