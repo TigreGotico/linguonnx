@@ -5,7 +5,7 @@ recorded no `>>xxx<<` target token. Its vocabulary carries five: `>>ara<<`,
 `>>ara_Latn<<`, `>>arq<<`, `>>arq_Latn<<` and `>>arz<<`. Without one the model
 is not told which variety to write, and it does not fail - it answers.
 
-Measured on `TigreGotico/opus-mt-en-ar-onnx`, int8:
+Measured on `Linguonnx/opus-mt-en-ar-onnx`, int8:
 
     no token    "cancel the alarm" -> "هذا"          ("this")
     no token    "tell me a joke"   -> "تُخبرُني a يَمْزحُ"  (a gloss, English "a" left in)
@@ -61,7 +61,7 @@ def test_the_generator_picks_the_measured_token(sync_registry, monkeypatch, repo
     monkeypatch.setattr(sync_registry, "raw_file",
                         lambda repo_id, path: json.dumps(vocab))
     assert sync_registry._pair_target_token(
-        f"TigreGotico/{repo}-onnx", ["vocab.json"], tgt) == expected
+        f"Linguonnx/{repo}-onnx", ["vocab.json"], tgt) == expected
 
 
 def test_an_export_without_a_vocab_gets_no_token(sync_registry):

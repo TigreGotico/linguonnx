@@ -290,8 +290,8 @@ def test_a_tokenizer_json_with_a_step_the_reader_lacks_is_refused(tmp_path):
 
 
 @pytest.mark.network
-@pytest.mark.parametrize("repo", ["TigreGotico/Plume32k-onnx",
-                                  "TigreGotico/Plume128k-onnx"])
+@pytest.mark.parametrize("repo", ["Linguonnx/Plume32k-onnx",
+                                  "Linguonnx/Plume128k-onnx"])
 def test_the_plume_tokenizer_matches_the_tokenizers_package(repo):
     """The golden ids and texts come from the ``tokenizers`` package 0.23.3,
     on FLORES-200 sentences, Plume prompts, and text with the bytes that
@@ -365,8 +365,8 @@ def test_plume_is_no_longer_skipped():
     import linguonnx
     path = Path(linguonnx.__file__).parent / "model_index" / "skipped.json"
     skipped = json.loads(path.read_text(encoding="utf-8"))
-    assert "TigreGotico/Plume32k-onnx" not in skipped
-    assert "TigreGotico/Plume128k-onnx" not in skipped
+    assert "Linguonnx/Plume32k-onnx" not in skipped
+    assert "Linguonnx/Plume128k-onnx" not in skipped
 
 
 # --------------------------------------------------------------------------

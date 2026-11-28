@@ -388,7 +388,7 @@ restarts one container beats a host that OOM-kills an arbitrary process.
 
 ## Keeping it in sync
 
-Exports land in the `TigreGotico` HuggingFace org faster than anyone can copy
+Exports land in the `Linguonnx` HuggingFace org faster than anyone can copy
 file lists into JSON, and a stale registry is not a cosmetic problem. A missing
 entry makes a language pair route the long way round. A *wrong* entry makes the
 router pick a model that cannot do the pair, which then answers fluently in the

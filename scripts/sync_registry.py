@@ -2,7 +2,7 @@
 """Regenerate ``linguonnx/model_index/*.json`` from the HuggingFace API.
 
 The registries are **generated**, not hand-maintained. Exports land in the
-``TigreGotico`` org faster than a human can copy file lists into JSON, and a
+``Linguonnx`` org faster than a human can copy file lists into JSON, and a
 stale registry is not a cosmetic problem: a missing entry means a language pair
 silently routes the long way round, and a *wrong* entry means the router picks
 a model that cannot do the pair and returns fluent text in the wrong language.
@@ -107,7 +107,7 @@ from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
 
 HF_API = "/api/models"
 HF_RAW = "/{repo}/raw/main/{path}"
-AUTHOR = "TigreGotico"
+AUTHOR = "Linguonnx"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INDEX_DIR = REPO_ROOT / "linguonnx" / "model_index"
@@ -120,7 +120,7 @@ MODEL_ID_OVERRIDES: Dict[str, str] = {
 }
 
 #: Bilingual fine-tunes of a multilingual base, where the language codes the
-#: model expects are *not* recoverable from the TigreGotico card and had to be
+#: model expects are *not* recoverable from the Linguonnx card and had to be
 #: read from the upstream source card. Each entry cites where it came from.
 #:
 #: ``aina-es-oc``: a full fine-tune of NLLB-200-600M for Spanish -> Aranese.
@@ -218,7 +218,7 @@ BILINGUAL_FINETUNES: Dict[str, Dict] = {
     #: reused an *existing* M2M100 token, `__sw__` (Swahili), as the model's
     #: own stand-in for whichever of the five it does not have a token for.
     #: Every one of the ten repo cards says so explicitly, e.g.
-    #: https://huggingface.co/TigreGotico/m2m100_418M_bam_fr_rel_news_ft-onnx :
+    #: https://huggingface.co/Linguonnx/m2m100_418M_bam_fr_rel_news_ft-onnx :
     #: "You must set the source language on the tokenizer: `tokenizer.src_lang
     #: = "sw"` ... which is *not* the ISO code of Bambara." Without
     #: `native_codes` recording that reuse, `native_code("bam")` answers
@@ -230,7 +230,7 @@ BILINGUAL_FINETUNES: Dict[str, Dict] = {
     #: list -> read codes from the export); it did not check that the codes
     #: it read cover what the entry actually needs.
     #: Source: https://huggingface.co/masakhane/m2m100_418M_<pair> and each
-    #: `TigreGotico/m2m100_418M_<pair>-onnx` Hub card's "Selecting the
+    #: `Linguonnx/m2m100_418M_<pair>-onnx` Hub card's "Selecting the
     #: language" section.
     "m2m100_418M_bam_fr_rel_news_ft": {"pair": ["bam", "fr"], "native_codes": {"bm": "sw"}, "notes": "M2M100-418M fine-tune, Bambara -> French."},
     "m2m100_418M_bbj_fr_rel_news_ft": {"pair": ["bbj", "fr"], "native_codes": {"bbj": "sw"}, "notes": "M2M100-418M fine-tune, Ghomala -> French."},
@@ -703,7 +703,7 @@ LICENSE_TIERS: Dict[str, str] = {
 # reliably name the training institution for most of these repos.
 #
 # `release_date` is the upstream repo's own `createdAt` on the Hub, read by
-# hand from each institution's *source* repo - never `TigreGotico`'s own
+# hand from each institution's *source* repo - never `Linguonnx`'s own
 # mirror, whose `createdAt`/`lastModified` are always close to "now" (that is
 # when the export happened, not when the weights were trained) and would
 # silently promote whatever this project re-uploaded most recently. Not every

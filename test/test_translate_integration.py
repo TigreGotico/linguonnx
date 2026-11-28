@@ -54,9 +54,9 @@ def _lang_token(repo, code):
 # --- Marian: the model is the pair ----------------------------------------
 
 @pytest.mark.parametrize("tgt,model_id,repo", [
-    ("pt", "opus-mt-en-pt-int8", "TigreGotico/opus-mt-en-pt-onnx"),
-    ("gl", "opus-mt-en-gl-int8", "TigreGotico/opus-mt-en-gl-onnx"),
-    ("ca", "opus-mt-en-ca-int8", "TigreGotico/opus-mt-en-ca-onnx"),
+    ("pt", "opus-mt-en-pt-int8", "Linguonnx/opus-mt-en-pt-onnx"),
+    ("gl", "opus-mt-en-gl-int8", "Linguonnx/opus-mt-en-gl-onnx"),
+    ("ca", "opus-mt-en-ca-int8", "Linguonnx/opus-mt-en-ca-onnx"),
 ])
 def test_marian_matches_the_optimum_reference(tx, tgt, model_id, repo):
     ours = tx.translate(SENTENCE, src="en", tgt=tgt, model=model_id)
@@ -77,7 +77,7 @@ def test_marian_is_what_routing_picks_for_en_pt(tx):
 def test_m2m100_matches_the_optimum_reference(tx, tgt):
     ours = tx.translate(SENTENCE, src="en", tgt=tgt, model="m2m100-418M-int8")
     assert ours.strip()
-    assert ours == _reference("TigreGotico/m2m100-418M-onnx", SENTENCE,
+    assert ours == _reference("Linguonnx/m2m100-418M-onnx", SENTENCE,
                               src="en", tgt=tgt)
 
 
@@ -118,9 +118,9 @@ def test_each_hop_of_the_route_matches_its_own_reference(tx):
     text = "Bom dia, o tempo esta muito bom hoje."
     route = tx.route("pt", "eu")
     intermediate = tx.translate(text, model=route.hops[0].model_id)
-    assert intermediate == _reference("TigreGotico/opus-mt-pt-en-onnx", text)
+    assert intermediate == _reference("Linguonnx/opus-mt-pt-en-onnx", text)
     final = tx.translate(intermediate, model=route.hops[1].model_id)
-    assert final == _reference("TigreGotico/opus-mt-en-eu-onnx", intermediate)
+    assert final == _reference("Linguonnx/opus-mt-en-eu-onnx", intermediate)
     assert tx.translate(text, src="pt", tgt="eu") == final
 
 

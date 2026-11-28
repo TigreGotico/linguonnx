@@ -290,7 +290,7 @@ class TestLid218eFetchesItsWeights:
         fetched = []
 
         def fake_download(repo_id, filename, revision=None):
-            assert repo_id == "TigreGotico/lid218e-onnx"
+            assert repo_id == "Linguonnx/lid218e-onnx"
             fetched.append(filename)
             path = src / filename
             if not path.exists():

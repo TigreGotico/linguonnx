@@ -79,7 +79,7 @@ def test_the_tag_mapping_keeps_the_piece_spelled_as_the_tag():
 
 @pytest.mark.network
 def test_every_base_target_piece_is_in_the_vocabulary(tmp_path):
-    url = "https://huggingface.co/TigreGotico/madlad400-3b-mt-onnx/resolve/main/spiece.model"
+    url = "https://huggingface.co/Linguonnx/madlad400-3b-mt-onnx/resolve/main/spiece.model"
     path = tmp_path / "spiece.model"
     with urllib.request.urlopen(url, timeout=120) as response:
         path.write_bytes(response.read())
