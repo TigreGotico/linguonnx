@@ -318,6 +318,42 @@ _SHADOWING_ALLOWED = {
     ("sr", "sr-Latn"),
     ("zh", "zh-Hans"),
     ("zh", "zh-Hant"),
+    ("bg", "bg-Latn"),  # MADLAD romanised target; bare bg is native script
+    ("bn", "bn-Latn"),  # MADLAD romanised target; bare bn is native script
+    ("el", "el-Latn"),  # MADLAD romanised target; bare el is native script
+    ("gom", "gom-Latn"),  # MADLAD romanised target; bare gom is native script
+    ("gu", "gu-Latn"),  # MADLAD romanised target; bare gu is native script
+    ("hi", "hi-Latn"),  # MADLAD romanised target; bare hi is native script
+    ("kn", "kn-Latn"),  # MADLAD romanised target; bare kn is native script
+    ("ml", "ml-Latn"),  # MADLAD romanised target; bare ml is native script
+    ("ru", "ru-Latn"),  # MADLAD romanised target; bare ru is native script
+    ("ta", "ta-Latn"),  # MADLAD romanised target; bare ta is native script
+    ("te", "te-Latn"),  # MADLAD romanised target; bare te is native script
+    ("zh", "zh-Latn"),  # MADLAD romanised target; bare zh is native script
+    ("ace", "ace-Arab"),  # Jawi; bare ace is Latin (CLDR ace-Latn), NLLB and MADLAD ship both
+    ("bjn", "bjn-Arab"),  # Jawi; bare bjn is Latin (CLDR bjn-Latn), NLLB and MADLAD ship both
+    ("ms", "ms-Arab"),  # Jawi; bare ms is Latin (CLDR ms-Latn), MADLAD ships both
+    ("knc", "knc-Arab"),  # Ajami; bare knc is Latin (NLLB knc_Latn), NLLB ships both
+    ("kr", "kr-Arab"),  # Ajami; bare kr is Latin (CLDR kr-Latn), MADLAD ships both
+    ("taq", "taq-Tfng"),  # Tifinagh; bare taq is Latin (NLLB taq_Latn), NLLB and MADLAD ship both
+    ("kaa", "kaa-Latn"),  # Latin; bare kaa is Cyrillic (CLDR kaa-Cyrl), MADLAD ships both
+    ("ks", "ks-Deva"),  # Devanagari; bare ks is Arabic (CLDR ks-Arab, kas_Arab)
+    ("sd", "sd-Deva"),  # Devanagari; bare sd is Arabic (CLDR sd-Arab, snd_Arab)
+    ("mni", "mni-Mtei"),  # Meitei Mayek; bare mni is Bengali (CLDR mni-Beng, mni_Beng)
+    ("sat", "sat-Beng"),  # Bengali; bare sat is Ol Chiki (CLDR sat-Olck, sat_Olck)
+    ("sat", "sat-Latn"),  # Latin; bare sat is Ol Chiki (CLDR sat-Olck, sat_Olck)
+    ("la", "la-Grek"),  # Greek-script Latin (lat_Grek); bare la is Latin (CLDR la-Latn)
+    ("lad", "lad-Latn"),  # Latin; bare lad is Hebrew (CLDR lad-Hebr), opus-mt ships both
+    ("akk", "akk-Latn"),  # transliteration; bare akk is cuneiform signs (CLDR akk-Xsux)
+    ("gmy", "gmy-Latn"),  # transliteration; bare gmy is Linear B signs (gmy-Linb on the card)
+    ("sux", "sux-Xsux"),  # cuneiform signs; bare sux is the transliteration in cuneiformBase
+    ("az", "az-RU"),  # regional: Azerbaijani of Russia (MADLAD az_RU)
+    ("fa", "fa-AF"),  # regional: Dari (prs), the Afghan standard
+    ("fr", "fr-CA"),  # regional: Canadian French (MADLAD fr_CA)
+    ("nds", "nds-NL"),  # regional: Dutch Low Saxon (MADLAD nds_NL)
+    ("es", "es-419"),  # regional: Latin American Spanish (MADLAD es_419 fine-tune)
+    ("es", "es-ES"),  # regional: European Spanish (MADLAD es_ES fine-tune)
+    ("ext", "ext-PT-x-barranco"),  # Barranquenho, a distinct Portuguese-border variety
 }
 
 
@@ -336,22 +372,6 @@ def _shadowing_pairs():
             yield macro, node
 
 
-@pytest.mark.xfail(
-    reason="the hyphen/underscore + known-script-default work landed and "
-           "closed the pairs it targeted (crh, ko, acm/acq/ajp/azb, tzm), "
-           "but #47's registry regeneration added ~43 base models (MADLAD, "
-           "IndicTrans2, more NLLB) this PR never had in scope, and they "
-           "surface ~30 new base/base-Script pairs (e.g. ace/ace-Arab, "
-           "bjn/bjn-Arab, sat/sat-Beng, mni/mni-Mtei, sd/sd-Deva, "
-           "la/la-Grek, orv/orv-Cyrl, taq/taq-Tfng, nds/nds-NL). Some are "
-           "genuinely distinct varieties that belong in _SHADOWING_ALLOWED "
-           "(the romanised MADLAD targets bg-Latn/el-Latn/bn-Latn/gom-Latn/"
-           "ru-Latn/... and the regional az-RU/fa-AF/fr-CA already are, by "
-           "design); others are a redundant script CLDR/langcodes failed to "
-           "drop and belong in _KNOWN_SCRIPT_DEFAULTS. Each needs the same "
-           "one-by-one verification crh/ko/acm got - a follow-up, not a "
-           "hand-wave into _SHADOWING_ALLOWED.",
-    strict=False)
 def test_no_node_shadows_another():
     """No graph node is another node's macrolanguage or bare-base sibling.
 
