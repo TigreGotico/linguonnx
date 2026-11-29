@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.8a5](https://github.com/TigreGotico/linguonnx/tree/0.26.8a5) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a4...0.26.8a5)
+
+**Merged pull requests:**
+
+- test: classify node shadowing pairs and drop the xfail [\#213](https://github.com/TigreGotico/linguonnx/pull/213) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.8a4](https://github.com/TigreGotico/linguonnx/tree/0.26.8a4) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a3...0.26.8a4)
@@ -403,10 +411,6 @@
 ## [0.14.2a1](https://github.com/TigreGotico/linguonnx/tree/0.14.2a1) (2026-09-23)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.14.1a2...0.14.2a1)
-
-**Merged pull requests:**
-
-- fix: the NLLB language block is read from the export, not from the registry [\#97](https://github.com/TigreGotico/linguonnx/pull/97) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.14.1a2](https://github.com/TigreGotico/linguonnx/tree/0.14.1a2) (2026-09-18)
 
