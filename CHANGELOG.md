@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.9a1](https://github.com/TigreGotico/linguonnx/tree/0.26.9a1) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a5...0.26.9a1)
+
+**Merged pull requests:**
+
+- fix\(routing\): route Latin American Spanish regions to es-419 [\#217](https://github.com/TigreGotico/linguonnx/pull/217) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.8a5](https://github.com/TigreGotico/linguonnx/tree/0.26.8a5) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a4...0.26.8a5)
@@ -388,10 +396,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.15.0a1...0.15.1a1)
 
-**Merged pull requests:**
-
-- fix: address the language token the export states, and give a multi-variety pair its target token [\#99](https://github.com/TigreGotico/linguonnx/pull/99) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.15.0a1](https://github.com/TigreGotico/linguonnx/tree/0.15.0a1) (2026-11-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.14.2a2...0.15.0a1)
@@ -403,10 +407,6 @@
 ## [0.14.2a2](https://github.com/TigreGotico/linguonnx/tree/0.14.2a2) (2026-11-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.14.2a1...0.14.2a2)
-
-**Merged pull requests:**
-
-- Update dependency transformers to v4.57.6 [\#100](https://github.com/TigreGotico/linguonnx/pull/100) ([renovate[bot]](https://github.com/apps/renovate))
 
 ## [0.14.2a1](https://github.com/TigreGotico/linguonnx/tree/0.14.2a1) (2026-09-23)
 
