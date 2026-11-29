@@ -119,6 +119,40 @@ def test_without_a_cap_regional_spanish_uses_the_fine_tunes():
     assert tx.route("en", "es").model_ids == ("opus-mt-en-es-int8",)
 
 
+# UN M49 region 419 (Latin America and the Caribbean) contains these.
+LATIN_AMERICAN_SPANISH = ("es-MX", "es-AR", "es-CO", "es-CL", "es-PE", "es-CU")
+
+
+@pytest.mark.parametrize("tag", LATIN_AMERICAN_SPANISH)
+def test_latin_american_spanish_uses_the_es_419_fine_tune(tag):
+    tx = load_translator(max_model_mb=None, count_cached_as_free=False)
+    route = tx.route("en", tag)
+    assert route.model_ids == ("madlad400-3b-mt-es_419-int8",)
+    assert route.hops[-1].tgt == "es-419"
+
+
+def test_plain_spanish_keeps_the_generic_spanish_route():
+    """A bare language that has a route keeps it (docs/routing.md)."""
+    tx = load_translator(max_model_mb=None, count_cached_as_free=False)
+    for src, model in (("en", "opus-mt-en-es-int8"), ("fr", "opus-mt-itc-itc-int8")):
+        route = tx.route(src, "es")
+        assert route.model_ids == (model,)
+        assert route.hops[-1].tgt == "es"
+
+
+def test_spanish_outside_latin_america_does_not_use_es_419():
+    """CLDR rates `es-GQ` equally close to `es` and `es-ES`: it routes as `es`."""
+    tx = load_translator(max_model_mb=None, count_cached_as_free=False)
+    assert tx.route("en", "es-GQ").model_ids == ("opus-mt-en-es-int8",)
+
+
+def test_under_a_cap_latin_american_spanish_routes_as_spanish():
+    tx = load_translator(max_model_mb=500, count_cached_as_free=False)
+    route = tx.route("en", "es-MX")
+    assert route.model_ids == ("opus-mt-en-es-int8",)
+    assert route.hops[-1].tgt == "es"
+
+
 def test_under_a_cap_regional_spanish_routes_as_spanish():
     tx = load_translator(max_model_mb=500, count_cached_as_free=False)
     for region in ("es-ES", "es-419"):

@@ -557,11 +557,19 @@ def test_a_bare_language_routes_as_its_default_region():
 def test_a_region_routed_as_its_language_never_takes_the_default_region(regional):
     """`es-MX` is not a node, so it routes as `es`; it is still Mexican
     Spanish, not a bare `es`, and must not be served as `es-ES`."""
-    graph = TranslationGraph([marian("es", "en"), marian("en", "es-ES"),
-                              marian("en", "es-419")])
+    graph = TranslationGraph([marian("es", "en"), marian("en", "es-ES")])
     with pytest.raises(NoRouteError):
         graph.route("en", regional)
     assert graph.routes("en", regional) == []
+    assert graph.route("en", "es").hops[-1].tgt == "es-ES"
+
+
+@pytest.mark.parametrize("regional", ["es-MX", "es-AR", "es_MX"])
+def test_a_latin_american_region_routes_as_es_419(regional):
+    """CLDR matches `es-MX` closer to `es-419` than to `es` or `es-ES`."""
+    graph = TranslationGraph([marian("es", "en"), marian("en", "es-ES"),
+                              marian("en", "es-419")])
+    assert graph.route("en", regional).hops[-1].tgt == "es-419"
     assert graph.route("en", "es").hops[-1].tgt == "es-ES"
 
 
