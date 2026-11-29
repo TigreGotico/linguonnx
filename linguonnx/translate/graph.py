@@ -212,7 +212,8 @@ from functools import lru_cache
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import LanguageTagError, likely_script, parse_tag, standardize_lang, with_default_region
+from linguatag import (LanguageTagError, lang_distance, likely_script, parse_tag,
+                       standardize_lang, with_default_region)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
@@ -1508,6 +1509,10 @@ class TranslationGraph:
         if node in self._addressable or "-" not in node \
                 or node in NONSTANDARD_TAGS.values():
             return node
+        regional = self._closer_region_node(node)
+        if regional:
+            LOG.debug("%r is not a graph node; routing it as %r", node, regional)
+            return regional
         # `pt-BR` is well-formed and unsupported as written, but the graph is
         # keyed on the language subtag, and refusing a region the models simply
         # do not distinguish would be a worse answer than serving `pt`. A
@@ -1523,6 +1528,26 @@ class TranslationGraph:
 
     #: A language subtag followed by a region alone: `es-ES`, `es-419`.
     _REGION_TAG_RE = re.compile(r"^([a-z]{2,3})-(?:[A-Z]{2}|[0-9]{3})$")
+
+    def _closer_region_node(self, node: str) -> Optional[str]:
+        """The region node of the same language that CLDR language matching
+        rates closer to ``node`` than the bare language, or ``None``.
+
+        `es-MX` is in Latin America, so it matches `es-419` better than `es`
+        or `es-ES`. `es-GQ` matches `es` and `es-ES` equally, and keeps `es`.
+        """
+        match = self._REGION_TAG_RE.match(node)
+        if not match:
+            return None
+        base = match.group(1)
+        best, best_distance = None, lang_distance(node, base)
+        for candidate in self._addressable:
+            found = self._REGION_TAG_RE.match(candidate)
+            if found and found.group(1) == base:
+                distance = lang_distance(node, candidate)
+                if distance < best_distance:
+                    best, best_distance = candidate, distance
+        return best
 
     def _regional_fallbacks(self, src: str, tgt: str) -> List[Tuple[str, str]]:
         """Endpoint pairs to try when ``src -> tgt`` has no route.

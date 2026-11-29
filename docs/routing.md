@@ -942,6 +942,12 @@ Under a 500 MB cap, `route("en", "es-ES")` serves `en -> es` through
 is tried within the cap before the cap is waived for any of them, and then
 the pair whose largest model is smallest wins, the exact pair on a tie.
 
+A region that is not a node goes to a region node of the same language when
+CLDR language matching rates that node closer than the bare language. Mexico
+and Argentina are in Latin America, so `es-MX` and `es-AR` route as `es-419`.
+`es-GQ` is equally close to `es` and `es-ES`, so it routes as `es`. A bare `es`
+keeps the generic Spanish route.
+
 This fallback drops only a region, and only when the region does not change
 the default script: `az-RU` is Cyrillic and `az` Latin, so `az-RU` never
 routes as `az`. It never drops a script, variant or private-use subtag.
