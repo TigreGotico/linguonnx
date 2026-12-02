@@ -147,6 +147,17 @@ The registry records the `target_token` the export was verified against, and
 call with `target_token=`, which is worth knowing about if you pin such a model
 directly.
 
+An entry can also carry `regional_target_tokens`, a map from a region tag to a
+token. A request for that region selects the regional token on the last hop;
+every other tag of the language keeps `target_token`. A model with no such
+entry writes its one variety of the language.
+
+```python
+t = load_translator()
+t.target_token("opus-mt-en-pt-int8", "pt-BR")  # '>>pob<<'
+t.target_token("opus-mt-en-pt-int8", "pt-PT")  # '>>por<<'
+```
+
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the
 text, so `pt -> en` still holds without any token.

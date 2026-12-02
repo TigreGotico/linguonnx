@@ -1,0 +1,141 @@
+"""A pt-BR request selects the Brazilian target token on a model that has one.
+
+`Helsinki-NLP/opus-mt-tc-big-en-pt` carries `>>pob<<` (Brazilian) and `>>por<<`
+(European) in its vocabulary. The registry records `>>por<<` as the entry's
+`target_token` and `>>pob<<` under `regional_target_tokens["pt-BR"]`.
+Nothing here loads a model.
+"""
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+from linguonnx import model_manager
+from linguonnx.translate import load_translator
+from linguonnx.translate.graph import normalize_tag
+
+SYNC_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_registry.py"
+EN_PT = ("opus-mt-en-pt", "opus-mt-en-pt-int8")
+
+
+@pytest.fixture(scope="module")
+def translator():
+    return load_translator()
+
+
+class _Recorder:
+    def __init__(self, log, model_id):
+        self.log, self.model_id = log, model_id
+
+    def translate(self, text, src, tgt, config=None, target_token=None):
+        self.log.append((self.model_id, src, tgt, target_token))
+        return text
+
+
+@pytest.fixture(scope="module")
+def full_translator():
+    return load_translator(precision=None)
+
+
+@pytest.fixture
+def recorded(translator, monkeypatch):
+    log = []
+    monkeypatch.setattr(translator, "model",
+                        lambda model_id: _Recorder(log, model_id))
+    return log
+
+
+@pytest.mark.parametrize("model_id", EN_PT)
+@pytest.mark.parametrize("tgt", ["pt-BR", "pt_br", "pt-Latn-BR"])
+def test_a_brazilian_tag_selects_pob(full_translator, model_id, tgt):
+    assert full_translator.target_token(model_id, tgt) == ">>pob<<"
+
+
+@pytest.mark.parametrize("model_id", EN_PT)
+@pytest.mark.parametrize("tgt", ["pt", "pt-PT", "pt-AO"])
+def test_other_portuguese_tags_keep_por(full_translator, model_id, tgt):
+    assert full_translator.target_token(model_id, tgt) == ">>por<<"
+
+
+@pytest.mark.parametrize("model_id", ["opus-mt-en-es-int8", "opus-mt-en-ar-int8"])
+def test_an_entry_without_the_field_returns_its_plain_token(translator, model_id):
+    entry = translator._entries[model_id]
+    assert translator.target_token(model_id, "es-MX") == entry.get("target_token")
+
+
+def test_the_route_is_unchanged(translator):
+    route = translator.route("en", "pt-BR")
+    assert [(h.model_id, h.tgt) for h in route.hops] == [
+        ("opus-mt-en-pt-int8", "pt")]
+
+
+def test_translate_passes_pob_for_pt_br(translator, recorded):
+    translator.translate("x", src="en", tgt="pt-BR")
+    assert recorded == [("opus-mt-en-pt-int8", "en", "pt", ">>pob<<")]
+
+
+@pytest.mark.parametrize("tgt", ["pt", "pt-PT"])
+def test_translate_keeps_por_for_other_tags(translator, recorded, tgt):
+    translator.translate("x", src="en", tgt=tgt)
+    assert recorded[0][3] == ">>por<<"
+
+
+def test_an_explicit_token_wins(translator, recorded):
+    translator.translate("x", src="en", tgt="pt-BR", target_token=">>por<<")
+    assert recorded[0][3] == ">>por<<"
+
+
+def test_a_pinned_model_with_tgt_uses_the_regional_token(full_translator,
+                                                         monkeypatch):
+    log = []
+    monkeypatch.setattr(full_translator, "model",
+                        lambda model_id: _Recorder(log, model_id))
+    monkeypatch.setattr(full_translator, "_pinned_route",
+                        lambda m, s, t: full_translator.route("en", "pt"))
+    full_translator.translate("x", src="en", tgt="pt-BR", model="opus-mt-en-pt")
+    assert log[0][3] == ">>pob<<"
+
+
+def test_only_the_last_hop_gets_the_regional_token(translator, recorded,
+                                                   monkeypatch):
+    first = translator.route("en", "es").hops[0]
+    last = translator.route("en", "pt-BR").hops[0]
+    two_hops = type(translator.route("en", "pt-BR"))(
+        "en", "pt", (first, last))
+    monkeypatch.setattr(translator, "route", lambda *a, **k: two_hops)
+    translator.translate("x", src="en", tgt="pt-BR")
+    assert [r[3] for r in recorded] == [first_token(translator, first),
+                                        ">>pob<<"]
+
+
+def first_token(translator, hop):
+    return translator._entries[hop.model_id].get("target_token")
+
+
+def test_no_hop_token_changes_for_a_route_object(translator, recorded):
+    route = translator.route("en", "pt-BR")
+    translator.translate("x", route=route)
+    assert recorded[0][3] is None
+
+
+def test_regional_tokens_are_well_formed():
+    for model_id, entry in model_manager.list_models(kind="translate").items():
+        for tag, token in entry.get("regional_target_tokens", {}).items():
+            assert normalize_tag(tag) == tag, model_id
+            assert tag.split("-")[0] == entry["pair"][1], model_id
+            assert token != entry["target_token"], model_id
+
+
+def test_the_generator_records_pob_from_the_vocab(monkeypatch):
+    spec = importlib.util.spec_from_file_location("sync_registry", SYNC_SCRIPT)
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    vocab = {"<pad>": 0, ">>pob<<": 1, ">>por<<": 2}
+    monkeypatch.setattr(sync, "raw_file", lambda repo, path: json.dumps(vocab))
+    assert sync._pair_regional_target_tokens(
+        "x/y", ["vocab.json"], "pt") == {"pt-BR": ">>pob<<"}
+    assert sync._pair_regional_target_tokens("x/y", ["vocab.json"], "es") == {}
+    monkeypatch.setattr(sync, "raw_file",
+                        lambda repo, path: json.dumps({">>por<<": 1}))
+    assert sync._pair_regional_target_tokens("x/y", ["vocab.json"], "pt") == {}

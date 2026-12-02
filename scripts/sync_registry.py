@@ -1027,7 +1027,7 @@ GENERATED_KEYS: FrozenSet[str] = frozenset({
     "release_date", "side_files", "size_mb",
     # language coverage, read out of each export's own tokenizer files
     "languages", "native_codes", "pair", "src_languages", "tgt_languages",
-    "target_token", "target_token_template",
+    "target_token", "target_token_template", "regional_target_tokens",
     # the per-direction instruction strings of an instruction-prefixed T5,
     # emitted from `T5_PREFIX_MODELS` and read by `T5TextPrefixPipeline`
     "prefix_templates",
@@ -1653,6 +1653,24 @@ def _pair_target_token(repo_id: str, files: Sequence[str], tgt: str
     if len(matching) != 1:
         return None
     return f">>{matching[0]}<<"
+
+
+#: Marian variety tokens that name a region of a language, by token body.
+REGIONAL_TARGET_TOKENS: Dict[str, str] = {"pob": "pt-BR"}
+
+
+def _pair_regional_target_tokens(repo_id: str, files: Sequence[str], tgt: str
+                                 ) -> Dict[str, str]:
+    """``{region tag: token}`` for the regional tokens in the export's vocab.
+
+    Only a token whose region belongs to the pair's target language counts:
+    `>>pob<<` is recorded for a `pt` pair and never for another language.
+    """
+    if "vocab.json" not in files:
+        return {}
+    vocab = json.loads(raw_file(repo_id, "vocab.json"))
+    return {tag: f">>{body}<<" for body, tag in REGIONAL_TARGET_TOKENS.items()
+            if tag.split("-")[0] == tgt and f">>{body}<<" in vocab}
 
 
 def _without_default_script(raw: str) -> str:
@@ -2347,6 +2365,11 @@ def translate_entries(repo_id: str, detail: dict, readme: str) -> Dict[str, dict
                 token = _pair_target_token(repo_id, files, pair[1])
             if token:
                 shared["target_token"] = token
+                if opus_named:
+                    regional = _pair_regional_target_tokens(
+                        repo_id, files, pair[1])
+                    if regional:
+                        shared["regional_target_tokens"] = regional
     elif arch == "madlad":
         shared.update(_madlad_coverage(model_id, *_madlad_languages(repo_id, files)))
     elif arch == "t5-prefix":
