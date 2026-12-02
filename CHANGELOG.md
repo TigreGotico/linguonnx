@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.9a2](https://github.com/TigreGotico/linguonnx/tree/0.26.9a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.9a1...0.26.9a2)
+
+**Merged pull requests:**
+
+- docs: complete pages, index, navigation and agent hints [\#219](https://github.com/TigreGotico/linguonnx/pull/219) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.9a1](https://github.com/TigreGotico/linguonnx/tree/0.26.9a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a5...0.26.9a1)
@@ -399,10 +407,6 @@
 ## [0.15.0a1](https://github.com/TigreGotico/linguonnx/tree/0.15.0a1) (2026-11-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.14.2a2...0.15.0a1)
-
-**Merged pull requests:**
-
-- feat: route pt -\> Barranquenho through the pt2barranquenho rules [\#102](https://github.com/TigreGotico/linguonnx/pull/102) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.14.2a2](https://github.com/TigreGotico/linguonnx/tree/0.14.2a2) (2026-11-02)
 
