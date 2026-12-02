@@ -639,11 +639,28 @@ class Translator:
                             for hop in chosen.hops))
 
         out = text
+        last = chosen.hops[-1]
         for hop in chosen.hops:
+            token = target_token
+            if (token is None and hop is last and tgt is not None
+                    and route is None):
+                token = self.target_token(hop.model_id, tgt)
             out = self.model(hop.model_id).translate(
-                out, hop.src, hop.tgt, config=config,
-                target_token=target_token)
+                out, hop.src, hop.tgt, config=config, target_token=token)
         return (out, chosen) if return_route else out
+
+    def target_token(self, model_id: str, tgt: str) -> Optional[str]:
+        """The ``>>xxx<<`` token ``model_id`` needs to write ``tgt``.
+
+        A model can carry a token for one region of its target language
+        (``regional_target_tokens``, e.g. ``pt-BR`` -> ``>>pob<<``). Any other
+        tag of that language gets the entry's single ``target_token``, or
+        ``None`` when the entry has none.
+        """
+        entry = self._entries[model_id]
+        region = normalize_tag(tgt).split("-x-")[0]
+        return (entry.get("regional_target_tokens", {}).get(region)
+                or entry.get("target_token"))
 
     def _pinned_route(self, model_id: str, src: Optional[str],
                       tgt: Optional[str]) -> Route:

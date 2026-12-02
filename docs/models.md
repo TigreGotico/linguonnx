@@ -593,9 +593,9 @@ a token this way, each measured with and without it:
 | `opus-mt-en-pt` | `>>por<<` | Brazilian forms; with the token, European ("enviar-lhe-ei") |
 
 `opus-mt-en-pl` carries `>>pol<<` from the name test, not from this reading.
-`>>pob<<` is Brazilian Portuguese, and no entry addresses it, so a caller who
-asks for `pt-BR` gets the `>>por<<` output. That is a coverage gap in the
-entry, not an ambiguity in this rule.
+`>>pob<<` is Brazilian Portuguese. It is not the entry's `target_token`. The
+entry records it as `regional_target_tokens: {"pt-BR": ">>pob<<"}`, and a
+request for `pt-BR` selects it. A request for `pt` or `pt-PT` keeps `>>por<<`.
 
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no
