@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.10a2](https://github.com/TigreGotico/linguonnx/tree/0.26.10a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a1...0.26.10a2)
+
+**Merged pull requests:**
+
+- refactor: remove redirect helpers, defensive layers and narration [\#220](https://github.com/TigreGotico/linguonnx/pull/220) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.10a1](https://github.com/TigreGotico/linguonnx/tree/0.26.10a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.9a2...0.26.10a1)
