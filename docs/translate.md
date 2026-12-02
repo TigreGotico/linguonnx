@@ -158,6 +158,21 @@ t.target_token("opus-mt-en-pt-int8", "pt-BR")  # '>>pob<<'
 t.target_token("opus-mt-en-pt-int8", "pt-PT")  # '>>por<<'
 ```
 
+The token for a region does not guarantee the variety of that region. For
+`opus-mt-en-pt-int8`, measured on 30 marker sentences
+([results](../benchmarks/pt_variant/models.tsv)):
+
+| Target | Token | Brazilian markers | European markers | Neither |
+|---|---|---|---|---|
+| `pt-BR` | `>>pob<<` | 24 | 0 | 6 |
+| `pt-PT` | `>>por<<` | 14 | 10 | 6 |
+
+The `pt-PT` output keeps European nouns but uses Brazilian grammar and many
+Brazilian words. `nos-coda_iacobus-en-pt-int8` and `m2m100-418M-int8` also give
+no European Portuguese, so none of the three measured models gives it.
+`nllb-600M-int8` and the fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt`
+are not measured.
+
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the
 text, so `pt -> en` still holds without any token.

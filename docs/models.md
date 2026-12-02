@@ -590,12 +590,31 @@ a token this way, each measured with and without it:
 | `opus-mt-en-ar` | `>>ara<<` | "cancel the alarm" becomes "this" |
 | `opus-mt-en-bg` | `>>bul<<` | "cancel the alarm" becomes "switch ON the alarm" |
 | `opus-mt-en-vi` | `>>vie<<` | "cancel the alarm" repeats one word to the length limit |
-| `opus-mt-en-pt` | `>>por<<` | Brazilian forms; with the token, European ("enviar-lhe-ei") |
+| `opus-mt-en-pt` | `>>por<<` | Brazilian forms; with the token, European nouns, but mostly Brazilian grammar and words |
 
 `opus-mt-en-pl` carries `>>pol<<` from the name test, not from this reading.
 `>>pob<<` is Brazilian Portuguese. It is not the entry's `target_token`. The
 entry records it as `regional_target_tokens: {"pt-BR": ">>pob<<"}`, and a
 request for `pt-BR` selects it. A request for `pt` or `pt-PT` keeps `>>por<<`.
+
+[`benchmarks/pt_variant/`](../benchmarks/pt_variant/models.tsv) holds a
+measurement of three models on 30 English sentences. Each sentence has one
+marker that differs between European and Brazilian Portuguese. Of the 30
+markers, 24 separate the varieties for `opus-mt-en-pt-int8`.
+
+- `opus-mt-en-pt-int8`, `pt-BR` (`>>pob<<`): 24 Brazilian, 0 European.
+- `opus-mt-en-pt-int8`, `pt-PT` (`>>por<<`): 10 European, 14 Brazilian. The
+  output keeps European nouns such as "autocarro", "comboio" and "telemóvel",
+  but it uses Brazilian grammar ("estou comendo") and many Brazilian words
+  ("usuário", "tela", "café da manhã").
+- `nos-coda_iacobus-en-pt-int8` sends no token. It gives the same output for
+  both targets: 16 Brazilian, 0 European. The output has `<unk>` in 13 of 30
+  sentences for each target.
+- `m2m100-418M-int8` serves only `pt`, so `pt-PT` and `pt-BR` raise
+  `NoRouteError`. For `pt`: 18 Brazilian, 2 European.
+
+None of these three models gives European Portuguese. `nllb-600M-int8` and the
+fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt` are not measured.
 
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no

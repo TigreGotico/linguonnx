@@ -1,0 +1,61 @@
+id	english	marker	tgt	output	class
+1	We missed the bus this morning.	bus	pt-PT	Perdemos o <unk> hoje de manhã.	neither
+1	We missed the bus this morning.	bus	pt-BR	Perdemos o <unk> hoje de manhã.	neither
+2	The train leaves at noon.	train	pt-PT	A <unk> ja sai ao meio-dia.	neither
+2	The train leaves at noon.	train	pt-BR	A <unk> ja sai ao meio-dia.	neither
+3	My cell phone is out of battery.	cell phone	pt-PT	Meu celular está fora de <unk>	BR
+3	My cell phone is out of battery.	cell phone	pt-BR	Meu celular está fora de <unk>	BR
+4	I had breakfast at seven.	breakfast	pt-PT	Tomei café da manhã às 7 horas.	BR
+4	I had breakfast at seven.	breakfast	pt-BR	Tomei café da manhã às 7 horas.	BR
+5	The user must enter a password.	user	pt-PT	O usuário deve inserir uma senha.	BR
+5	The user must enter a password.	user	pt-BR	O usuário deve inserir uma senha.	BR
+6	The screen is too bright.	screen	pt-PT	A <unk> é muito brilhante.	neither
+6	The screen is too bright.	screen	pt-BR	A <unk> é muito brilhante.	neither
+7	I am eating an apple.	progressive eat	pt-PT	Estou comendo um apple.	BR
+7	I am eating an apple.	progressive eat	pt-BR	Estou comendo um apple.	BR
+8	The fridge is empty.	fridge	pt-PT	A <unk> está vazia.	neither
+8	The fridge is empty.	fridge	pt-BR	A <unk> está vazia.	neither
+9	She bought an ice cream.	ice cream	pt-PT	Ela comprou um <unk> te.	neither
+9	She bought an ice cream.	ice cream	pt-BR	Ela comprou um <unk> te.	neither
+10	Please save the file.	file	pt-PT	Por favor, salve o <unk>	neither
+10	Please save the file.	file	pt-BR	Por favor, salve o <unk>	neither
+11	Our team won the game.	team	pt-PT	Nossa equipe <unk> o jogo.	BR
+11	Our team won the game.	team	pt-BR	Nossa equipe <unk> o jogo.	BR
+12	Where is the toilet?	toilet	pt-PT	Cadê o banheiro?	BR
+12	Where is the toilet?	toilet	pt-BR	Cadê o banheiro?	BR
+13	I drink orange juice every day.	juice	pt-PT	Eu bebo <unk> de orange todos os dias.	neither
+13	I drink orange juice every day.	juice	pt-BR	Eu bebo <unk> de orange todos os dias.	neither
+14	You must register before Friday.	register	pt-PT	Você deve se registrar antes da <unk>	BR
+14	You must register before Friday.	register	pt-BR	Você deve se registrar antes da <unk>	BR
+15	I will contact the manager tomorrow.	contact	pt-PT	Vou entrar em contato com o gerente amanhã.	BR
+15	I will contact the manager tomorrow.	contact	pt-BR	Vou entrar em contato com o gerente amanhã.	BR
+16	I am drinking coffee.	progressive drink	pt-PT	Estou bebendo café.	BR
+16	I am drinking coffee.	progressive drink	pt-BR	Estou bebendo café.	BR
+17	He is reading a book.	progressive read	pt-PT	Ele está lendo um livro.	BR
+17	He is reading a book.	progressive read	pt-BR	Ele está lendo um livro.	BR
+18	The sandwich is delicious.	sandwich	pt-PT	O sanduíche é delicioso.	neither
+18	The sandwich is delicious.	sandwich	pt-BR	O sanduíche é delicioso.	neither
+19	We walked along the sidewalk.	sidewalk	pt-PT	Caminhamos ao longo da calçada.	neither
+19	We walked along the sidewalk.	sidewalk	pt-BR	Caminhamos ao longo da calçada.	neither
+20	The truck is blocking the road.	truck	pt-PT	O caminhão está bloqueando a estrada.	BR
+20	The truck is blocking the road.	truck	pt-BR	O caminhão está bloqueando a estrada.	BR
+21	Click the mouse button.	mouse	pt-PT	Clique no botão Mouse.	BR
+21	Click the mouse button.	mouse	pt-BR	Clique no botão Mouse.	BR
+22	The goalkeeper saved the penalty.	goalkeeper	pt-PT	O goleiro salvou a penalidade.	BR
+22	The goalkeeper saved the penalty.	goalkeeper	pt-BR	O goleiro salvou a penalidade.	BR
+23	The shower is broken.	shower	pt-PT	O <unk> <unk> está quebrado.	neither
+23	The shower is broken.	shower	pt-BR	O <unk> <unk> está quebrado.	neither
+24	The ticket office is closed.	ticket office	pt-PT	A bilheteria está fechada.	BR
+24	The ticket office is closed.	ticket office	pt-BR	A bilheteria está fechada.	BR
+25	The trash can is full.	trash can	pt-PT	O <unk> pode estar cheio.	neither
+25	The trash can is full.	trash can	pt-BR	O <unk> pode estar cheio.	neither
+26	I broke the cup.	cup	pt-PT	Eu <unk> a taça.	neither
+26	I broke the cup.	cup	pt-BR	Eu <unk> a taça.	neither
+27	He wears sneakers.	sneakers	pt-PT	Ele veste sneakers.	neither
+27	He wears sneakers.	sneakers	pt-BR	Ele veste sneakers.	neither
+28	The pedestrian crossing is new.	pedestrian crossing	pt-PT	O pedestre é novo.	neither
+28	The pedestrian crossing is new.	pedestrian crossing	pt-BR	O pedestre é novo.	neither
+29	I am working today.	progressive work	pt-PT	Estou trabalhando hoje.	BR
+29	I am working today.	progressive work	pt-BR	Estou trabalhando hoje.	BR
+30	He is waiting for me.	progressive wait	pt-PT	Ele está esperando por mim.	BR
+30	He is waiting for me.	progressive wait	pt-BR	Ele está esperando por mim.	BR
