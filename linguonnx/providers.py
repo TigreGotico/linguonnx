@@ -61,11 +61,7 @@ PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
 
 def available_providers() -> List[str]:
     """Providers offered by the installed ONNX Runtime build."""
-    try:
-        return list(onnxruntime.get_available_providers())
-    except Exception as err:  # pragma: no cover - defensive, ORT always answers
-        LOG.warning(f"could not query onnxruntime providers: {err}")
-        return [CPU_PROVIDER]
+    return list(onnxruntime.get_available_providers())
 
 
 def _name(provider: ProviderSpec) -> str:
@@ -146,10 +142,7 @@ def _warn_on_provider_fallback(
     """
     if not requested:
         return
-    try:
-        actual = list(session.get_providers())
-    except Exception:  # pragma: no cover - defensive, ORT always answers
-        return
+    actual = list(session.get_providers())
     requested_first = _name(requested[0])
     if requested_first not in actual:
         LOG.warning(

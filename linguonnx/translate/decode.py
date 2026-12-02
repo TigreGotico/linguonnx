@@ -85,7 +85,7 @@ class GenerationConfig:
     #: names by banning that id - but nothing before this field enforced the
     #: ban. Unenforced, the decoder emits that id for the whole budget, the
     #: tokenizer strips it as a special token on the way out, and the caller
-    #: gets "" back for a perfectly good input. See ``linguonnx#42``.
+    #: gets "" back for a perfectly good input.
     banned_token_ids: FrozenSet[int] = field(default_factory=frozenset)
 
     def __post_init__(self) -> None:

@@ -516,11 +516,8 @@ class TranslationModel:
         if not has_visible_content(result):
             # The decoder produced *something* (empty `output_ids` already
             # raises DecodeError inside Seq2SeqDecoder) but every token it
-            # emitted was a special one the tokenizer strips on the way out -
-            # exactly what a real decode failure looks like from here, and
-            # exactly indistinguishable from "" if it were let through. See
-            # linguonnx#42: mt-hitz-gl-eu did this for every input, silently,
-            # behind an HTTP 200.
+            # emitted was special and gets stripped, so letting it through
+            # would return "" instead of an error.
             raise DecodeError(
                 f"{self.model_id} produced no visible output translating "
                 f"{src!r} -> {tgt!r}; decoding emitted only special tokens")

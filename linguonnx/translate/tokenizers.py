@@ -299,44 +299,6 @@ class SpmSeq2SeqTokenizer:
     Order still matters for NLLB, which ships no ``added_tokens.json``: there
     the block really is positional, ``lang_block_start + i``, and
     ``lang_codes`` has to arrive in the export's own id order.
-
-    Why the fallback went away
-    --------------------------
-    This used to try ``added_tokens`` and, if the number of codes it matched
-    did not equal ``len(lang_codes)``, silently rebuild the whole map by
-    position instead. That is only correct when ``lang_codes`` is
-    byte-for-byte the export's own token order, and for a *registry-declared*
-    list it is not: the registry stores normalised BCP-47, and
-    ``normalize_tag('tl')`` is ``'fil'``. On ``m2m100-418M`` the two lists
-    were the same length and differed by one entry in the middle, so the
-    counts matched, the fallback ran, and 64 of 100 languages landed on the
-    *next* language's token - ``fr`` on Frisian, ``pt`` on Romanian, ``ru`` on
-    Sindhi - on the encoder's source tag and the decoder's forced BOS alike.
-    On ``m2m100-418M-smugri``, 8 declared codes against a 104-token block put
-    Finnish on ``__ar__`` and returned Arabic script. Nothing raised in either
-    case.
-
-    So a code the export has no token for is now a hard error, here, at load
-    time. A model that cannot address a language has to say so rather than
-    quietly address a different one.
-
-    Text tokens
-    -----------
-    A ``tokenizer.json`` can add a token that is text, not a special
-    (``"special": false``). The AfriGloss NLLB fine-tunes add ``"\\n"`` as id
-    256204 with ``normalized: true``. The normaliser turns that content into
-    a space, so the `tokenizers` library matches the token at every space of
-    the input: ``The children`` encodes as ``▁The``, 256204, ``▁children``.
-    The models were trained on that encoding and write the token between
-    words of their output.
-
-    ``encode`` gives the same ids from SentencePiece: the token goes before
-    each word but the first, and once for leading or for trailing
-    whitespace. The `tokenizers` library is not used: 1.0.0-rc.3 no longer
-    matches a normalised added token, and its ids have no 256204 at all.
-    ``decode`` reads the token as a word break, so the output has one space
-    between words. Only a whitespace text token with ``normalized: true`` is
-    accepted; any other text token raises at load time.
     """
 
     def __init__(self, spm_path, lang_codes: Sequence[str],
