@@ -48,6 +48,8 @@ shows each model and each pivot language.
 | [docs/routing.md](docs/routing.md) | How the router selects a route |
 | [docs/models.md](docs/models.md) | The model registry |
 | [docs/licences.md](docs/licences.md) | Licence tiers and non-commercial models |
+| [docs/reference.md](docs/reference.md) | Every public name |
+| [docs/contributing.md](docs/contributing.md) | Add a model to the registry |
 
 ## Licence
 

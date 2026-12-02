@@ -21,7 +21,7 @@ HEAD = """# Reference
 
 Each table lists the names in the `__all__` of one module, with the first line of the docstring. A name with no docstring shows its kind only. The task pages explain how to use the names: [detect.md](detect.md), [translate.md](translate.md), [routing.md](routing.md) and [models.md](models.md).
 """
-FOOT = "\n---\n[← Prev](licences.md) · [Home](index.md)\n"
+FOOT = "\n---\n[← Prev](licences.md) · [Home](index.md) · [Next →](contributing.md)\n"
 
 
 def summary(obj) -> str:

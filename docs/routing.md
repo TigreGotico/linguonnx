@@ -9,6 +9,55 @@ graph decides which, and hands the decision back to the caller.
 Nothing in this document loads a model. Routing reads the registry, so you can
 inspect coverage over thousands of pairs for the cost of parsing one JSON file.
 
+## How a request picks a model
+
+```python
+from linguonnx import load_translator
+
+tx = load_translator()
+print(tx.route("en", "eu").model_ids)
+# ('mt-hitz-en-eu-int8',)
+print(tx.route("pt", "eu").model_ids)
+# ('aina-translator-pt-ca-int8', 'mt-hitz-ca-eu-int8')
+print(tx.route("pt", "ru").model_ids)
+# ('m2m100-418M-int8',)
+```
+
+`en -> eu` has one model from HiTZ, the specialist for Basque. `pt -> eu` has
+no direct model, so the router chains two models through Catalan. `pt -> ru`
+has no direct bilingual model, so one multilingual model does the work. The router picks among the candidate routes like this:
+
+```mermaid
+flowchart TD
+    A["src, tgt"] --> B[Normalise the tags]
+    B --> C{Region tag with no node?}
+    C -- closer region node --> D["Route as that node, es-MX as es-419"]
+    C -- no --> E[Keep the tag, or drop only the region]
+    D --> F[Find every chain of at most max_hops models]
+    E --> F
+    F --> G[Keep models within the size limit, or the smallest larger one]
+    G --> H["Rank: hops or dedication, specialist, recency, licence, pivot, size"]
+    H --> I[First route wins]
+```
+
+- **Specialists outrank general models.** The institution that owns a language
+  beats a model that only lists it. See [Specialist
+  provenance](#specialist-provenance).
+- **A size limit applies to each model.** Routing prefers models of 2048 MB or
+  less, and `max_model_mb` changes that number. See [Size budget](#size-budget).
+- **A region tag goes to a closer region node.** `es-MX` routes through the
+  `es-419` model when the graph has one. See [Language tags](#language-tags).
+
+```python
+tx = load_translator(max_model_mb=None)
+print(tx.route("en", "es-MX").model_ids)
+# ('madlad400-3b-mt-es_419-int8',)
+```
+
+The default graph has no `es-419` node, because the only model for it is over
+2048 MB. There `es-MX` routes as `es`. With the limit lifted, the node exists
+and `es-MX` goes to it. The router drops only the region, never the script.
+
 ## Capabilities, not edges
 
 Nodes are BCP-47 language tags. An edge is a **capability**: a claim by one
