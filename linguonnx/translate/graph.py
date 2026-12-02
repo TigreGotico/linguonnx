@@ -42,23 +42,28 @@ on a warm cache the exemption would waive the cap for every model.
 Cost model
 ----------
 
-A candidate route is scored by a tuple. The policy only orders its elements:
+A candidate route is scored by a tuple (``_route_key``). Lower sorts first.
+The policy only orders the first elements:
 
 ``prefer="fewest_hops"`` (default)
-    ``(n_hops, n_multilingual_hops, n_non_specialist_hops, recency,
-    licence_tier, total_size_mb, model_ids)``
+    ``(n_flagged_hops, n_hops, unproven, n_multilingual_hops, ...)``
 ``prefer="dedicated"``
-    ``(n_multilingual_hops, n_hops, n_non_specialist_hops, recency,
-    licence_tier, total_size_mb, model_ids)``
+    ``(n_flagged_hops, n_multilingual_hops, n_hops, ...)``
 
-For the same pair at the same hop count, a dedicated model beats a
-multilingual one under both policies.
+Both end with ``(n_non_specialist_hops, recency, licence_tier, pivot_rank,
+total_size_mb, model_ids)``.
+
+``unproven`` counts hops not served by a specialist of
+:data:`OUTRANKS_DEDICATED`. So under ``fewest_hops`` such a specialist beats
+a dedicated model at the same hop count (``en -> hi`` picks IndicTrans2).
+Otherwise, at the same hop count, a dedicated model beats a multilingual one.
 
 ``n_non_specialist_hops`` counts hops not served by the institution that
-:data:`SPECIALIST_MAP` names for the source or target language. It is a
-tie-break, never a filter. ``recency`` prefers the more recent **upstream**
-publish date (:attr:`Capability.release_date`); an unknown date sorts as
-infinitely old.
+:data:`SPECIALIST_MAP` names for the source or target language. Outside
+:data:`OUTRANKS_DEDICATED` it is a tie-break, never a filter. ``recency``
+prefers the more recent **upstream** publish date
+(:attr:`Capability.release_date`); an unknown date sorts as infinitely old.
+``pivot_rank`` holds the position of each pivot in the preference list; it is empty for a direct route.
 
 Search bounds
 -------------
