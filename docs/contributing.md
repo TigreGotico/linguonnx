@@ -8,9 +8,10 @@ entry by hand.
 ```bash
 python scripts/sync_registry.py --help
 # usage: sync_registry.py [-h] [--check]
-#   --check     do not write; exit 1 if the committed registry differs from what
-#               the Hub says
 ```
+
+`--check` writes nothing. It exits 1 when the committed registry differs from
+the Hub.
 
 ## Add a model
 
@@ -20,7 +21,9 @@ python scripts/sync_registry.py --help
    matter must state the licence. The generator skips a repo whose licence it
    cannot read.
 3. Run `python scripts/sync_registry.py`. It crawls the org and rewrites
-   `linguonnx/model_index/translate.json` and `lid.json`. It needs network
+   `linguonnx/model_index/translate.json` and `lid.json`. It also writes
+   `skipped.json`, `translate_overruled.json` and `lid_overruled.json` in the
+   same folder, and `test/data/hub_card_languages.json`. It needs network
    access.
 4. Read the diff. The entry must show the languages, the licence and the size
    you expect. A repo that the script refuses is listed in
