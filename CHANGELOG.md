@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.10a3](https://github.com/TigreGotico/linguonnx/tree/0.26.10a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a2...0.26.10a3)
+
+**Merged pull requests:**
+
+- docs: measured pt-BR and pt-PT output of the English to Portuguese model [\#227](https://github.com/TigreGotico/linguonnx/pull/227) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.10a2](https://github.com/TigreGotico/linguonnx/tree/0.26.10a2) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a1...0.26.10a2)
@@ -403,10 +411,6 @@
 ## [0.16.0a1](https://github.com/TigreGotico/linguonnx/tree/0.16.0a1) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.15.2a1...0.16.0a1)
-
-**Merged pull requests:**
-
-- feat: route pt -\> Mirandese through the pt2mirandese rules [\#108](https://github.com/TigreGotico/linguonnx/pull/108) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.15.2a1](https://github.com/TigreGotico/linguonnx/tree/0.15.2a1) (2026-11-02)
 
