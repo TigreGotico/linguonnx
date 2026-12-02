@@ -9,7 +9,7 @@ entry by hand.
 python scripts/sync_registry.py --help
 # usage: sync_registry.py [-h] [--check]
 #   --check     do not write; exit 1 if the committed registry differs from what
-#               the Hub now says
+#               the Hub says
 ```
 
 ## Add a model
