@@ -63,7 +63,9 @@ Otherwise, at the same hop count, a dedicated model beats a multilingual one.
 :data:`OUTRANKS_DEDICATED` it is a tie-break, never a filter. ``recency``
 prefers the more recent **upstream** publish date
 (:attr:`Capability.release_date`); an unknown date sorts as infinitely old.
-``pivot_rank`` holds the position of each pivot in the preference list; it is empty for a direct route.
+``pivot_rank`` holds the position of each pivot in the candidate list of
+``_pivot_candidates``, in the order that ``pivot_ranking`` gives. It is
+empty for a direct route.
 
 Search bounds
 -------------
