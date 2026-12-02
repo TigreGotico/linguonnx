@@ -613,7 +613,8 @@ markers, 24 separate the varieties for `opus-mt-en-pt-int8`.
 - `m2m100-418M-int8` serves only `pt`, so `pt-PT` and `pt-BR` raise
   `NoRouteError`. For `pt`: 18 Brazilian, 2 European.
 
-No registry model that fits the default size gives European Portuguese.
+None of these three models gives European Portuguese. `nllb-600M-int8` and the
+fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt` are not measured.
 
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no

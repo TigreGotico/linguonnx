@@ -169,7 +169,9 @@ The token for a region does not guarantee the variety of that region. For
 
 The `pt-PT` output keeps European nouns but uses Brazilian grammar and many
 Brazilian words. `nos-coda_iacobus-en-pt-int8` and `m2m100-418M-int8` also give
-no European Portuguese, so no registry model of the default size does.
+no European Portuguese, so none of the three measured models gives it.
+`nllb-600M-int8` and the fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt`
+are not measured.
 
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the
