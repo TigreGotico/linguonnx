@@ -590,12 +590,22 @@ a token this way, each measured with and without it:
 | `opus-mt-en-ar` | `>>ara<<` | "cancel the alarm" becomes "this" |
 | `opus-mt-en-bg` | `>>bul<<` | "cancel the alarm" becomes "switch ON the alarm" |
 | `opus-mt-en-vi` | `>>vie<<` | "cancel the alarm" repeats one word to the length limit |
-| `opus-mt-en-pt` | `>>por<<` | Brazilian forms; with the token, European ("enviar-lhe-ei") |
+| `opus-mt-en-pt` | `>>por<<` | Brazilian forms; with the token, European nouns and some European forms ("enviar-lhe-ei"), but Brazilian grammar |
 
 `opus-mt-en-pl` carries `>>pol<<` from the name test, not from this reading.
 `>>pob<<` is Brazilian Portuguese. It is not the entry's `target_token`. The
 entry records it as `regional_target_tokens: {"pt-BR": ">>pob<<"}`, and a
 request for `pt-BR` selects it. A request for `pt` or `pt-PT` keeps `>>por<<`.
+
+The English to Portuguese model gives Brazilian output for `>>pob<<` and mixed
+output for `>>por<<`. [`benchmarks/pt_variant/`](../benchmarks/pt_variant/results.tsv)
+holds the measurement: 30 English sentences, each with one marker that differs
+between European and Brazilian Portuguese. The `pt-BR` output is Brazilian for
+27 of 30 markers and European for none. The `pt-PT` output is European for 10 of
+30 markers and Brazilian for 17. It keeps European nouns such as "autocarro",
+"comboio" and "telemóvel", but it uses Brazilian grammar ("estou comendo") and
+many Brazilian words ("usuário", "tela", "café da manhã"). This model does not
+give European Portuguese.
 
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no

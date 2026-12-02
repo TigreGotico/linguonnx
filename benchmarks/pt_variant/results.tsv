@@ -1,0 +1,61 @@
+id	english	marker	tgt	output	class
+1	We missed the bus this morning.	bus	pt-BR	Perdemos o ônibus esta manhã.	BR
+1	We missed the bus this morning.	bus	pt-PT	Perdemos o autocarro esta manhã.	PT
+2	The train leaves at noon.	train	pt-BR	O trem parte ao meio-dia.	BR
+2	The train leaves at noon.	train	pt-PT	O comboio parte ao meio-dia.	PT
+3	My cell phone is out of battery.	cell phone	pt-BR	Meu celular está sem bateria.	BR
+3	My cell phone is out of battery.	cell phone	pt-PT	O meu telemóvel está sem bateria.	PT
+4	I had breakfast at seven.	breakfast	pt-BR	Tomei café da manhã às sete.	BR
+4	I had breakfast at seven.	breakfast	pt-PT	Tomei café da manhã às sete.	BR
+5	The user must enter a password.	user	pt-BR	O usuário deve digitar uma senha.	BR
+5	The user must enter a password.	user	pt-PT	O usuário deve inserir uma senha.	BR
+6	The screen is too bright.	screen	pt-BR	A tela é muito brilhante.	BR
+6	The screen is too bright.	screen	pt-PT	A tela é muito brilhante.	BR
+7	I am eating an apple.	progressive eat	pt-BR	Estou comendo uma maçã.	BR
+7	I am eating an apple.	progressive eat	pt-PT	Estou comendo uma maçã.	BR
+8	The fridge is empty.	fridge	pt-BR	A geladeira está vazia.	BR
+8	The fridge is empty.	fridge	pt-PT	O frigorífico está vazio.	PT
+9	She bought an ice cream.	ice cream	pt-BR	Ela comprou um sorvete.	BR
+9	She bought an ice cream.	ice cream	pt-PT	Ela comprou um sorvete.	BR
+10	Please save the file.	file	pt-BR	Por favor, salve o arquivo.	BR
+10	Please save the file.	file	pt-PT	Por favor, salve o arquivo.	BR
+11	Our team won the game.	team	pt-BR	Nossa equipe venceu o jogo.	BR
+11	Our team won the game.	team	pt-PT	A nossa equipa venceu o jogo.	PT
+12	Where is the toilet?	toilet	pt-BR	Onde está o banheiro?	BR
+12	Where is the toilet?	toilet	pt-PT	Onde está a casa de banho?	PT
+13	I drink orange juice every day.	juice	pt-BR	Bebo suco de laranja todos os dias.	BR
+13	I drink orange juice every day.	juice	pt-PT	Eu bebo suco de laranja todos os dias.	BR
+14	You must register before Friday.	register	pt-BR	Você deve se registrar antes da sexta-feira.	BR
+14	You must register before Friday.	register	pt-PT	Você deve se registrar antes de sexta-feira.	BR
+15	I will contact the manager tomorrow.	contact	pt-BR	Entrarei em contato com o gerente amanhã.	BR
+15	I will contact the manager tomorrow.	contact	pt-PT	Entraremos em contato com o gerente amanhã.	BR
+16	I am drinking coffee.	progressive drink	pt-BR	Estou bebendo café.	BR
+16	I am drinking coffee.	progressive drink	pt-PT	Estou a beber café.	PT
+17	He is reading a book.	progressive read	pt-BR	Ele está lendo um livro.	BR
+17	He is reading a book.	progressive read	pt-PT	Ele está lendo um livro.	BR
+18	The sandwich is delicious.	sandwich	pt-BR	O sanduíche está delicioso.	BR
+18	The sandwich is delicious.	sandwich	pt-PT	O sanduíche é delicioso.	BR
+19	We walked along the sidewalk.	sidewalk	pt-BR	Nós caminhamos ao longo da calçada.	BR
+19	We walked along the sidewalk.	sidewalk	pt-PT	Caminhamos ao longo da calçada.	BR
+20	The truck is blocking the road.	truck	pt-BR	O caminhão está bloqueando a estrada.	BR
+20	The truck is blocking the road.	truck	pt-PT	O camião está a bloquear a estrada.	PT
+21	Click the mouse button.	mouse	pt-BR	Clique no botão do mouse.	BR
+21	Click the mouse button.	mouse	pt-PT	Clique no botão do mouse.	BR
+22	The goalkeeper saved the penalty.	goalkeeper	pt-BR	O goleiro salvou a penalidade.	BR
+22	The goalkeeper saved the penalty.	goalkeeper	pt-PT	O goleiro salvou o pênalti.	BR
+23	The shower is broken.	shower	pt-BR	O chuveiro está quebrado.	BR
+23	The shower is broken.	shower	pt-PT	O chuveiro está partido.	BR
+24	The ticket office is closed.	ticket office	pt-BR	A bilheteria está fechada.	BR
+24	The ticket office is closed.	ticket office	pt-PT	A bilheteria está fechada.	BR
+25	The trash can is full.	trash can	pt-BR	A lata de lixo está cheia.	neither
+25	The trash can is full.	trash can	pt-PT	A lata de lixo está cheia.	neither
+26	I broke the cup.	cup	pt-BR	Eu quebrei a taça.	neither
+26	I broke the cup.	cup	pt-PT	Eu quebrei a taça.	neither
+27	He wears sneakers.	sneakers	pt-BR	Ele usa tênis.	BR
+27	He wears sneakers.	sneakers	pt-PT	Ele usa ténis.	PT
+28	The pedestrian crossing is new.	pedestrian crossing	pt-BR	A passagem de pedestres é nova.	neither
+28	The pedestrian crossing is new.	pedestrian crossing	pt-PT	A passagem de pedestres é nova.	neither
+29	I am working today.	progressive work	pt-BR	Estou trabalhando hoje.	BR
+29	I am working today.	progressive work	pt-PT	Estou trabalhando hoje.	BR
+30	He is waiting for me.	progressive wait	pt-BR	Ele está me esperando.	BR
+30	He is waiting for me.	progressive wait	pt-PT	Ele está à minha espera.	PT
