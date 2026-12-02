@@ -10,13 +10,13 @@
   "sentences": 30,
   "counts": {
     "pt-BR": {
-      "BR": 27,
-      "neither": 3
+      "BR": 24,
+      "neither": 6
     },
     "pt-PT": {
       "PT": 10,
-      "BR": 17,
-      "neither": 3
+      "BR": 14,
+      "neither": 6
     }
   },
   "seconds": 59.1,

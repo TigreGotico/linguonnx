@@ -1,13 +1,13 @@
 """Does linguonnx translate(tgt="pt-BR"/"pt-PT") give the right Portuguese variant?
 
-Usage: python benchmarks/pt_variant.py [OUT_DIR]   (default benchmarks/pt_variant, run from the repo root)
+Usage: python benchmarks/pt_variant.py benchmarks/pt_variant [--model ID] [--tgts pt-BR,pt-PT]   (from the repo root)
 Each English sentence carries one marker whose pt-PT and pt-BR forms differ.
 """
-import json, re, sys, time
+import argparse, json, re, time
 from importlib.metadata import version
 from pathlib import Path
 
-MODEL = "opus-mt-en-pt-int8"
+NONE = r"(?!)"  # a form shared by both varieties marks neither
 # (english, marker, PT regex, BR regex); matched on the lowercased output.
 CASES = [
     ("We missed the bus this morning.", "bus", r"autocarro", r"ônibus"),
@@ -27,12 +27,12 @@ CASES = [
     ("I will contact the manager tomorrow.", "contact", r"contact", r"contat"),
     ("I am drinking coffee.", "progressive drink", r"\ba beber", r"bebendo"),
     ("He is reading a book.", "progressive read", r"\ba ler", r"lendo"),
-    ("The sandwich is delicious.", "sandwich", r"\bsandes", r"sanduíche"),
-    ("We walked along the sidewalk.", "sidewalk", r"passeio", r"calçada|calçadão"),
+    ("The sandwich is delicious.", "sandwich", r"\bsandes", NONE),
+    ("We walked along the sidewalk.", "sidewalk", NONE, NONE),
     ("The truck is blocking the road.", "truck", r"camião|camiões", r"caminhão|caminhões"),
     ("Click the mouse button.", "mouse", r"\brato", r"\bmouse"),
     ("The goalkeeper saved the penalty.", "goalkeeper", r"guarda-redes", r"goleiro"),
-    ("The shower is broken.", "shower", r"\bduche", r"chuveiro"),
+    ("The shower is broken.", "shower", NONE, NONE),
     ("The ticket office is closed.", "ticket office", r"bilheteira", r"bilheteria"),
     ("The trash can is full.", "trash can", r"caixote", r"lixeira"),
     ("I broke the cup.", "cup", r"chávena", r"xícara"),
@@ -49,16 +49,16 @@ def classify(out, pt, br):
     return "both" if p and b else "PT" if p else "BR" if b else "neither"
 
 
-def main(out_dir):
+def main(out_dir, model, tgts):
     from linguonnx import load_translator
     out_dir = Path(out_dir)
     t0 = time.time()
-    tr = load_translator(models=[MODEL])
-    tokens = {tgt: tr.target_token(MODEL, tgt) for tgt in ("pt-BR", "pt-PT")}
-    rows, counts = [], {"pt-BR": {}, "pt-PT": {}}
+    tr = load_translator(models=[model])
+    tokens = {tgt: tr.target_token(model, tgt) for tgt in tgts}
+    rows, counts = [], {tgt: {} for tgt in tgts}
     for i, (en, marker, pt, br) in enumerate(CASES, 1):
-        for tgt in ("pt-BR", "pt-PT"):
-            out = tr.translate(en, src="en", tgt=tgt, model=MODEL)
+        for tgt in tgts:
+            out = tr.translate(en, src="en", tgt=tgt, model=model)
             cls = classify(out, pt, br)
             counts[tgt][cls] = counts[tgt].get(cls, 0) + 1
             rows.append((i, en, marker, tgt, out, cls))
@@ -67,8 +67,8 @@ def main(out_dir):
         for r in rows:
             f.write("\t".join(str(x) for x in r) + "\n")
     summary = {
-        "model": MODEL,
-        "model_revision": tr._entries[MODEL].get("revision"),
+        "model": model,
+        "model_revision": tr._entries[model].get("revision"),
         "linguonnx_version": version("linguonnx"),
         "onnxruntime": version("onnxruntime"),
         "target_tokens": tokens,
@@ -81,4 +81,9 @@ def main(out_dir):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "benchmarks/pt_variant")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out_dir")
+    ap.add_argument("--model", default="opus-mt-en-pt-int8")
+    ap.add_argument("--tgts", default="pt-BR,pt-PT")
+    a = ap.parse_args()
+    main(a.out_dir, a.model, a.tgts.split(","))

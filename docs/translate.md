@@ -160,15 +160,16 @@ t.target_token("opus-mt-en-pt-int8", "pt-PT")  # '>>por<<'
 
 The token for a region does not guarantee the variety of that region. For
 `opus-mt-en-pt-int8`, measured on 30 marker sentences
-([results](../benchmarks/pt_variant/results.tsv)):
+([results](../benchmarks/pt_variant/models.tsv)):
 
-| Target | Token | Brazilian markers | European markers |
-|---|---|---|---|
-| `pt-BR` | `>>pob<<` | 27 of 30 | 0 of 30 |
-| `pt-PT` | `>>por<<` | 17 of 30 | 10 of 30 |
+| Target | Token | Brazilian markers | European markers | Neither |
+|---|---|---|---|---|
+| `pt-BR` | `>>pob<<` | 24 | 0 | 6 |
+| `pt-PT` | `>>por<<` | 14 | 10 | 6 |
 
 The `pt-PT` output keeps European nouns but uses Brazilian grammar and many
-Brazilian words, so linguonnx does not give European Portuguese with this model.
+Brazilian words. `nos-coda_iacobus-en-pt-int8` and `m2m100-418M-int8` also give
+no European Portuguese, so no registry model of the default size does.
 
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the

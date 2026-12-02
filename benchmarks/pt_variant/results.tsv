@@ -33,18 +33,18 @@ id	english	marker	tgt	output	class
 16	I am drinking coffee.	progressive drink	pt-PT	Estou a beber café.	PT
 17	He is reading a book.	progressive read	pt-BR	Ele está lendo um livro.	BR
 17	He is reading a book.	progressive read	pt-PT	Ele está lendo um livro.	BR
-18	The sandwich is delicious.	sandwich	pt-BR	O sanduíche está delicioso.	BR
-18	The sandwich is delicious.	sandwich	pt-PT	O sanduíche é delicioso.	BR
-19	We walked along the sidewalk.	sidewalk	pt-BR	Nós caminhamos ao longo da calçada.	BR
-19	We walked along the sidewalk.	sidewalk	pt-PT	Caminhamos ao longo da calçada.	BR
+18	The sandwich is delicious.	sandwich	pt-BR	O sanduíche está delicioso.	neither
+18	The sandwich is delicious.	sandwich	pt-PT	O sanduíche é delicioso.	neither
+19	We walked along the sidewalk.	sidewalk	pt-BR	Nós caminhamos ao longo da calçada.	neither
+19	We walked along the sidewalk.	sidewalk	pt-PT	Caminhamos ao longo da calçada.	neither
 20	The truck is blocking the road.	truck	pt-BR	O caminhão está bloqueando a estrada.	BR
 20	The truck is blocking the road.	truck	pt-PT	O camião está a bloquear a estrada.	PT
 21	Click the mouse button.	mouse	pt-BR	Clique no botão do mouse.	BR
 21	Click the mouse button.	mouse	pt-PT	Clique no botão do mouse.	BR
 22	The goalkeeper saved the penalty.	goalkeeper	pt-BR	O goleiro salvou a penalidade.	BR
 22	The goalkeeper saved the penalty.	goalkeeper	pt-PT	O goleiro salvou o pênalti.	BR
-23	The shower is broken.	shower	pt-BR	O chuveiro está quebrado.	BR
-23	The shower is broken.	shower	pt-PT	O chuveiro está partido.	BR
+23	The shower is broken.	shower	pt-BR	O chuveiro está quebrado.	neither
+23	The shower is broken.	shower	pt-PT	O chuveiro está partido.	neither
 24	The ticket office is closed.	ticket office	pt-BR	A bilheteria está fechada.	BR
 24	The ticket office is closed.	ticket office	pt-PT	A bilheteria está fechada.	BR
 25	The trash can is full.	trash can	pt-BR	A lata de lixo está cheia.	neither
