@@ -137,4 +137,4 @@ Each table lists the names in the `__all__` of one module, with the first line o
 | `has_visible_content` | True if ``text`` holds anything a reader would see. |
 
 ---
-[← Prev](licences.md) · [Home](index.md)
+[← Prev](licences.md) · [Home](index.md) · [Next →](contributing.md)

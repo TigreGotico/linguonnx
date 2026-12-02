@@ -34,6 +34,7 @@ print(tx.translate("bom dia, como estás?", src="pt", tgt="en"))
 | [models.md](models.md) | read the registry, and add a model to it |
 | [licences.md](licences.md) | understand the licence tiers, and use a non-commercial model |
 | [reference.md](reference.md) | find a public name, its module and its summary |
+| [contributing.md](contributing.md) | add a model to the registry, and check the registry and the docs |
 
 ## What ships
 
