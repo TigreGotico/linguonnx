@@ -17,6 +17,13 @@ from linguonnx.translate import load_translator
 from linguonnx.translate.graph import NoRouteError
 
 
+@pytest.fixture(autouse=True)
+def _cold_cache(monkeypatch):
+    """A model on disk is free under a size budget, so the cap tests need an empty cache."""
+    monkeypatch.setattr("linguonnx.model_manager.is_cached",
+                        lambda model_id, kind="lid": False)
+
+
 # --------------------------------------------------------------------------
 
 class TestAPinnedModelIsNotExcludedByTheDefaultSizeCap:
