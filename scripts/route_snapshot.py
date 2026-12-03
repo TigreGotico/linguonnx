@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Write or check the routing snapshot ``test/data/route_snapshot.tsv``.
+
+One row per request and size mode: src, tgt, mode, hop count, then one
+``src>tgt model target_token size_mb`` field per hop, or ``NoRouteError`` and
+the first line of its message. Only the registry is read; no model downloads.
+
+    python scripts/route_snapshot.py          # rewrite the snapshot
+    python scripts/route_snapshot.py --check  # exit 1 with a diff on change
+"""
+import argparse
+import difflib
+import sys
+from pathlib import Path
+
+from linguonnx import load_translator
+from linguonnx.translate.graph import NoRouteError
+
+SNAPSHOT = Path(__file__).resolve().parent.parent / "test" / "data" / "route_snapshot.tsv"
+LEADERS = ["pt-PT", "pt-BR", "es-CO", "es-419", "fr-FR", "it-IT", "de-DE", "nl-NL",
+           "da-DK", "kab", "hi-IN", "bn-IN", "mwr", "mwl", "ext-PT-x-barranco"]
+HEADER = "src\ttgt\tmode\thops\troute"
+
+
+def requests():
+    pairs = []
+    for lang in LEADERS:
+        pairs += [(lang, "en"), ("en", lang)]
+        if lang not in ("pt-PT", "pt"):
+            pairs += [(lang, "pt"), ("pt", lang)]
+    pairs += [("pt-PT", "pt-BR"), ("pt-BR", "pt-PT")]
+    return sorted(set(pairs))
+
+
+def row(translator, src, tgt, mode):
+    kwargs = {} if mode == "default" else {"max_model_mb": None}
+    try:
+        route = translator.graph.route(src, tgt, **kwargs)
+    except NoRouteError as err:
+        return [src, tgt, mode, "0", "NoRouteError: " + str(err).splitlines()[0]]
+    hops = [f"{h.src}>{h.tgt} {h.model_id} "
+            f"{translator.target_token(h.model_id, h.tgt)} {h.size_mb}MB"
+            for h in route.hops]
+    return [src, tgt, mode, str(route.n_hops), " ; ".join(hops)]
+
+
+def build():
+    translator = load_translator()
+    lines = ["\t".join(row(translator, s, t, m))
+             for s, t in requests() for m in ("default", "unlimited")]
+    return HEADER + "\n" + "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    text = build()
+    if args.check:
+        old = SNAPSHOT.read_text(encoding="utf-8")
+        if old != text:
+            sys.stdout.writelines(difflib.unified_diff(
+                old.splitlines(True), text.splitlines(True), "committed", "current"))
+            return 1
+        return 0
+    SNAPSHOT.write_bytes(text.encode("utf-8"))
+    print(f"{len(text.splitlines()) - 1} rows -> {SNAPSHOT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
