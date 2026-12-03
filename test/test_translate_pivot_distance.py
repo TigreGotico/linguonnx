@@ -6,6 +6,9 @@ phonological distance. Both paths are tested: with the package, and with it
 mocked away.
 """
 
+import sys
+import types
+
 import pytest
 
 from linguonnx.translate import distance
@@ -257,3 +260,16 @@ def test_pt_to_eu_prefers_an_all_dedicated_chain_over_a_multilingual_hop():
     route = tx.route("pt", "eu", prefer="dedicated")
     for hop in route.hops:
         assert hop.dedicated, f"{hop.model_id} is not a dedicated pair model"
+
+
+def test_backend_import_error_other_than_importerror_propagates(monkeypatch):
+    broken = types.ModuleType("orthography2ipa")
+
+    def boom(name):
+        raise RuntimeError("broken orthography2ipa install")
+
+    broken.__getattr__ = boom
+    monkeypatch.setitem(sys.modules, "orthography2ipa", broken)
+    monkeypatch.setattr(distance, "_BACKEND", None)
+    with pytest.raises(RuntimeError, match="broken orthography2ipa install"):
+        distance.available()
