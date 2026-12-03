@@ -1,86 +1,26 @@
-"""Routing layer: which model (or chain of models) translates src -> tgt.
+"""Routing: which model, or chain of models, translates src -> tgt.
 
-Nodes are BCP-47 language tags. An edge is a **capability**: one model's claim
-that it can translate some set of directions.
+Nodes are BCP-47 tags. An edge is a :class:`Capability`: one model's claim
+that it translates some set of directions. A bilingual model is one directed
+edge. A multilingual model is a covering set, stored once and expanded when a
+pair is resolved. :meth:`TranslationGraph.route` returns a :class:`Route`, an
+ordered list of :class:`Hop`. Nothing here loads a model.
 
-- A **bilingual** model (Marian / opus-mt) is one directed edge, ``en -> pt``.
-- A **multilingual** model (M2M100, NLLB) is a covering set, any-to-any inside
-  its languages. The set is stored once and expanded when a pair is resolved.
+Capabilities that this library cannot run (see :func:`entry_runnability`) never
+route. ``max_model_mb`` bounds the download size of one model on a route, and
+every structure the search reads comes from :func:`_build_index`, so the
+budget applies everywhere or nowhere. With ``oversize_fallback`` a pair that
+nothing under the cap serves is retried with the cap raised to each oversized
+model size in turn, smallest first, up to ``LINGUONNX_MAX_DOWNLOAD_MB``.
 
-:meth:`TranslationGraph.route` returns a :class:`Route`, an ordered list of
-:class:`Hop` objects. Nothing here loads a model or translates anything.
-``docs/routing.md`` holds the full behaviour and the measured numbers.
-
-Runnability
------------
-
-A capability that this library cannot run (registry data, see
-:func:`entry_runnability`) is excluded from routing, so ``can_translate``,
-``route`` and ``languages`` answer for the models ``translate()`` will use.
-
-Size budget and oversize fallback
----------------------------------
-
-``max_model_mb`` bounds one model on a route. Every structure the search reads
-comes from :func:`_build_index`, so the budget applies everywhere or nowhere.
-The budget is on the download, so ``count_cached_as_free`` exempts a cached
-model.
-
-``oversize_fallback=True`` turns the budget from a filter into a preference.
-A pair that nothing under the cap serves is retried with the cap raised, one
-distinct oversized model size at a time, smallest first (see
-:meth:`TranslationGraph._fallback_steps`). A pair with a route under the cap
-never sees an oversized model. The raise stops at the download budget
-(``LINGUONNX_MAX_DOWNLOAD_MB``), so routing agrees with ``ensure_model_files``.
-A route that used the exception carries :attr:`Route.waived_size_cap`.
-
-Left unset, the fallback follows who chose the cap: on for the library default
-:data:`~linguonnx.limits.DEFAULT_MAX_MODEL_MB`, off for a cap the caller set.
-With the fallback on, ``count_cached_as_free`` defaults to ``False``, because
-on a warm cache the exemption would waive the cap for every model.
-
-Cost model
-----------
-
-A candidate route is scored by a tuple (``_route_key``). Lower sorts first.
-The policy only orders the first elements:
-
-``prefer="fewest_hops"`` (default)
-    ``(n_flagged_hops, n_hops, unproven, n_multilingual_hops, ...)``
-``prefer="dedicated"``
-    ``(n_flagged_hops, n_multilingual_hops, n_hops, ...)``
-
-Both end with ``(n_non_specialist_hops, recency, licence_tier, pivot_rank,
-total_size_mb, model_ids)``.
-
-``unproven`` counts hops not served by a specialist of
-:data:`OUTRANKS_DEDICATED`. So under ``fewest_hops`` such a specialist beats
-a dedicated model at the same hop count (``en -> hi`` picks IndicTrans2).
-Otherwise, at the same hop count, a dedicated model beats a multilingual one.
-
-``n_non_specialist_hops`` counts hops not served by the institution that
-:data:`SPECIALIST_MAP` names for the source or target language. Outside
-:data:`OUTRANKS_DEDICATED` it is a tie-break, never a filter. ``recency``
-prefers the more recent **upstream** publish date
-(:attr:`Capability.release_date`); an unknown date sorts as infinitely old.
-``pivot_rank`` holds the position of each pivot in the candidate list of
-``_pivot_candidates``, in the order that ``pivot_ranking`` gives. It is
-empty for a direct route.
-
-Search bounds
--------------
-
-1. Pivot candidates are the configured preference list plus every endpoint of
-   a dedicated edge. A pivot reachable only through the multilingual model that
-   already covers the pair cannot help.
-2. Each leg of a multi-hop route keeps at most its best dedicated and its best
-   multilingual candidate.
-
-``pivot_ranking`` orders the candidates: ``"table"`` uses
-:data:`REGIONAL_PIVOTS` then the preference list, ``"phonological"`` reorders
-them by :mod:`linguonnx.translate.distance`, and ``"auto"`` picks
-phonological when ``orthography2ipa`` is installed. The ranking never adds or
-drops a candidate. :attr:`Route.pivot_basis` names the ranking used.
+A candidate route sorts by ``_route_key``, lowest first. ``prefer`` orders only
+the first elements: ``fewest_hops`` is (flagged hops, hops, unproven,
+multilingual hops), ``dedicated`` is (flagged hops, multilingual hops, hops).
+Both end with (non-specialist hops, recency, licence tier, pivot rank, total
+size, model ids). A pivot is a configured preference or an endpoint of a
+dedicated edge, ordered by ``pivot_ranking``. Each leg keeps its best
+dedicated and best multilingual candidate. ``docs/routing.md`` has the full
+behaviour.
 """
 
 from __future__ import annotations
@@ -131,10 +71,7 @@ class NoRouteError(LookupError):
 class MalformedTagError(ValueError):
     """A caller passed something that is not a language tag at all.
 
-    Distinct from :class:`NoRouteError` on purpose. ``"kea"`` with no model to
-    serve it and ``"!!!"`` from an unvalidated HTTP query parameter are
-    different failures, and answering both with "no route" tells the caller
-    their language is unsupported when in fact their input was junk.
+    Not a :class:`NoRouteError`: ``"kea"`` has no model, ``"!!!"`` is junk.
     """
 
 
@@ -150,17 +87,13 @@ LICENSE_TIERS: Dict[str, int] = {
     "non-commercial": 2,
 }
 
-#: Ordered pivot preference. English is a good pivot for most of the world
-#: because that is where the bilingual training data is, but it is a poor
-#: pivot inside the Iberian peninsula, where Spanish keeps far more of the
-#: morphology and lexicon. The list is data, not policy baked into the search:
-#: pass ``pivot_preference=`` to reorder it, and any language that is an
-#: endpoint of a dedicated edge is considered as a pivot anyway, just later.
+#: Ordered pivot preference. Spanish comes first because it keeps more of the
+#: Iberian morphology and lexicon than English does. Any endpoint of a dedicated
+#: edge is a pivot too, later in the order.
 DEFAULT_PIVOT_PREFERENCE: Tuple[str, ...] = ("es", "en", "fr", "de", "ru", "zh", "ar")
 
-#: Languages that prefer a non-English pivot, and which one. Consulted only to
-#: reorder the pivot preference for a specific pair; a pivot that is not in the
-#: graph is silently skipped.
+#: Languages that prefer a non-English pivot. A pivot absent from the graph is
+#: skipped.
 REGIONAL_PIVOTS: Dict[str, Tuple[str, ...]] = {
     # Iberian romance + Basque: Spanish keeps more than English does.
     "pt": ("es",), "gl": ("es",), "ca": ("es",), "ast": ("es",),
@@ -176,51 +109,27 @@ REGIONAL_PIVOTS: Dict[str, Tuple[str, ...]] = {
 }
 
 
-#: Accepted values for ``pivot_ranking``. ``"auto"`` uses phonological
-#: distance when :mod:`orthography2ipa` is installed and the curated table
-#: order otherwise, so the extra dependency changes quality, never behaviour.
+#: Accepted values for ``pivot_ranking``. ``"auto"`` is phonological when
+#: orthography2ipa is installed, else table.
 PIVOT_RANKINGS: Tuple[str, ...] = ("auto", "phonological", "table")
 
 
-#: Graph nodes whose private-use subtag names the language, keyed by their
-#: lowercase spellings and kept in their canonical spelling, whatever case the
-#: caller writes. Without an entry, the region fallback in
-#: :meth:`TranslationGraph._node` turns the Barranquenho key into ``ext``,
-#: which is Extremaduran, whenever the model that serves it cannot run.
-#: ``ext-PT-x-barrancos``, whose nine-letter subtag is over the BCP-47 limit of
-#: eight, is accepted as input for the same node.
+#: Private-use nodes, keyed by lowercase spelling, kept in canonical spelling.
+#: Without them the region fallback in :meth:`TranslationGraph._node` maps the
+#: Barranquenho key to ``ext`` (Extremaduran). ``ext-PT-x-barrancos`` is nine
+#: letters, over the BCP-47 limit of eight, and is accepted for the same node.
 NONSTANDARD_TAGS: Dict[str, str] = {
     "ext-pt-x-barranco": "ext-PT-x-barranco",
     "ext-pt-x-barrancos": "ext-PT-x-barranco",
 }
 
 
-#: Institution that owns a language, for the specialist-provenance tie-break.
-#: Keyed on the graph's own node names (after :func:`normalize_tag`), so an
-#: entry here matches the same tag :meth:`TranslationGraph.route` resolves to,
-#: script suffixes included where the registry keeps them distinct (Kashmiri
-#: ``ks`` vs ``ks-Deva``, Sindhi ``sd`` vs ``sd-Deva``, Manipuri ``mni`` vs
-#: ``mni-Mtei``).
+#: Institution that owns a language, for the specialist tie-break. Keyed on
+#: graph nodes (after :func:`normalize_tag`), script suffixes included. It only
+#: breaks ties; an explicit ``route=`` or ``models=`` wins.
 #:
-#: This is a *default policy*, not a wall: it only ever breaks a tie between
-#: routes that already tied on hop count and dedicated/multilingual status
-#: (see :func:`is_specialist_for`), and an explicit ``route=`` or
-#: ``models=[...]`` from the caller always wins regardless of what is here.
-#:
-#: Two entries look inconsistent until you read them as *proximity*, not
-#: favouritism - both ``ast`` and ``an`` are shipped by two of these
-#: institutions, and the one that is geographically adjacent to the language
-#: wins:
-#:
-#: - ``ast`` (Asturian) -> Proxecto Nós, not AINA: Asturian sits on the
-#:   Galician continuum (Eonavian / Galician-Asturian across the Navia-Eo),
-#:   so the Galician institute is the adjacent one, not the Catalan one.
-#: - ``an`` (Aragonese) -> Projecte AINA, not Nós: Aragonese borders
-#:   Catalonia and shares the Aragon-Catalan transitional zone, so the
-#:   Catalan institute is the adjacent one, not the Galician one.
-#:
-#: See ``docs/routing.md`` for the full writeup - this comment is the short
-#: form, not the only place the rule is written down.
+#: ``ast`` goes to Proxecto Nós and ``an`` to Projecte AINA, by proximity: Asturian
+#: sits on the Galician continuum, Aragonese borders Catalonia.
 SPECIALIST_MAP: Dict[str, str] = {
     # Basque
     "eu": "HiTZ",
@@ -256,24 +165,15 @@ SPECIALIST_MAP: Dict[str, str] = {
     "liv": "liv4ever",
 }
 
-#: Specialists whose multilingual model a measurement shows better than the
-#: dedicated bilingual model for their languages, so under ``fewest_hops`` it
-#: outranks the dedicated one. IndicTrans2 dist-200M scores higher on all
-#: 16 measured Indic pairs; docs/routing.md holds the chrF table. TartuNLP is
-#: not here: its smugri model scores en>et 43.0 and et>en 47.3 against 49.5
-#: and 56.0.
+#: Specialists whose multilingual model measures better than the dedicated
+#: bilingual one, so under ``fewest_hops`` it outranks it. IndicTrans2 wins all
+#: 16 measured Indic pairs (``docs/routing.md``). TartuNLP's smugri model loses
+#: en>et 43.0 vs 49.5 and et>en 47.3 vs 56.0, so it is not listed.
 OUTRANKS_DEDICATED = frozenset({"AI4Bharat"})
 
 
 def is_specialist_for(provenance_org: Optional[str], src: str, tgt: str) -> bool:
-    """Whether an org is *the* named specialist for either side of a pair.
-
-    Only one side needs to match - a specialist institution's own bilingual
-    model into a major pivot language (HiTZ's ``eu -> es``) is still "the
-    specialist" for the leg, even though Spanish itself has no single owner.
-    ``provenance_org=None`` (the default; most registry entries have no
-    specialist claim at all) is never a specialist for anything.
-    """
+    """Whether an org is the named specialist for either side of a pair."""
     if not provenance_org:
         return False
     return SPECIALIST_MAP.get(src) == provenance_org \
@@ -281,10 +181,9 @@ def is_specialist_for(provenance_org: Optional[str], src: str, tgt: str) -> bool
 
 
 def _recency_sort_value(release_date: Optional[str]) -> float:
-    """Lower sorts first (more recent). Unknown sorts as infinitely old.
+    """Sort value, lower first (more recent). Unknown is infinitely old.
 
-    ``release_date`` is the upstream model's publish date, never the mirror's
-    timestamp, which would promote whatever was mirrored last.
+    ``release_date`` is the upstream publish date, not the mirror timestamp.
     """
     if not release_date:
         return float("inf")
@@ -304,23 +203,12 @@ def _same_script(tag: str, other: str) -> bool:
 
 
 def normalize_tag(tag: str, strict: bool = False) -> str:
-    """Normalise any language tag shape to the graph's BCP-47 node name.
+    """Normalise any tag shape (``por_Latn``, ``POR``, ``pt``) to the node name.
 
-    Accepts FLORES/GlotLID ``por_Latn`` as readily as ``pt`` or ``POR``, and
-    returns the same node name for all of them.
-
-    Two callers with opposite needs share this function, so unparseable input
-    has two answers:
-
-    ``strict=False`` (default), the *registry* path
-        Return the tag lowercased and log a warning. An exotic model code that
-        no standard knows still gets *a* node, which keeps the model routable
-        instead of crashing graph construction over one entry.
-    ``strict=True``, the *caller-input* path
-        Raise :class:`MalformedTagError`. A lowercased pseudo-node matches
-        nothing in the graph, so the lenient answer would reach the caller as
-        ``NoRouteError`` - "this language is unsupported" - when the truth is
-        "this was not a language tag".
+    ``strict=False`` is the registry path: unparseable input is lowercased with
+    a warning, so one exotic model code cannot break graph construction.
+    ``strict=True`` is the caller path: it raises :class:`MalformedTagError`,
+    because a lowercased pseudo-node would surface as "unsupported language".
     """
     from linguonnx.detect.labels import to_bcp47
 
@@ -329,10 +217,8 @@ def normalize_tag(tag: str, strict: bool = False) -> str:
         raise MalformedTagError("empty language tag")
     if tag.lower() in NONSTANDARD_TAGS:
         return NONSTANDARD_TAGS[tag.lower()]
-    # Registry entries spell a script suffix with a hyphen ("ace-Arab") as well
-    # as FLORES' underscore. Only `to_bcp47` drops a redundant script, so unify
-    # the separator, but only for an ISO 15924 shape (four letters, titlecase):
-    # a region subtag ("fr-CA") stays.
+    # Only `to_bcp47` drops a redundant script, so turn the hyphenated script
+    # suffix ("ace-Arab") into FLORES' underscore. A region ("fr-CA") stays.
     if "-" in tag:
         base, _, suffix = tag.rpartition("-")
         if base and len(suffix) == 4 and suffix[0].isupper() and suffix[1:].islower():
@@ -354,8 +240,7 @@ def normalize_tag(tag: str, strict: bool = False) -> str:
 
 
 def _is_bare(tag: str) -> bool:
-    """True when *tag* names a language with no region, script or variant:
-    `es`, `SPA` and `por_Latn` are bare, `es-MX` is not."""
+    """True when *tag* has no region, script or variant: `es`, `por_Latn`."""
     try:
         return "-" not in normalize_tag(tag, strict=True)
     except MalformedTagError:
@@ -367,12 +252,9 @@ def _normalize_name(name: str) -> str:
 
 
 def missing_extra_packages(extra: str) -> List[str]:
-    """The packages ``linguonnx[extra]`` requires that are not installed.
+    """The packages that ``linguonnx[extra]`` requires and that are not installed.
 
-    Read from the installed package metadata, so ``pyproject.toml`` stays the
-    one list of what each extra needs. Without that metadata (linguonnx run
-    from a source tree that was never installed) nothing can be checked, and
-    the answer is an empty list.
+    Empty when linguonnx has no installed metadata.
     """
     try:
         requirements = importlib.metadata.requires("linguonnx") or []
@@ -397,27 +279,10 @@ def missing_extra_packages(extra: str) -> List[str]:
 def entry_runnability(entry: Dict) -> Tuple[bool, Optional[str]]:
     """``(runnable, reason)`` for one ``translate.json`` entry.
 
-    Runnability is **data**, not a list of architecture names kept in this
-    module. A model is runnable unless its registry entry says otherwise, so a
-    preprocessing pipeline that lands later removes the flag from the registry
-    and the model starts routing again with no change here.
-
-    One rule is enforced on top of the flag, because it guards a failure that
-    produces fluent output instead of an error: a Marian model that serves
-    several targets from one decoder selects the target with a prefix token,
-    and with no token it answers in whichever language it likes. Such an entry
-    is refused rather than trusted.
-
-    An entry that runs a Python ``callable`` (``module:function``) instead of
-    ONNX graphs is runnable only when that module is importable. The entry
-    names the optional extra that installs the module, so the reason tells
-    the caller what to install.
-
-    Any other entry that names an ``extra`` needs that extra's packages for
-    its pre- or post-processing, and is runnable only when all of them are
-    installed. Checking here, when the graph is built, keeps such a model out
-    of routing. Otherwise it is chosen, downloaded, and then fails with
-    ``ImportError`` in the middle of a request.
+    A model runs unless its entry says otherwise. A ``callable`` entry needs
+    its module importable, and an ``extra`` entry needs the extra's packages.
+    A multi-target Marian model with no target token is refused, because it
+    answers in whichever language it likes.
     """
     if entry.get("runnable") is False:
         return False, entry.get("unrunnable_reason") or "the registry marks it unrunnable"
@@ -435,13 +300,9 @@ def entry_runnability(entry: Dict) -> Tuple[bool, Optional[str]]:
         if missing:
             return False, (f"{', '.join(missing)} not installed; install "
                            f"linguonnx[{entry['extra']}]")
-    # A model with no `pair` and only one selectable target - a many-source,
-    # one-fixed-target group export, e.g. `opus-mt-tc-big-cat_oci_spa-en`
-    # (Catalan/Occitan/Spanish -> English, no `>>xxx<<` token in its
-    # vocabulary at all) - has nothing to disambiguate, so it is not held to
-    # the token requirement below. `tgt_languages`/`languages` both absent (a
-    # `pair`-less, set-less entry would be malformed) counts as ambiguous, not
-    # as "no targets to disambiguate".
+    # A many-source, one-target group export (`opus-mt-tc-big-cat_oci_spa-en`)
+    # has no target to select, so it needs no token. Absent target lists count
+    # as ambiguous.
     targets = entry.get("tgt_languages") if entry.get("tgt_languages") is not None \
         else entry.get("languages")
     single_target = isinstance(targets, list) and len(targets) == 1
@@ -461,12 +322,7 @@ def entry_runnability(entry: Dict) -> Tuple[bool, Optional[str]]:
 
 @lru_cache(maxsize=None)
 def _registry_runnability(model_id: str) -> Tuple[bool, Optional[str]]:
-    """Runnability of a model the caller did not state it for.
-
-    A :class:`Capability` built outside the registry (a test, a caller's own
-    model) is runnable: only the registry can say otherwise, and it says so on
-    the entry.
-    """
+    """Runnability of a model with no stated flag. Only a registry entry can say no."""
     from linguonnx.model_manager import list_models
 
     entry = list_models(kind="translate").get(model_id)
@@ -477,39 +333,19 @@ def _registry_runnability(model_id: str) -> Tuple[bool, Optional[str]]:
 
 @dataclass(frozen=True)
 class Capability:
-    """What one model claims it can translate.
+    """What one model claims it can translate, and whether it can run.
 
-    ``pair`` set  -> a bilingual model, exactly one directed edge.
-    ``pair`` None, ``src_languages``/``tgt_languages`` both None
-                  -> a multilingual model, any-to-any across ``languages``.
-    ``pair`` None, ``src_languages``/``tgt_languages`` set
-                  -> a *directional* multilingual model: it only translates
-                  from the source set into the target set, never backwards.
-                  IndicTrans2 ships three such models - ``en-indic`` only goes
-                  ``eng_Latn -> {22 Indic tags}``, ``indic-en`` only the
-                  reverse, and ``indic-indic`` is symmetric (both sets equal).
-                  Treating a one-directional model as any-to-any would let the
-                  router propose an impossible hop that fails at runtime.
-    ``directions`` set
-                  -> the model states its supported edges one by one, and
-                  neither a clique nor a source/target split can describe
-                  them. An instruction-prefixed model is the case: what it
-                  can do is exactly the set of instructions it was trained
-                  on, and those do not have to be symmetric. Thalesian's
-                  Akkadian models translate and transliterate cuneiform into
-                  Latin transliteration but were given no instruction for the
-                  reverse, so 5 of the 6 edges over
-                  ``{akk, akk-Latn, en}`` exist. Declared as a clique, the
-                  router would offer the sixth and `T5TextPrefixPipeline`
-                  would raise on it.
+    ``pair`` set: a bilingual model, one directed edge.
+    ``pair`` None, both ``src_languages`` and ``tgt_languages`` None: a
+    multilingual model, any-to-any across ``languages``.
+    ``pair`` None, one of them set: a directional model (IndicTrans2
+    ``en-indic``) that translates only from the source set into the target set;
+    the other side falls back to ``languages``.
+    ``directions`` set: the exact edges, for a model that is neither a clique
+    nor a source/target split (Thalesian Akkadian has 5 of the 6 edges over
+    ``{akk, akk-Latn, en}``). It wins over the other shapes.
 
-    A capability also says whether it can be **run**, not only what it covers.
-    Coverage is what the weights know; runnability is whether this library can
-    drive them end to end. The two are separate because a model can be a
-    correct claim about languages and still have no inference pipeline here.
-    ``runnable=None``, the default, means "not stated" and is resolved from the
-    registry entry, so :meth:`TranslationGraph.route` and ``translate()`` agree
-    without every caller having to look the entry up.
+    ``runnable=None`` means not stated: the registry entry decides.
     """
 
     model_id: str
@@ -521,65 +357,39 @@ class Capability:
     pair: Optional[Tuple[str, str]] = None
     src_languages: Optional[FrozenSet[str]] = None
     tgt_languages: Optional[FrozenSet[str]] = None
-    #: Exact ``(src, tgt)`` edges, when the model's coverage is neither a
-    #: clique nor a source/target split. Takes precedence over both.
+    #: Exact ``(src, tgt)`` edges. Takes precedence over every other shape.
     directions: Optional[FrozenSet[Tuple[str, str]]] = None
-    #: ``None`` = not stated, ask the registry. ``True``/``False`` = stated.
+    #: ``None`` means ask the registry.
     runnable: Optional[bool] = None
-    #: Why it cannot run, for the error the caller finally sees.
+    #: Why it cannot run, for the final error.
     unrunnable_reason: Optional[str] = None
-    #: Upstream institution that trained/fine-tuned this model - "HiTZ",
-    #: "Projecte AINA", "Proxecto Nós", "AI4Bharat", "Masakhane", "TartuNLP",
-    #: "liv4ever" - or ``None`` for the common case of no specialist claim
-    #: (a plain OPUS-MT/NLLB/M2M100 export). Consulted only against
-    #: :data:`SPECIALIST_MAP`, via :func:`is_specialist_for`; it is not a
-    #: general "who made this" field and nothing here trusts it for anything
-    #: else.
+    #: Institution that trained this model ("HiTZ", "AI4Bharat", ...), or
+    #: ``None``. Read only against :data:`SPECIALIST_MAP`.
     provenance_org: Optional[str] = None
-    #: The **upstream** model's own publish date, ``"YYYY-MM-DD"``, or
-    #: ``None`` when this project could not verify one. Never this project's
-    #: own HF mirror timestamp - see :func:`_recency_sort_value`.
+    #: Upstream publish date ``"YYYY-MM-DD"``, or ``None`` when unverified.
     release_date: Optional[str] = None
-    #: ``"int8"``/``"fp32"``, mirroring the registry entry. Used only by the
-    #: quality-flag gap check (int8 trailing its own fp32 counterpart) - see
-    #: :mod:`linguonnx.translate.quality`. ``None`` for a capability built
-    #: without a registry entry behind it (e.g. in a unit test).
+    #: ``"int8"``/``"fp32"``, for the quality-flag gap check.
     precision: Optional[str] = None
-    #: Measured chrF-vs-FLORES-reference data, or ``None`` when unmeasured.
-    #: Same shape as the registry's ``quality`` key; kept as a passthrough
-    #: dict rather than modelled field-by-field because nothing here reads
-    #: individual subkeys - :mod:`linguonnx.translate.quality` reads the
-    #: registry entries directly, not capabilities, so this exists for
-    #: introspection (``Capability.quality``) rather than routing logic.
+    #: Measured chrF data in the registry's ``quality`` shape. Introspection only.
     quality: Optional[Dict] = None
     #: True when the registry's quality data flags this model. A flagged model
     #: serves a pair only when nothing else does.
     flagged: bool = False
-    #: ``lang -> reason`` for the languages this model must not write or
-    #: read. Its answers there are in another language, so the edge is gone.
+    #: ``lang -> reason`` for languages this model must not read or write.
     barred_targets: Dict[str, str] = field(default_factory=dict)
     barred_sources: Dict[str, str] = field(default_factory=dict)
 
     @property
     def is_specialist(self) -> bool:
-        """Whether :attr:`provenance_org` is a named specialist for *some*
-        language, without reference to a particular pair.
-
-        Route-time ranking uses :func:`is_specialist_for` against a specific
-        ``src``/``tgt`` instead - this is exposed for introspection, so a
-        caller inspecting the registry can ask "does this model claim any
-        specialist provenance at all" without a pair in hand.
-        """
+        """Whether :attr:`provenance_org` names a specialist for some language."""
         return bool(self.provenance_org) and \
             self.provenance_org in SPECIALIST_MAP.values()
 
     @property
     def is_cached(self) -> bool:
-        """Whether every file this model needs is already on disk.
+        """Whether every file this model needs is on disk.
 
-        Read through the module rather than imported by name, so a caller (or
-        a test) that replaces :func:`linguonnx.model_manager.is_cached` is
-        honoured.
+        Goes through the module, so a test can replace ``model_manager.is_cached``.
         """
         from linguonnx import model_manager
 
@@ -587,11 +397,10 @@ class Capability:
 
     def within_size_cap(self, max_model_mb: Optional[int],
                         count_cached_as_free: bool = True) -> bool:
-        """Whether this model may be used under a per-model size budget.
+        """Whether the size budget admits this model.
 
-        The budget is on the **download**, so a model already in the cache
-        passes however big it is when ``count_cached_as_free`` is true. Set it
-        false to bound the model itself rather than the fetch.
+        The budget is on the download, so a cached model passes when
+        ``count_cached_as_free`` is true.
         """
         if max_model_mb is None or self.size_mb <= max_model_mb:
             return True
@@ -599,14 +408,14 @@ class Capability:
 
     @property
     def is_runnable(self) -> bool:
-        """Whether :meth:`TranslationModel.translate` can actually execute this."""
+        """Whether :meth:`TranslationModel.translate` can execute this."""
         if self.runnable is not None:
             return self.runnable
         return _registry_runnability(self.model_id)[0]
 
     @property
     def unrunnable_because(self) -> Optional[str]:
-        """The reason :attr:`is_runnable` is false, or ``None`` when it is true."""
+        """Why :attr:`is_runnable` is false, else ``None``."""
         if self.is_runnable:
             return None
         if self.runnable is False:
@@ -615,12 +424,12 @@ class Capability:
 
     @property
     def dedicated(self) -> bool:
-        """True when the model *is* the pair, rather than covering it."""
+        """True when the model is the pair rather than covering it."""
         return self.pair is not None
 
     @property
     def directional(self) -> bool:
-        """True for a covering-set model that cannot be run backwards."""
+        """True for a covering-set model that cannot run backwards."""
         return self.pair is None and (
             self.src_languages is not None or self.tgt_languages is not None)
 
@@ -629,12 +438,8 @@ class Capability:
         return LICENSE_TIERS.get(self.license_tier, max(LICENSE_TIERS.values()))
 
     def covers(self, src: str, tgt: str) -> bool:
-        # `src == tgt` is refused for *every* capability shape, bilingual
-        # included. A bilingual entry whose two sides are the same language is
-        # a group model the generator failed to recognise (`pair: ["itc",
-        # "itc"]` for the Italic family model), and without this guard it
-        # became a real one-hop edge that answered in whichever family member
-        # the decoder preferred.
+        # `src == tgt` is refused for every shape: a bilingual `itc -> itc`
+        # entry is a group model, and would answer in an arbitrary member.
         if src == tgt or tgt in self.barred_targets \
                 or src in self.barred_sources:
             return False
@@ -649,18 +454,13 @@ class Capability:
     def endpoints(self) -> FrozenSet[str]:
         barred = self.barred_targets.keys() & self.barred_sources.keys()
         if self.directions is not None:
-            # Both sides of every declared edge, so `available_languages`
-            # cannot disagree with `route` - the same reason the directional
-            # branch below unions its two sets.
+            # Both sides of every edge, so `available_languages` agrees with `route`.
             return frozenset(lang for edge in self.directions
                              for lang in edge) - barred
         if self.pair is not None:
             return frozenset(self.pair) - barred
         if self.directional:
-            # The same fallback :meth:`covers` uses: a capability that declares
-            # one side only takes the other from ``languages``. Without the
-            # fallback here the graph would serve a hop into a language it does
-            # not list, and `available_languages` would disagree with `route`.
+            # Falls back to `languages` like :meth:`covers`.
             return (self._sources | self._targets) - barred
         return self.languages - barred
 
@@ -685,15 +485,13 @@ class Hop:
     license_tier: str
     size_mb: int
     dedicated: bool
-    #: True when this hop's model is the named specialist (per
-    #: :data:`SPECIALIST_MAP`) for ``src`` or ``tgt``.
+    #: True when the model is the named specialist for ``src`` or ``tgt``.
     specialist: bool = False
-    #: The org named above, or ``None``. A model can have provenance without
-    #: being the specialist for this pair (a HiTZ model translating es->fr).
+    #: The model's provenance org, which may not be the specialist for this pair.
     provenance_org: Optional[str] = None
-    #: The upstream release date behind the recency tie-break, or ``None``.
+    #: Upstream release date behind the recency tie-break.
     release_date: Optional[str] = None
-    #: True when the registry's quality data flags this hop's model.
+    #: True when the registry's quality data flags this model.
     flagged: bool = False
 
     def __str__(self) -> str:
@@ -710,9 +508,7 @@ class Hop:
 class Route:
     """An ordered chain of hops from ``src`` to ``tgt``, plus the policy that chose it.
 
-    A Route is always handed back to the caller, so a multi-hop translation is
-    never silent: ``len(route.hops) > 1`` says a pivot happened and
-    ``route.pivots`` says through what.
+    ``len(route.hops) > 1`` says a pivot happened and ``route.pivots`` names it.
     """
 
     src: str
@@ -720,22 +516,12 @@ class Route:
     hops: Tuple[Hop, ...]
     prefer: str = "fewest_hops"
     max_hops: int = 2
-    #: Position of each pivot in the graph's preference list. Empty for a
-    #: direct route. Used to break ties between equally-costed pivots, so a
-    #: linguistically closer pivot wins over an alphabetically earlier model id.
+    #: Position of each pivot in the candidate list. Empty for a direct route.
     pivot_rank: Tuple[int, ...] = ()
-    #: What produced the pivot ordering behind ``pivot_rank``:
-    #: ``"phonological"`` (orthography2ipa distances) or ``"table"`` (the
-    #: curated :data:`REGIONAL_PIVOTS` plus the preference list). Reported even
-    #: on direct routes, where it simply says what *would* have been used.
+    #: The ranking behind ``pivot_rank``, ``"phonological"`` or ``"table"``.
     pivot_basis: str = "table"
     #: The ``max_model_mb`` this route was allowed past, or ``None`` when it
-    #: fits the configured budget. Set only by the ``oversize_fallback``
-    #: search, which runs when nothing under the cap covers the pair - so a
-    #: non-``None`` value reads "no model under {this} MB could do it". The
-    #: exception has to be inspectable: an operator who set a cap and then
-    #: measures a multi-second load has to be able to see that the cap was
-    #: waived, and why, without re-deriving the search.
+    #: fits the budget. Set only by the ``oversize_fallback`` search.
     waived_size_cap: Optional[int] = None
 
     @property
@@ -771,34 +557,20 @@ class Route:
 
     @property
     def models_size_mb(self) -> int:
-        """Disk cost of the *distinct* models on the route.
+        """Disk cost of the distinct models on the route.
 
-        Differs from :attr:`total_size_mb` when one model serves two hops: it
-        is downloaded once, so it is counted once here.
-        ``total_size_mb`` stays a per-hop sum because it is a cost proxy in
-        the route ranking, where a model used twice really is used twice.
+        :attr:`total_size_mb` sums per hop, as the ranking cost does.
         """
         return sum(size for _, size, _ in self._models())
 
     @property
     def cached_size_mb(self) -> int:
-        """How much of :attr:`models_size_mb` is already on disk.
-
-        Read at the moment it is asked for, so a route inspected after a
-        ``prefetch`` reports the new state. Each check is a handful of
-        ``stat`` calls; nothing is downloaded and the hub is never contacted.
-        """
+        """How much of :attr:`models_size_mb` is on disk now. Fetches nothing."""
         return sum(size for _, size, cached in self._models() if cached)
 
     @property
     def download_size_mb(self) -> int:
-        """What running this route would have to fetch, in MB.
-
-        The number a caller comparing two routes from :meth:`routes` actually
-        needs: a three-hop chain of models it already holds costs nothing,
-        while a one-hop route through a 4.9 GB model it does not costs 4.9 GB.
-        Size alone cannot see that difference.
-        """
+        """MB that running this route has to fetch."""
         return sum(size for _, size, cached in self._models() if not cached)
 
     def _models(self) -> Tuple[Tuple[str, int, bool], ...]:
@@ -825,18 +597,12 @@ class Route:
 
     @property
     def n_non_specialist_hops(self) -> int:
-        """How many hops were *not* served by the pair's named specialist.
-
-        The specialist-provenance tie-break's own scoring term, kept on the
-        route so a caller can inspect it directly rather than recomputing it
-        from ``hops``. Zero on a route where every hop is a specialist for
-        the language it touches.
-        """
+        """How many hops the pair's named specialist did not serve."""
         return sum(0 if hop.specialist else 1 for hop in self.hops)
 
     @property
     def specialist_hops(self) -> Tuple[Hop, ...]:
-        """The hops :attr:`n_non_specialist_hops` counted as *not* generic."""
+        """The hops a specialist served."""
         return tuple(hop for hop in self.hops if hop.specialist)
 
     def __str__(self) -> str:
@@ -857,8 +623,8 @@ def _has_clean_route(routes: Sequence[Route]) -> bool:
 def _route_key(route: Route, prefer: str) -> tuple:
     """Score a route. Lower sorts first. The policy reorders the tuple only.
 
-    Flagged hops come first under every policy. ``recency`` takes the worst
-    hop, like ``tier``: a route is only as current as its oldest hop.
+    Flagged hops come first under every policy. ``recency`` and ``tier`` take
+    the worst hop.
     """
     hops = route.n_hops
     multi = route.n_multilingual_hops
@@ -888,9 +654,7 @@ class _Unset:
         return "UNSET"
 
 
-#: Sentinel for "the caller said nothing", where ``None`` is already an
-#: answer. ``max_model_mb=None`` means *no cap*, so it cannot double as
-#: "inherit", the way ``max_hops=None`` can.
+#: "The caller said nothing", where ``None`` already means *no cap*.
 UNSET = _Unset()
 
 
@@ -898,22 +662,16 @@ UNSET = _Unset()
 class _Index:
     """The searchable form of one capability set.
 
-    Every structure the search reads is derived here, from one list, so a
-    capability cannot be visible to :meth:`TranslationGraph.route` and invisible
-    to :attr:`TranslationGraph.languages` (or the reverse). A size cap produces
-    a *different index*, not a filter applied at some points of the search and
-    forgotten at others.
+    A size cap yields a different index, so no part of the search can forget it.
     """
 
     bilingual: Dict[Tuple[str, str], List[Capability]]
     multilingual: Tuple[Capability, ...]
     dedicated_endpoints: Tuple[str, ...]
     languages: FrozenSet[str]
-    #: Left out by the size cap. Kept, like the unrunnable ones, so the error
-    #: can name them.
+    #: Left out by the size cap, kept so the error can name them.
     oversized: Tuple[Capability, ...]
-    #: The budget this index was built under, so an error can quote the cap
-    #: that actually applied rather than the graph's own default.
+    #: The budget this index was built under, quoted in errors.
     max_model_mb: Optional[int]
     count_cached_as_free: bool
 
@@ -924,13 +682,8 @@ def _build_index(capabilities: Iterable[Capability],
                  download_ceiling: Optional[int] = None) -> _Index:
     """Split the registry into what a search may use and what it may not.
 
-    ``download_ceiling`` is the cold-download budget, and it is a *second*,
-    per-model filter that the size cap cannot express. The escalation steps
-    are sizes, so admitting one cached model above the budget would otherwise
-    admit every uncached model of that size or below with it - a route the
-    downloader then refuses. Passing the ceiling here re-applies the
-    exemption where it belongs, model by model: over the budget and not on
-    disk means out, however wide the step.
+    ``download_ceiling`` is a second per-model filter: over it and not on disk
+    means out, however wide the escalation step.
     """
     bilingual: Dict[Tuple[str, str], List[Capability]] = {}
     multilingual: List[Capability] = []
@@ -977,7 +730,7 @@ class TranslationGraph:
     ):
         if max_hops < 1:
             raise ValueError("max_hops must be at least 1")
-        _route_key(  # validate the policy name eagerly, not on first route()
+        _route_key(  # fail on a bad policy name now, not on the first route()
             Route("a", "b", (Hop("x", "a", "b", "marian", "MIT", "permissive", 1, True),)),
             prefer,
         )
@@ -996,68 +749,48 @@ class TranslationGraph:
             raise ValueError(
                 "pivot_ranking='phonological' needs orthography2ipa; "
                 "install linguonnx[distance], or use pivot_ranking='auto'")
-        #: The ranking actually in force, never ``"auto"``.
+        #: The ranking in force, never ``"auto"``.
         self.pivot_ranking = pivot_ranking
 
-        # A capability that cannot be executed is kept for error messages and
-        # excluded from everything else. `can_translate` exists so a caller can
-        # ask "will this work" before committing, so it has to answer for the
-        # same thing `translate` will do, not for what the registry lists.
+        # An unrunnable capability stays for error messages only, so
+        # `can_translate` answers for what `translate` will do.
         self._runnable: Tuple[Capability, ...] = tuple(
             cap for cap in self.capabilities if cap.is_runnable)
         #: Registered but not executable; named in :class:`NoRouteError`.
         self.unrunnable_capabilities: Tuple[Capability, ...] = tuple(
             cap for cap in self.capabilities if not cap.is_runnable)
-        #: ``(capability, hint)`` pairs a licence filter dropped, and the
-        #: capabilities that only a fetch would make routable. The
-        #: :class:`~linguonnx.translate.Translator` fills both; the error
-        #: messages name them.
+        #: ``(capability, hint)`` pairs a licence filter dropped, and capabilities
+        #: that only a fetch would make routable. The Translator fills both.
         self.excluded_capabilities: Sequence[Tuple[Capability, str]] = ()
         self.uncached_capabilities: Sequence[Capability] = ()
 
         self._by_model: Dict[str, Capability] = {
             cap.model_id: cap for cap in self.capabilities}
         self.max_model_mb = self._check_max_model_mb(max_model_mb)
-        #: Whether a pair no model under the cap covers may fall back to the
-        #: smallest oversized model that does.
+        #: Whether a pair no model under the cap covers may use an oversized one.
         self._fallback_follows_cap = isinstance(oversize_fallback, _Unset)
         self.oversize_fallback = (isinstance(max_model_mb, _Unset)
                                   and MAX_MODEL_MB is None) \
             if self._fallback_follows_cap else bool(oversize_fallback)
-        # The cached-is-free exemption is about a *download* budget. With a
-        # fallback in play the cap is a load-latency budget instead, and on a
-        # warm cache the exemption would waive it for every model there is.
+        # With a fallback the cap bounds load latency, and on a warm cache the
+        # cached-is-free exemption would waive it for every model.
         self.count_cached_as_free = (not self.oversize_fallback) \
             if isinstance(count_cached_as_free, _Unset) \
             else bool(count_cached_as_free)
         self._indexes: Dict[Tuple[Optional[int], bool], _Index] = {}
         self._index = self._index_for(self.max_model_mb,
                                       self.count_cached_as_free)
-        # Every tag any runnable model names, cap or no cap. Used to resolve a
-        # caller's tag onto a node, which must not change with the size budget:
-        # `pt-BR` means `pt` whether or not `pt` is currently routable.
+        # Every tag a runnable model names, whatever the cap, so `pt-BR`
+        # resolves to `pt` even when `pt` is not currently routable.
         self._addressable = self._index_for(None, True).languages
 
     @staticmethod
     def _check_max_model_mb(value: Union[int, None, "_Unset"]) -> Optional[int]:
-        """Resolve the size cap, with the environment as the default.
+        """Resolve the size cap. ``UNSET`` reads the environment.
 
-        ``UNSET`` (the default) reads ``LINGUONNX_MAX_MODEL_MB``. When that
-        is not set it is :data:`~linguonnx.limits.DEFAULT_MAX_MODEL_MB`, or
-        the **download budget** when the budget is lower. Routing has to
-        agree with what ``ensure_model_files`` will actually fetch: a model
-        over ``LINGUONNX_MAX_DOWNLOAD_MB`` cannot be downloaded, so planning a
-        route through it makes ``can_translate`` answer True for a pair that
-        ``translate`` then refuses with ``DownloadTooLargeError``. The cached
-        exemption lines up too - ``count_cached_as_free`` mirrors the download
-        check running only when something is missing, and ``is_cached``
-        itself accounts for a graph's derived ``external_data`` blobs, not
-        only the registry-listed files, so this agreement holds even for an
-        entry whose ``extra_files`` under-lists one (see
-        ``model_manager._derived_blob_names``).
-
-        An explicit ``None`` is "no cap" and overrules both, which is what a
-        caller who passes it means.
+        The default is ``DEFAULT_MAX_MODEL_MB``, or the download budget when
+        that is lower, so routing agrees with ``ensure_model_files``. An
+        explicit ``None`` means no cap.
         """
         if isinstance(value, _Unset):
             value = MAX_MODEL_MB
@@ -1087,7 +820,7 @@ class TranslationGraph:
 
     def _resolve(self, max_model_mb: Union[int, None, "_Unset"],
                  count_cached_as_free: Optional[bool]) -> _Index:
-        """The index a call runs against, after its per-call overrides."""
+        """The index a call runs against, after per-call overrides."""
         cap = self.max_model_mb if isinstance(max_model_mb, _Unset) \
             else self._check_max_model_mb(max_model_mb)
         free = self.count_cached_as_free if count_cached_as_free is None \
@@ -1098,10 +831,7 @@ class TranslationGraph:
 
     @staticmethod
     def _fallback_ceiling() -> Optional[int]:
-        """The highest cap the fallback may escalate to: the download budget.
-
-        Read at call time. A route past it would fail later in the downloader.
-        """
+        """The highest cap the fallback escalates to: the download budget."""
         from linguonnx.model_manager import download_budget_mb
 
         return download_budget_mb()
@@ -1109,19 +839,12 @@ class TranslationGraph:
     def _fallback_steps(self, index: _Index, src: Optional[str] = None,
                         tgt: Optional[str] = None,
                         max_hops: Optional[int] = None) -> List[int]:
-        """Ascending caps to retry ``src -> tgt`` under, smallest first.
+        """Ascending caps to retry under, one per oversized model size.
 
-        Each step is the size of one oversized model, so raising the cap to it
-        admits that model and every smaller one. Searching in order makes the
-        smallest sufficient fallback win by construction.
-
-        Only models that touch ``src`` or ``tgt`` count, which is exact up to
-        two hops. Above two hops the filter is dropped. Omit the pair to get
-        the steps for the whole graph, as :attr:`languages` needs.
-
-        A model on disk is exempt from the download ceiling, but a step is a
-        size and cannot carry that exemption. :func:`_build_index` re-applies it
-        per model through its ``download_ceiling`` argument.
+        Only models touching ``src`` or ``tgt`` count, exact up to two hops.
+        Omit the pair for the whole graph. A cached model is exempt from the
+        ceiling, which a step cannot carry, so :func:`_build_index` re-applies
+        it per model.
         """
         cap = index.max_model_mb
         if cap is None:
@@ -1131,7 +854,7 @@ class TranslationGraph:
         endpoint_filter = (src is not None or tgt is not None) and hops <= 2
         sizes = set()
         for capability in index.oversized:
-            # Members of `index.oversized` are over the cap by construction.
+            # Oversized by construction.
             if endpoint_filter:
                 ends = capability.endpoints()
                 if src not in ends and tgt not in ends:
@@ -1148,9 +871,7 @@ class TranslationGraph:
                 fallback: bool) -> Tuple[List[Route], Optional[int]]:
         """Enumerate under the cap, then above it only if that found nothing.
 
-        Returns the routes and the cap that was waived, ``None`` when the cap
-        was respected. An oversized model never outranks a small one that
-        already works, because the wider search is unreachable for such pairs.
+        Returns the routes and the waived cap, ``None`` when it held.
         """
         found = self._enumerate(src, tgt, max_hops, prefer, short_circuit,
                                 index)
@@ -1161,10 +882,9 @@ class TranslationGraph:
     def _escalate(self, src: str, tgt: str, max_hops: int, prefer: str,
                   short_circuit: bool, index: _Index, clean_only: bool = False
                   ) -> Tuple[List[Route], Optional[int]]:
-        """The oversized half of :meth:`_search`, for a pair the cap cannot serve.
+        """The oversized half of :meth:`_search`.
 
-        ``clean_only`` is for a pair the cap serves only through flagged
-        models: a step counts only if it adds a route with no flagged hop.
+        ``clean_only``: a step counts only if it adds a route with no flagged hop.
         """
         accepted = _has_clean_route if clean_only else bool
         steps = self._fallback_steps(index, src, tgt, max_hops)
@@ -1189,18 +909,14 @@ class TranslationGraph:
                           short_circuit: bool, index: _Index, fallback: bool,
                           bare: Tuple[bool, bool] = (True, True)
                           ) -> Tuple[List[Route], Optional[int]]:
-        """:meth:`_search` over the pair and its :meth:`_regional_fallbacks`,
-        then over its :meth:`_default_region_fallbacks`.
+        """:meth:`_search` over the pair, its :meth:`_regional_fallbacks`, then
+        its :meth:`_default_region_fallbacks` (only if the first group has no
+        route, and only for endpoints sent bare).
 
-        Every endpoint pair is tried within the cap before any is escalated,
-        so `es-ES` under a 500 MB cap is served as `es` by a small model. When
-        escalated, the pair whose largest model is smallest wins, the exact
-        pair on a tie. The default-region pairs are searched only when the
-        first group has no route. ``bare`` says which endpoints the caller sent
-        with no subtag: only those get a default region.
-
-        Routes through flagged models are held back while the escalation looks
-        for a clean one, and answer only if it finds none.
+        Every pair is tried within the cap before any is escalated, so `es-ES`
+        under a 500 MB cap is served as `es` by a small model. On escalation the
+        pair with the smallest largest model wins, the exact pair on a tie.
+        Flagged routes are held back while the escalation looks for a clean one.
         """
         for pairs in ([(src, tgt)] + self._regional_fallbacks(src, tgt),
                       self._default_region_fallbacks(src, tgt, *bare)):
@@ -1231,10 +947,9 @@ class TranslationGraph:
 
     def _fallback_on(self, oversize_fallback: Optional[bool],
                      max_model_mb: Union[int, None, "_Unset"] = UNSET) -> bool:
-        """Whether a call may escalate, after its per-call overrides.
+        """Whether a call may escalate, after per-call overrides.
 
-        A cap somebody set is a filter unless they also asked for the
-        fallback, on a single call as much as on the constructor.
+        A cap the caller set is a filter unless they also asked for the fallback.
         """
         if oversize_fallback is not None:
             return bool(oversize_fallback)
@@ -1246,16 +961,10 @@ class TranslationGraph:
 
     @property
     def languages(self) -> FrozenSet[str]:
-        """Every language a *runnable* model within the size cap can read or write.
+        """Every language a runnable model within the size cap can read or write.
 
-        A language only an unrunnable or over-budget model reaches is not
-        listed, because a caller reads this as "these are the languages I can
-        ask for", and both filters apply to the models :meth:`route` will use.
-
-        With ``oversize_fallback`` on, a language reachable *only* through an
-        oversized model is listed, because :meth:`route` will now serve it.
-        The cap still decides which model serves the pairs it can serve; it no
-        longer decides which languages exist.
+        With ``oversize_fallback`` on, a language only an oversized model
+        reaches is listed too.
         """
         return self._languages_for(self._index, self.oversize_fallback)
 
@@ -1263,23 +972,15 @@ class TranslationGraph:
                         count_cached_as_free: Optional[bool] = None,
                         oversize_fallback: Optional[bool] = None
                         ) -> FrozenSet[str]:
-        """:attr:`languages` for a size cap this graph was not built with.
-
-        The per-call counterpart of the per-call ``max_model_mb=`` on
-        :meth:`route`, so a caller who overrides the budget for one call can
-        still ask what that budget covers.
-        """
+        """:attr:`languages` for a cap this graph was not built with."""
         index = self._resolve(max_model_mb, count_cached_as_free)
         return self._languages_for(
             index, self._fallback_on(oversize_fallback, max_model_mb))
 
     def _languages_for(self, index: _Index, fallback: bool) -> FrozenSet[str]:
-        """The languages :meth:`route` can reach against ``index``.
+        """The languages :meth:`route` reaches against ``index``.
 
-        Answered from one index built at the escalation ceiling rather than by
-        walking every step: the steps are nested, so their union is the widest
-        of them, and this is read on the hot path by servers advertising a
-        language list.
+        Steps are nested, so the widest index holds their union.
         """
         if not fallback:
             return index.languages
@@ -1292,7 +993,7 @@ class TranslationGraph:
 
     @property
     def oversized_capabilities(self) -> Tuple[Capability, ...]:
-        """Runnable models the size cap left out. Named in :class:`NoRouteError`."""
+        """Runnable models the size cap left out."""
         return self._index.oversized
 
     @staticmethod
@@ -1303,13 +1004,12 @@ class TranslationGraph:
         return max_hops
 
     def _node(self, tag: str) -> str:
-        """Caller-supplied tag -> graph node. Strict about junk; see :func:`normalize_tag`."""
+        """Caller tag -> graph node. Strict about junk."""
         try:
             node = normalize_tag(tag, strict=True)
         except MalformedTagError:
-            # The lenient registry path can mint a node no standard knows, and
-            # a node that exists must stay addressable by the name it has.
-            # Only a tag that is neither parseable nor a node is refused.
+            # The lenient registry path can mint a node no standard knows; it
+            # stays addressable by its own name.
             lowered = tag.strip().lower()
             if lowered in self._addressable:
                 return lowered
@@ -1321,11 +1021,8 @@ class TranslationGraph:
         if regional:
             LOG.debug("%r is not a graph node; routing it as %r", node, regional)
             return regional
-        # `pt-BR` is well-formed and unsupported as written, but the graph is
-        # keyed on the language subtag, and refusing a region the models simply
-        # do not distinguish would be a worse answer than serving `pt`. A
-        # script is what the reader must be able to read, so it never goes:
-        # `zh-TW` is `zh-Hant`, and `az-Cyrl` is not `az`.
+        # The graph is keyed on the language subtag, so serve `pt-BR` as `pt`.
+        # A script is never dropped: `zh-TW` is `zh-Hant`, `az-Cyrl` is not `az`.
         base = node.split("-")[0]
         target = base if _same_script(node, base) \
             else f"{base}-{likely_script(node)}"
@@ -1338,12 +1035,8 @@ class TranslationGraph:
     _REGION_TAG_RE = re.compile(r"^([a-z]{2,3})-(?:[A-Z]{2}|[0-9]{3})$")
 
     def _closer_region_node(self, node: str) -> Optional[str]:
-        """The region node of the same language that CLDR language matching
-        rates closer to ``node`` than the bare language, or ``None``.
-
-        `es-MX` is in Latin America, so it matches `es-419` better than `es`
-        or `es-ES`. `es-GQ` matches `es` and `es-ES` equally, and keeps `es`.
-        """
+        """The region node CLDR matching rates closer to ``node`` than the bare
+        language, or ``None``: `es-MX` gives `es-419`, `es-GQ` keeps `es`."""
         match = self._REGION_TAG_RE.match(node)
         if not match:
             return None
@@ -1360,14 +1053,10 @@ class TranslationGraph:
     def _regional_fallbacks(self, src: str, tgt: str) -> List[Tuple[str, str]]:
         """Endpoint pairs to try when ``src -> tgt`` has no route.
 
-        A region node such as `es-ES` can be served only by a model the size
-        cap excludes, or only as a target. The language without the region is
-        then the better answer than no route, as it is for a region no model
-        names (see :meth:`_node`). The target keeps its region first, because
-        the region is a property of the output. A region whose default script
-        differs from its language's (`az-RU` is Cyrillic, `az` Latin) is kept,
-        and so is a script, variant or private-use subtag: `sr-Latn` as `sr`
-        would change the script and `ext-PT-x-barranco` as `ext` the language.
+        Drops a region the models do not distinguish, the source's first, then
+        the target's, then both. Keeps a region whose default script differs
+        from its language's (`az-RU`), and any script, variant or private-use
+        subtag (`sr-Latn`, `ext-PT-x-barranco`).
         """
         def base(node: str) -> str:
             match = self._REGION_TAG_RE.match(node)
@@ -1385,19 +1074,12 @@ class TranslationGraph:
     def _default_region_fallbacks(self, src: str, tgt: str,
                                   bare_src: bool = True, bare_tgt: bool = True
                                   ) -> List[Tuple[str, str]]:
-        """Endpoint pairs to try when neither ``src -> tgt`` nor any of its
-        :meth:`_regional_fallbacks` has a route.
+        """Endpoint pairs to try after :meth:`_regional_fallbacks` found nothing.
 
-        A bare language is tried at its default region, the region where it
-        first appeared and is still spoken, as
-        :func:`linguatag.with_default_region` gives it: `es` as `es-ES`. The
-        region node must exist, and must keep the language and its default
-        script: `yue` defaults to `yue-CN`, which is Simplified where `yue` is
-        Traditional, so `yue` never routes as `yue-CN`. An endpoint the caller
-        sent with a region (`bare_src` or `bare_tgt` false) keeps its node: a
-        region the graph cut to the language is not a bare language. The order
-        is the same as for :meth:`_regional_fallbacks`: source, target, then
-        both.
+        A bare language is tried at its default region (`es` as `es-ES`) when
+        that node exists and keeps the language and its script (`yue-CN` is
+        Simplified, so `yue` never takes it). An endpoint sent with a region
+        keeps its node.
         """
         def regional(node: str, bare: bool) -> str:
             if not bare:
@@ -1418,7 +1100,7 @@ class TranslationGraph:
 
     def capabilities_for(self, src: str, tgt: str,
                          index: Optional[_Index] = None) -> List[Capability]:
-        """Every model that can do this exact pair in one hop, best first."""
+        """Every model that does this pair in one hop, best first."""
         index = index or self._index
         cands = list(index.bilingual.get((src, tgt), ()))
         cands += [c for c in index.multilingual if c.covers(src, tgt)]
@@ -1426,11 +1108,8 @@ class TranslationGraph:
 
     @staticmethod
     def _cap_key(cap: Capability, src: str, tgt: str) -> tuple:
-        # Within one leg: unflagged first, then dedicated, then the named
-        # specialist for this pair, then the more recently published upstream
-        # model, then permissive, then small. `src`/`tgt` matter here (unlike
-        # the other fields) because "specialist" is a claim about a specific
-        # pair, not a property of the model in isolation.
+        # Unflagged, dedicated, the pair's specialist, recent, permissive, small.
+        # Needs src/tgt because "specialist" is a claim about one pair.
         return (cap.flagged, 0 if cap.dedicated else 1,
                 0 if is_specialist_for(cap.provenance_org, src, tgt) else 1,
                 _recency_sort_value(cap.release_date),
@@ -1440,13 +1119,11 @@ class TranslationGraph:
 
     def _pivot_candidates(self, src: str, tgt: str,
                           index: Optional[_Index] = None) -> List[str]:
-        """Bounded, ordered pivot list. Never "every language in the graph".
+        """Bounded, ordered pivot list: regional pivots of tgt then src, the
+        preference list, then dedicated-edge endpoints.
 
-        Order: pair-specific regional pivots, then the configured global
-        preference, then any remaining language that is an endpoint of a
-        dedicated edge. Languages reachable *only* through a multilingual model
-        are excluded - pivoting through one of those uses the same model that
-        already covers the direct pair, so it can never be an improvement.
+        A language reachable only through a multilingual model is excluded,
+        since the model that covers the direct pair cannot improve on itself.
         """
         index = index or self._index
         ordered: List[str] = []
@@ -1472,21 +1149,13 @@ class TranslationGraph:
     @staticmethod
     def _rank_phonologically(src: str, tgt: str,
                              ordered: List[str]) -> List[str]:
-        """Reorder an existing candidate list by ``src->pivot->tgt`` distance.
+        """Reorder candidates by ``src->pivot->tgt`` phonological distance.
 
-        The score is ``(max(leg, leg), sum(legs), table_index)``, worst leg
-        first. Output through a pivot is bottlenecked by the **worse** of the
-        two legs, so a candidate that is very close to the source cannot buy
-        its way past a bad second leg: ranking on the sum alone would put
-        ``gl`` ahead of ``en`` for ``es->ru``, because ``es->gl`` is tiny. The
-        sum breaks ties as total path cost, and the table position breaks the
-        rest, so the order stays stable.
-
-        The candidate *set* is untouched - this only changes the order, so the
-        search stays exactly as bounded as it was. A pivot that
-        :mod:`orthography2ipa` does not know scores ``None``, which keeps its
-        table position among the other unknowns and sorts it after every
-        candidate that does have a distance. Unknown is not zero.
+        The score is ``(worst leg, sum of legs, table index)``. The worse leg
+        bounds quality, so a pivot close to the source cannot hide a bad second
+        leg (sum alone would rank ``gl`` before ``en`` for ``es->ru``). A pivot
+        with no distance sorts after every scored one, in table order. The
+        candidate set is unchanged.
         """
         def key(item: Tuple[int, str]) -> tuple:
             index, lang = item
@@ -1531,8 +1200,7 @@ class TranslationGraph:
                                 prefer=prefer, max_hops=max_hops,
                                 pivot_basis=self.pivot_ranking))
 
-        # Under fewest_hops an unflagged direct route can never be beaten by a
-        # longer one, so enumerating pivots would be pure waste on the hot path.
+        # An unflagged direct route cannot lose under fewest_hops, so skip pivots.
         if short_circuit and prefer == "fewest_hops" \
                 and _has_clean_route(routes):
             return routes
@@ -1557,8 +1225,7 @@ class TranslationGraph:
                 continue
             for combo in itertools.product(*legs):
                 ids = {c.model_id for c in combo}
-                # Pivoting inside a single multilingual model that already does
-                # the pair directly is strictly worse. Prune it.
+                # Pivoting inside one model that does the pair directly is worse.
                 if len(ids) == 1 and ids & direct_multi:
                     continue
                 hops = tuple(self._hop(cap, a, b)
@@ -1576,14 +1243,11 @@ class TranslationGraph:
                max_model_mb: Union[int, None, "_Unset"] = UNSET,
                count_cached_as_free: Optional[bool] = None,
                oversize_fallback: Optional[bool] = None) -> List[Route]:
-        """Every viable route, ranked best-first under the active policy.
+        """Every viable route, best first under the active policy.
 
-        Bounded on purpose: returns at most ``limit`` routes (default
-        ``max_routes``, 10). Each leg of a multi-hop route contributes at most
-        its best dedicated and best multilingual candidate, so this is a
-        curated ranking rather than an exhaustive product of every model
-        combination. Returns ``[]`` rather than raising - use :meth:`route`
-        when you want ``NoRouteError``.
+        At most ``limit`` routes (default ``max_routes``). Each leg of a
+        multi-hop route keeps its best dedicated and best multilingual
+        candidate. Returns ``[]`` where :meth:`route` raises.
         """
         bare = (_is_bare(src), _is_bare(tgt))
         src, tgt = self._node(src), self._node(tgt)
@@ -1601,7 +1265,7 @@ class TranslationGraph:
         if waived is not None:
             found = [replace(r, waived_size_cap=waived) for r in found]
         found.sort(key=lambda r: _route_key(r, prefer))
-        # Dedupe identical hop chains that different pivot orders produced.
+        # Different pivot orders can produce the same hop chain.
         out, seen = [], set()
         for route in found:
             sig = tuple((h.model_id, h.src, h.tgt) for h in route.hops)
@@ -1618,13 +1282,10 @@ class TranslationGraph:
               max_model_mb: Union[int, None, "_Unset"] = UNSET,
               count_cached_as_free: Optional[bool] = None,
               oversize_fallback: Optional[bool] = None) -> Route:
-        """The single best route, or raise :class:`NoRouteError`.
+        """The best route, or raise :class:`NoRouteError`.
 
-        ``max_model_mb``, ``count_cached_as_free`` and ``oversize_fallback``
-        override the graph's own size budget for this call, the way
-        ``max_hops`` and ``prefer`` override the hop cap and the policy. Omit
-        them to inherit; pass ``max_model_mb=None`` to lift the budget for one
-        call.
+        The size-budget arguments override the graph's own for this call;
+        ``max_model_mb=None`` lifts the budget.
         """
         raw_src, raw_tgt = src, tgt
         bare = (_is_bare(src), _is_bare(tgt))
@@ -1653,33 +1314,14 @@ class TranslationGraph:
 
     def _why_not(self, src: str, tgt: str, max_hops: int, prefer: str,
                  index: _Index, fallback: bool = False) -> str:
-        """Name the constraint that actually blocked the route.
+        """Name the constraint that blocked the route, on the failure path only.
 
-        Two caps can each turn a servable pair into a failure, they are fixed
-        in opposite directions, and they interact: a size budget removes the
-        one multilingual model that covered a pair directly, and the chain that
-        replaces it needs a hop the caller did not allow. "No route" alone
-        sends that caller to the wrong knob, or to the wrong conclusion - that
-        the language is unsupported.
-
-        So each constraint is probed on its own, on the failure path only,
-        where the search has already come back empty:
-
-        * the **hop cap**, if one more hop finds a route under the same budget;
-        * the **size cap**, if lifting the budget finds a route within the same
-          hops.
-
-        Both are reported when both are true, because both are. When neither
-        is, the pair is genuinely uncovered and the licence and runnability
-        hints say what covers it elsewhere.
-
-        Raising ``max_hops`` on the caller's behalf is deliberately not done.
-        Both caps were set by the same caller, and trading one for the other
-        silently is not a decision this layer gets to make.
-
-        The hop probe runs from ``max_hops=1`` only. The two-hop search is the
-        expensive one, and speculating a third hop on every miss would make
-        failure cost more than success.
+        Probes each cap on its own: the hop cap (one more hop under the same
+        budget) and the size cap (no budget within the same hops). Both are
+        reported when both hold. Otherwise the pair is uncovered and the
+        licence, cache and runnability hints say what covers it elsewhere. The
+        hop probe starts from ``max_hops=1`` only, so a miss stays cheap, and
+        neither cap is traded for the other on the caller's behalf.
         """
         hint = ""
         if max_hops == 1:
@@ -1688,9 +1330,8 @@ class TranslationGraph:
                                index=index):
                 hint += "; a 2-hop route exists, so raise max_hops to use it"
         if fallback:
-            # `max_model_mb` did not block this pair - the fallback already
-            # waived it and still found nothing, so naming it sends the
-            # operator to a knob that is switched off for exactly this case.
+            # The fallback already waived `max_model_mb`, so naming it
+            # would point at a knob that is off for this case.
             ceiling = self._download_ceiling_hint(src, tgt, max_hops, prefer,
                                                   index)
             if ceiling:
@@ -1724,26 +1365,11 @@ class TranslationGraph:
                                prefer: str, index: _Index) -> str:
         """Name the download budget when it, not the size cap, blocked a pair.
 
-        Only reachable with ``oversize_fallback`` on. There the size cap is a
-        preference and was already waived for this pair, so the model that
-        would serve it was not kept out by ``max_model_mb`` at all - it was
-        kept out by ``LINGUONNX_MAX_DOWNLOAD_MB``, which
-        :meth:`_fallback_steps` refuses to escalate past so that routing keeps
-        agreeing with ``ensure_model_files``.
-
-        Saying "raise max_model_mb" here is worse than saying nothing. Raising
-        it does make the route appear, because an explicit cap is not clamped
-        to the download budget - and then ``translate()`` fetches the model
-        and fails with ``DownloadTooLargeError``. The advice would walk the
-        operator from a clear failure into a confusing one.
-
-        A model already on disk is never named here, because
-        ``ensure_model_files`` checks the download budget only when a file is
-        missing: a cached model is not blocked by the budget, so
-        :meth:`_fallback_steps` keeps it and this hint has nothing to say
-        about it. That is what makes "prefetch the model" true advice - the
-        models this message names are exactly the ones prefetching would
-        unblock.
+        Only with ``oversize_fallback`` on, where the cap was already waived and
+        :meth:`_fallback_steps` refuses to go past ``LINGUONNX_MAX_DOWNLOAD_MB``.
+        Advising a higher ``max_model_mb`` would make the route appear and then
+        fail with ``DownloadTooLargeError``. A cached model is never named,
+        because the budget is checked only for a missing file.
         """
         ceiling = self._fallback_ceiling()
         if ceiling is None:
@@ -1770,13 +1396,7 @@ class TranslationGraph:
 
     def _could_serve(self, cap: Capability, src: str, tgt: str,
                      uncapped: _Index, max_hops: int) -> bool:
-        """Whether an excluded model is on a route that lifting the cap allows.
-
-        A model that covers the pair outright always qualifies; so does one
-        that serves a leg of a route the uncapped search found. Listing every
-        oversized model instead would name models that had nothing to do with
-        this pair.
-        """
+        """Whether an excluded model is on a route that lifting the cap allows."""
         if cap.covers(src, tgt):
             return True
         found = self._enumerate(src, tgt, max_hops, self.prefer,
@@ -1794,14 +1414,7 @@ class TranslationGraph:
         return f" -- {'; '.join(flags)}" if flags else ""
 
     def _excluded_hint(self, src: str, tgt: str) -> str:
-        """Say so when the only thing blocking a route is a selection filter.
-
-        Non-commercial models are left out of the default graph so nobody
-        inherits CC-BY-NC output without asking for it. That is the right
-        default, but silence is the wrong way to enforce it: a language only
-        NLLB covers (Kabuverdianu, for one) would otherwise look simply
-        unsupported. Name the models and the filter that dropped them.
-        """
+        """Say so when a selection filter (non-commercial licence) is the blocker."""
         covering: Dict[str, List[str]] = {}
         for cap, hint in self.excluded_capabilities:
             if cap.covers(src, tgt):
@@ -1810,14 +1423,7 @@ class TranslationGraph:
                        for hint, ids in sorted(covering.items()))
 
     def _uncached_hint(self, src: str, tgt: str) -> str:
-        """Say when the only thing blocking a route is that nothing is cached.
-
-        With ``fetch_on_demand=False`` an absent model is not routable, so a
-        pair only an absent model covers comes back as "no route". That is a
-        *constraint the operator set*, not a gap in the registry, and the two
-        must never read the same: the operator's fix is a prefetch, and the
-        message has to say which model to prefetch for that to be actionable.
-        """
+        """Say so when only an uncached model covers the pair and ``fetch_on_demand`` is off."""
         covering = sorted({f"{cap.model_id} ({cap.size_mb} MB)"
                            for cap in self.uncached_capabilities if cap.covers(src, tgt)})
         if not covering:
@@ -1828,11 +1434,7 @@ class TranslationGraph:
                 f"fetch_on_demand=True to download on the request path")
 
     def _unrunnable_hint(self, src: str, tgt: str) -> str:
-        """Say when the pair is covered, but only by a model nothing can run.
-
-        Without this the caller reads "no route" as "this language pair is not
-        in the registry", which is the wrong thing to go and fix.
-        """
+        """Say so when only a model nothing can run covers the pair."""
         covering = sorted({cap.model_id for cap in self.unrunnable_capabilities
                            if cap.covers(src, tgt)})
         if not covering:
@@ -1847,12 +1449,7 @@ class TranslationGraph:
                       max_model_mb: Union[int, None, "_Unset"] = UNSET,
                       count_cached_as_free: Optional[bool] = None,
                       oversize_fallback: Optional[bool] = None) -> bool:
-        """Whether :meth:`route` would succeed *and* the route would execute.
-
-        Answers for the same models ``translate()`` will use: a pair served
-        only by a model this library cannot run is ``False``, not ``True``
-        followed by ``NotImplementedError`` two calls later.
-        """
+        """Whether :meth:`route` succeeds and the route can execute."""
         try:
             self.route(src, tgt, max_hops=max_hops,
                        max_model_mb=max_model_mb,
@@ -1865,19 +1462,12 @@ class TranslationGraph:
     # -- validation of a caller-supplied route ----------------------------
 
     def validate_route(self, route: Route) -> Route:
-        """Check a :class:`Route` built outside the graph before it is executed.
+        """Check a hand-built :class:`Route` before it runs verbatim.
 
-        ``translate(route=...)`` is the escape hatch for a caller who disagrees
-        with the cost model, and it runs the hops verbatim. Nothing in a
-        hand-built :class:`Hop` is checked by construction, and the failure it
-        invites is the one this whole module exists to prevent: a directional
-        model - IndicTrans2 ``en-indic``, the one-way ``nos-coda`` pairs,
-        liv4ever - accepts both tags of a backwards hop, because both are in
-        its code map, and translates in the direction it was trained in while
-        the caller is told it got the other one.
-
-        Raises :class:`InvalidRouteError`; returns the route so it can be used
-        inline.
+        A directional model accepts both tags of a backwards hop and silently
+        translates the trained way, so each hop must be covered by a runnable
+        model in this graph and the chain must connect. Raises
+        :class:`InvalidRouteError`; returns the route.
         """
         if not route.hops:
             raise InvalidRouteError("route has no hops")
