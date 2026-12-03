@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.26.12a1](https://github.com/TigreGotico/linguonnx/tree/0.26.12a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.11a1...0.26.12a1)
+
+**Merged pull requests:**
+
+- test: make test\_docs independent of the size-limit variables [\#238](https://github.com/TigreGotico/linguonnx/pull/238) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: narrow optional-import except and sweep except [\#237](https://github.com/TigreGotico/linguonnx/pull/237) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.11a1](https://github.com/TigreGotico/linguonnx/tree/0.26.11a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a5...0.26.11a1)
@@ -396,17 +405,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.18.1a2...0.19.0a1)
 
-**Merged pull requests:**
-
-- feat: route a bare language through its default region node [\#117](https://github.com/TigreGotico/linguonnx/pull/117) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.18.1a2](https://github.com/TigreGotico/linguonnx/tree/0.18.1a2) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.18.1a1...0.18.1a2)
-
-**Merged pull requests:**
-
-- test: check the kmz piece in every MADLAD entry that writes kmz [\#116](https://github.com/TigreGotico/linguonnx/pull/116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.18.1a1](https://github.com/TigreGotico/linguonnx/tree/0.18.1a1) (2026-11-03)
 
