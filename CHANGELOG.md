@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.26.12a3](https://github.com/TigreGotico/linguonnx/tree/0.26.12a3) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a2...0.26.12a3)
+
+**Merged pull requests:**
+
+- refactor: make graph, providers and limits easier to read [\#239](https://github.com/TigreGotico/linguonnx/pull/239) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.12a2](https://github.com/TigreGotico/linguonnx/tree/0.26.12a2) (2026-12-03)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.11a1...0.26.12a2)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a1...0.26.12a2)
+
+## [0.26.12a1](https://github.com/TigreGotico/linguonnx/tree/0.26.12a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.11a1...0.26.12a1)
 
 **Merged pull requests:**
 
@@ -396,10 +408,6 @@
 ## [0.19.0a2](https://github.com/TigreGotico/linguonnx/tree/0.19.0a2) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.19.0a1...0.19.0a2)
-
-**Merged pull requests:**
-
-- test: pin cap escalation for a bare language at its default region [\#120](https://github.com/TigreGotico/linguonnx/pull/120) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.19.0a1](https://github.com/TigreGotico/linguonnx/tree/0.19.0a1) (2026-11-03)
 
