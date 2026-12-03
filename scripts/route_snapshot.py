@@ -4,14 +4,22 @@
 One row per request and size mode: src, tgt, mode, hop count, then one
 ``src>tgt model target_token size_mb`` field per hop, or ``NoRouteError`` and
 the first line of its message. Only the registry is read; no model downloads.
+The token column is what ``translate()`` passes; a template model such as
+MADLAD shows None and writes its own ``<2xx>`` token.
+The size budget variables are cleared, so the snapshot shows the library defaults.
 
     python scripts/route_snapshot.py          # rewrite the snapshot
     python scripts/route_snapshot.py --check  # exit 1 with a diff on change
 """
 import argparse
 import difflib
+import os
 import sys
 from pathlib import Path
+
+# linguonnx reads these at import time, so clear them before the import.
+for _name in ("LINGUONNX_MAX_MODEL_MB", "LINGUONNX_MAX_DOWNLOAD_MB"):
+    os.environ.pop(_name, None)
 
 from linguonnx import load_translator
 from linguonnx.translate.graph import NoRouteError

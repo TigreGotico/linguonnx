@@ -8,7 +8,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import route_snapshot  # noqa: E402
 
 
-def test_routes_match_committed_snapshot():
+def test_routes_match_committed_snapshot(monkeypatch):
+    monkeypatch.delenv("LINGUONNX_MAX_MODEL_MB", raising=False)
+    monkeypatch.delenv("LINGUONNX_MAX_DOWNLOAD_MB", raising=False)
     old = route_snapshot.SNAPSHOT.read_text(encoding="utf-8")
     new = route_snapshot.build()
     diff = "".join(difflib.unified_diff(
