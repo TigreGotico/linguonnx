@@ -37,8 +37,8 @@ en	mwr	default	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s)
 en	mwr	unlimited	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s)
 en	nl-NL	default	1	en>nl opus-mt-en-nl-int8 None 175MB
 en	nl-NL	unlimited	1	en>nl opus-mt-en-nl-int8 None 175MB
-en	pt-BR	default	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
-en	pt-BR	unlimited	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
+en	pt-BR	default	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
+en	pt-BR	unlimited	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
 en	pt-PT	default	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
 en	pt-PT	unlimited	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
 es-419	en	default	1	es>en opus-mt-es-en-int8 None 172MB

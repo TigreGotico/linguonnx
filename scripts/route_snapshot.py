@@ -35,11 +35,13 @@ def requests():
 def row(translator, src, tgt, mode):
     kwargs = {} if mode == "default" else {"max_model_mb": None}
     try:
-        route = translator.graph.route(src, tgt, **kwargs)
+        route = translator.route(src, tgt, **kwargs)
     except NoRouteError as err:
         return [src, tgt, mode, "0", "NoRouteError: " + str(err).splitlines()[0]]
+    # translate() asks for the last hop's token with the request's own tag.
     hops = [f"{h.src}>{h.tgt} {h.model_id} "
-            f"{translator.target_token(h.model_id, h.tgt)} {h.size_mb}MB"
+            f"{translator.target_token(h.model_id, tgt if h is route.hops[-1] else h.tgt)} "
+            f"{h.size_mb}MB"
             for h in route.hops]
     return [src, tgt, mode, str(route.n_hops), " ; ".join(hops)]
 
