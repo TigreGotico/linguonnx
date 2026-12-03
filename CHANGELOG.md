@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.12a4](https://github.com/TigreGotico/linguonnx/tree/0.26.12a4) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a3...0.26.12a4)
+
+**Merged pull requests:**
+
+- test: empty the model cache in the size-cap routing tests [\#243](https://github.com/TigreGotico/linguonnx/pull/243) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.12a3](https://github.com/TigreGotico/linguonnx/tree/0.26.12a3) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a2...0.26.12a3)
@@ -152,10 +160,6 @@
 ## [0.26.5a1](https://github.com/TigreGotico/linguonnx/tree/0.26.5a1) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.4a3...0.26.5a1)
-
-**Merged pull requests:**
-
-- fix: key Barranquenho as ext-PT-x-barranco [\#122](https://github.com/TigreGotico/linguonnx/pull/122) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.26.4a3](https://github.com/TigreGotico/linguonnx/tree/0.26.4a3) (2026-11-27)
 
@@ -400,10 +404,6 @@
 ## [0.20.0a1](https://github.com/TigreGotico/linguonnx/tree/0.20.0a1) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.19.0a2...0.20.0a1)
-
-**Merged pull requests:**
-
-- feat: run transformer sequence-classification LID models \(AfroLID v1.5\) [\#123](https://github.com/TigreGotico/linguonnx/pull/123) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.19.0a2](https://github.com/TigreGotico/linguonnx/tree/0.19.0a2) (2026-11-03)
 
