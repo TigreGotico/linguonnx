@@ -173,7 +173,7 @@ OUTRANKS_DEDICATED = frozenset({"AI4Bharat"})
 
 
 def is_specialist_for(provenance_org: Optional[str], src: str, tgt: str) -> bool:
-    """Whether an org is the named specialist for either side of a pair."""
+    """Whether an org is *the* named specialist for either side of a pair."""
     if not provenance_org:
         return False
     return SPECIALIST_MAP.get(src) == provenance_org \
@@ -203,7 +203,9 @@ def _same_script(tag: str, other: str) -> bool:
 
 
 def normalize_tag(tag: str, strict: bool = False) -> str:
-    """Normalise any tag shape (``por_Latn``, ``POR``, ``pt``) to the node name.
+    """Normalise any language tag shape to the graph's BCP-47 node name.
+
+    ``por_Latn``, ``POR`` and ``pt`` give one node.
 
     ``strict=False`` is the registry path: unparseable input is lowercased with
     a warning, so one exotic model code cannot break graph construction.
@@ -333,7 +335,9 @@ def _registry_runnability(model_id: str) -> Tuple[bool, Optional[str]]:
 
 @dataclass(frozen=True)
 class Capability:
-    """What one model claims it can translate, and whether it can run.
+    """What one model claims it can translate.
+
+    A capability also says whether this library can run it.
 
     ``pair`` set: a bilingual model, one directed edge.
     ``pair`` None, both ``src_languages`` and ``tgt_languages`` None: a
