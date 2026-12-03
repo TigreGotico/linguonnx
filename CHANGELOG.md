@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.10a5](https://github.com/TigreGotico/linguonnx/tree/0.26.10a5) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a4...0.26.10a5)
+
+**Merged pull requests:**
+
+- fix: the Marian label pob is the pt-BR region, not a language [\#232](https://github.com/TigreGotico/linguonnx/pull/232) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.10a4](https://github.com/TigreGotico/linguonnx/tree/0.26.10a4) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a3...0.26.10a4)
@@ -403,10 +411,6 @@
 ## [0.18.0a1](https://github.com/TigreGotico/linguonnx/tree/0.18.0a1) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.17.0a1...0.18.0a1)
-
-**Merged pull requests:**
-
-- feat: register Ugiat MADLAD fine-tunes and route region nodes as their language [\#112](https://github.com/TigreGotico/linguonnx/pull/112) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.17.0a1](https://github.com/TigreGotico/linguonnx/tree/0.17.0a1) (2026-11-03)
 
