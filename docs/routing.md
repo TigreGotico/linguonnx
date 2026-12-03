@@ -965,24 +965,26 @@ print(tx.route("gl", "ca", prefer="dedicated").pivots)   # ('pt',)
 ### Ranking pivots by measured distance
 
 A hand-written table only knows the pairs somebody thought of. Install the
-optional extra and the same candidates get ordered by a measured linguistic
-distance instead:
+optional extra and ask for `"auto"`, and the same candidates get ordered by a
+measured linguistic distance instead. The table stays the default, so two hosts
+route alike whatever extras they installed, and no quality measurement yet
+shows that the measured order gives better translations:
 
 ```bash
 pip install linguonnx[distance]     # adds orthography2ipa
 ```
 
 ```python
-tx = load_translator(pivot_ranking="auto")   # the default
+tx = load_translator(pivot_ranking="auto")
 print(tx.pivot_ranking)                      # 'phonological' or 'table'
 print(tx.route("pt", "eu").pivot_basis)
 ```
 
 | `pivot_ranking=` | behaviour |
 |---|---|
-| `"auto"` (default) | phonological when `orthography2ipa` imports, table otherwise |
+| `"auto"` | phonological when `orthography2ipa` imports, table otherwise |
 | `"phonological"` | demand the package; raise `ValueError` without it |
-| `"table"` | curated order only, even when the package is installed |
+| `"table"` (default) | curated order only, even when the package is installed |
 
 Each candidate gets two leg distances, `src -> pivot` and `pivot -> tgt`, from
 `orthography2ipa.distance.phonological_distance(...).combined`. They are ranked

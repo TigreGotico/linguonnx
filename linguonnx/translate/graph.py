@@ -192,8 +192,9 @@ Pivot ranking
 The bounded candidate list is *ordered* by ``pivot_ranking``. ``"table"`` uses
 :data:`REGIONAL_PIVOTS` then the preference list; ``"phonological"`` reorders
 the same candidates by measured linguistic distance, see
-:mod:`linguonnx.translate.distance`. ``"auto"``, the default, picks
-phonological when the optional ``orthography2ipa`` package is installed. The
+:mod:`linguonnx.translate.distance`. ``"table"`` is the default, so two hosts
+route alike whatever extras they installed. ``"auto"`` picks phonological when
+the optional ``orthography2ipa`` package is installed. The
 ranking never adds or drops a candidate, so the search bounds above hold either
 way, and :attr:`Route.pivot_basis` says which ranking produced a route.
 """
@@ -1113,7 +1114,7 @@ class TranslationGraph:
         prefer: str = "fewest_hops",
         max_hops: int = 2,
         max_routes: int = 10,
-        pivot_ranking: str = "auto",
+        pivot_ranking: str = "table",
         max_model_mb: Union[int, None, "_Unset"] = UNSET,
         count_cached_as_free: Union[bool, "_Unset"] = UNSET,
         oversize_fallback: Union[bool, "_Unset"] = UNSET,

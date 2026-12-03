@@ -136,7 +136,7 @@ class Translator:
                  prefer: str = "fewest_hops", max_hops: int = 2,
                  pivot_preference: Sequence[str] = DEFAULT_PIVOT_PREFERENCE,
                  max_routes: int = 10,
-                 pivot_ranking: str = "auto",
+                 pivot_ranking: str = "table",
                  max_model_mb: Union[int, None, _Unset] = UNSET,
                  count_cached_as_free: Union[bool, _Unset] = UNSET,
                  oversize_fallback: Union[bool, _Unset] = UNSET,
@@ -681,7 +681,7 @@ def load_translator(models: Optional[Sequence[str]] = None,
                     min_chrf: Optional[float] = None,
                     pivot_preference: Sequence[str] = DEFAULT_PIVOT_PREFERENCE,
                     max_routes: int = 10,
-                    pivot_ranking: str = "auto",
+                    pivot_ranking: str = "table",
                     max_model_mb: Union[int, None, _Unset] = UNSET,
                     count_cached_as_free: Union[bool, _Unset] = UNSET,
                     oversize_fallback: Union[bool, _Unset] = UNSET,
@@ -726,11 +726,12 @@ def load_translator(models: Optional[Sequence[str]] = None,
         ``quality`` data is left alone; a missing measurement must never be
         read as a bad one.
     :param pivot_ranking: how to order pivot candidates for a 2-hop route.
-        ``"auto"`` (default) ranks them by phonological distance when the
-        optional ``orthography2ipa`` package is installed - ``pip install
-        linguonnx[distance]`` - and by the curated table otherwise.
-        ``"phonological"`` demands the package and raises without it;
-        ``"table"`` ignores it. ``Route.pivot_basis`` reports which was used.
+        ``"table"`` (default) uses the curated table, so routes do not depend
+        on which extras a host installed. ``"auto"`` ranks them by
+        phonological distance when the optional ``orthography2ipa`` package
+        is installed - ``pip install linguonnx[distance]`` - and by the table
+        otherwise. ``"phonological"`` demands the package and raises without
+        it. ``Route.pivot_basis`` reports which was used.
     :param max_model_mb: largest single model routing may use, in MB. Unset
         reads ``LINGUONNX_MAX_MODEL_MB``; ``None`` is no budget. A pair that a
         big multilingual model served in one hop is then served by a chain of
