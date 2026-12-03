@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.26.12a1](https://github.com/TigreGotico/linguonnx/tree/0.26.12a1) (2026-12-03)
+## [0.26.12a2](https://github.com/TigreGotico/linguonnx/tree/0.26.12a2) (2026-12-03)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.11a1...0.26.12a1)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.11a1...0.26.12a2)
 
 **Merged pull requests:**
 
