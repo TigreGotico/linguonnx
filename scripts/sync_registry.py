@@ -1655,10 +1655,6 @@ def _pair_target_token(repo_id: str, files: Sequence[str], tgt: str
     return f">>{matching[0]}<<"
 
 
-#: Marian variety tokens that name a region of a language, by token body.
-REGIONAL_TARGET_TOKENS: Dict[str, str] = {"pob": "pt-BR"}
-
-
 def _pair_regional_target_tokens(repo_id: str, files: Sequence[str], tgt: str
                                  ) -> Dict[str, str]:
     """``{region tag: token}`` for the regional tokens in the export's vocab.
@@ -1666,10 +1662,12 @@ def _pair_regional_target_tokens(repo_id: str, files: Sequence[str], tgt: str
     Only a token whose region belongs to the pair's target language counts:
     `>>pob<<` is recorded for a `pt` pair and never for another language.
     """
+    from linguonnx.detect.labels import REGIONAL_LABELS
+
     if "vocab.json" not in files:
         return {}
     vocab = json.loads(raw_file(repo_id, "vocab.json"))
-    return {tag: f">>{body}<<" for body, tag in REGIONAL_TARGET_TOKENS.items()
+    return {tag: f">>{body}<<" for body, tag in REGIONAL_LABELS.items()
             if tag.split("-")[0] == tgt and f">>{body}<<" in vocab}
 
 
@@ -2018,7 +2016,8 @@ def _marian_group_languages(repo_id: str, files: Dict[str, int],
         # means for its shape.
         return [], {}
 
-    from linguonnx.detect.labels import is_registered_subtag, tag_scope, to_bcp47
+    from linguonnx.detect.labels import (REGIONAL_LABELS, is_registered_subtag,
+                                          tag_scope, to_bcp47)
 
     candidates: Dict[str, List[str]] = {}
     for raw in raw_codes:
@@ -2060,7 +2059,11 @@ def _marian_group_languages(repo_id: str, files: Dict[str, int],
         raw = min(raws, key=rank)
         if raw != tag:
             native[tag] = raw
-    return sorted(candidates), native
+    # A regional token (`>>pob<<`) is a target spelling of its language, not a
+    # node: as one, `pt-BR` would route through this model instead of the
+    # dedicated `pt` model that carries the same token.
+    regional = set(REGIONAL_LABELS.values())
+    return sorted(tag for tag in candidates if tag not in regional), native
 
 
 #: Name infixes that sit between `opus-mt-` and the `<source>-<target>` sides.

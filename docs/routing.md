@@ -411,7 +411,7 @@ With no budget set, routing prefers models of 2048 MB or less
 (`linguonnx.limits.DEFAULT_MAX_MODEL_MB`). M2M100-418M and the aina models fit
 under that, and MADLAD does not. A pair that nothing under 2048 MB can serve
 falls back to the smallest larger model that covers it, so each language stays
-routable: 592 on a base install, and 606 with every extra. `en -> tyv` goes to MADLAD and `pt -> ru` stays on M2M100.
+routable: 591 on a base install, and 605 with every extra. `en -> tyv` goes to MADLAD and `pt -> ru` stays on M2M100.
 
 A budget that you set is a filter. It comes from `max_model_mb=` or from
 `LINGUONNX_MAX_MODEL_MB`, and no route goes past it unless you also pass
@@ -465,17 +465,17 @@ install. The table also gives the languages with every extra installed:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/budgets-dark.svg">
-  <img alt="On a base install, a 500 MB budget keeps 131 of 211 models but only 235 of 592 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
+  <img alt="On a base install, a 500 MB budget keeps 131 of 211 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
 </picture>
 
 `img/plot_budgets.py` makes this figure from `benchmarks/results.json`, which `scripts/benchmark.py` writes.
 
 | `max_model_mb` | models kept | languages, base install | languages, every extra |
 |---|---|---|---|
-| none | 211 | 592 | 606 |
-| 2000 | 191 | 289 | 303 |
-| 1000 | 157 | 238 | 258 |
-| 500 | 131 | 235 | 255 |
+| none | 211 | 591 | 605 |
+| 2000 | 191 | 288 | 302 |
+| 1000 | 157 | 237 | 257 |
+| 500 | 131 | 234 | 254 |
 | 300 | 120 | 77 | 78 |
 
 The model column and the language column tell different stories, and the second
@@ -486,7 +486,7 @@ long tail of languages lives. MADLAD is the only model in the registry with
 Tuvan at all; no chain of small models replaces it, because there is no small
 model on either side of it.
 
-What survives is what has bilingual models: the 235 languages (255 with every
+What survives is what has bilingual models: the 234 languages (254 with every
 extra) that opus-mt, mt-hitz, NLLB-200-distilled and the Iberian pairs cover
 between them.
 `pt -> ru`, `nl -> fi`, `pt -> eu` all still route under 500 MB, as chains.
@@ -498,7 +498,7 @@ which:
 
 ```python
 tx = load_translator(max_model_mb=500, count_cached_as_free=False)
-print(len(tx.available_languages))       # 255 — with every extra, 235 on a base install
+print(len(tx.available_languages))       # 254 — with every extra, 234 on a base install
 print(tx.can_translate("pt", "ru"))      # True — via a chain
 print(tx.can_translate("en", "tyv"))     # False — only MADLAD has Tuvan
 ```
@@ -526,7 +526,7 @@ tx = load_translator(max_model_mb=500, oversize_fallback=True)
 print(tx.route("en", "ca").model_ids)      # ('opus-mt-en-ca-int8',)   157 MB
 print(tx.route("en", "tyv").model_ids)     # ('madlad400-3b-mt-int8',) 4945 MB
 print(tx.route("en", "tyv").waived_size_cap)  # 500
-print(len(tx.available_languages))         # 606 with every extra (592 on a base install), not 255
+print(len(tx.available_languages))         # 605 with every extra (591 on a base install), not 254
 ```
 
 `en -> ca` stays on the small model, because one exists. Tuvan routes at
