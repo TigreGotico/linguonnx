@@ -1,0 +1,121 @@
+src	tgt	mode	hops	route
+bn-IN	en	default	1	bn>en indictrans2-indic-en-dist-200M-int8 None 342MB
+bn-IN	en	unlimited	1	bn>en indictrans2-indic-en-dist-200M-int8 None 342MB
+bn-IN	pt	default	1	bn>pt m2m100-418M-int8 None 1207MB
+bn-IN	pt	unlimited	1	bn>pt m2m100-418M-int8 None 1207MB
+da-DK	en	default	1	da>en opus-mt-da-en-int8 None 223MB
+da-DK	en	unlimited	1	da>en opus-mt-da-en-int8 None 223MB
+da-DK	pt	default	1	da>pt m2m100-418M-int8 None 1207MB
+da-DK	pt	unlimited	1	da>pt m2m100-418M-int8 None 1207MB
+de-DE	en	default	1	de>en opus-mt-de-en-int8 None 161MB
+de-DE	en	unlimited	1	de>en opus-mt-de-en-int8 None 161MB
+de-DE	pt	default	1	de>pt m2m100-418M-int8 None 1207MB
+de-DE	pt	unlimited	1	de>pt m2m100-418M-int8 None 1207MB
+en	bn-IN	default	1	en>bn indictrans2-en-indic-dist-200M-int8 None 480MB
+en	bn-IN	unlimited	1	en>bn indictrans2-en-indic-dist-200M-int8 None 480MB
+en	da-DK	default	1	en>da opus-mt-en-da-int8 None 162MB
+en	da-DK	unlimited	1	en>da opus-mt-en-da-int8 None 162MB
+en	de-DE	default	1	en>de opus-mt-en-de-int8 None 161MB
+en	de-DE	unlimited	1	en>de opus-mt-en-de-int8 None 161MB
+en	es-419	default	1	en>es opus-mt-en-es-int8 None 172MB
+en	es-419	unlimited	1	en>es-419 madlad400-3b-mt-es_419-int8 None 4945MB
+en	es-CO	default	1	en>es opus-mt-en-es-int8 None 172MB
+en	es-CO	unlimited	1	en>es-419 madlad400-3b-mt-es_419-int8 None 4945MB
+en	ext-PT-x-barranco	default	2	en>pt opus-mt-en-pt-int8 >>por<< 441MB ; pt>ext-PT-x-barranco pt2barranquenho None 0MB
+en	ext-PT-x-barranco	unlimited	2	en>pt opus-mt-en-pt-int8 >>por<< 441MB ; pt>ext-PT-x-barranco pt2barranquenho None 0MB
+en	fr-FR	default	1	en>fr opus-mt-en-fr-int8 None 163MB
+en	fr-FR	unlimited	1	en>fr opus-mt-en-fr-int8 None 163MB
+en	hi-IN	default	1	en>hi indictrans2-en-indic-dist-200M-int8 None 480MB
+en	hi-IN	unlimited	1	en>hi indictrans2-en-indic-dist-200M-int8 None 480MB
+en	it-IT	default	1	en>it opus-mt-en-it-int8 None 196MB
+en	it-IT	unlimited	1	en>it opus-mt-en-it-int8 None 196MB
+en	kab	default	0	NoRouteError: no route from 'en' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+en	kab	unlimited	0	NoRouteError: no route from 'en' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+en	mwl	default	2	en>pt opus-mt-en-pt-int8 >>por<< 441MB ; pt>mwl pt2mirandese None 0MB
+en	mwl	unlimited	1	en>mwl madlad400-3b-mt-int8 None 4945MB
+en	mwr	default	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s)
+en	mwr	unlimited	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s)
+en	nl-NL	default	1	en>nl opus-mt-en-nl-int8 None 175MB
+en	nl-NL	unlimited	1	en>nl opus-mt-en-nl-int8 None 175MB
+en	pt-BR	default	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
+en	pt-BR	unlimited	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
+en	pt-PT	default	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
+en	pt-PT	unlimited	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
+es-419	en	default	1	es>en opus-mt-es-en-int8 None 172MB
+es-419	en	unlimited	1	es>en opus-mt-es-en-int8 None 172MB
+es-419	pt	default	1	es>pt nos-coda_iacobus-es-pt-int8 None 814MB
+es-419	pt	unlimited	1	es>pt nos-coda_iacobus-es-pt-int8 None 814MB
+es-CO	en	default	1	es>en opus-mt-es-en-int8 None 172MB
+es-CO	en	unlimited	1	es>en opus-mt-es-en-int8 None 172MB
+es-CO	pt	default	1	es>pt nos-coda_iacobus-es-pt-int8 None 814MB
+es-CO	pt	unlimited	1	es>pt nos-coda_iacobus-es-pt-int8 None 814MB
+ext-PT-x-barranco	en	default	0	NoRouteError: no route from 'ext-PT-x-barranco' to 'en' within 2 hop(s)
+ext-PT-x-barranco	en	unlimited	0	NoRouteError: no route from 'ext-PT-x-barranco' to 'en' within 2 hop(s)
+ext-PT-x-barranco	pt	default	0	NoRouteError: no route from 'ext-PT-x-barranco' to 'pt' within 2 hop(s)
+ext-PT-x-barranco	pt	unlimited	0	NoRouteError: no route from 'ext-PT-x-barranco' to 'pt' within 2 hop(s)
+fr-FR	en	default	1	fr>en opus-mt-fr-en-int8 None 163MB
+fr-FR	en	unlimited	1	fr>en opus-mt-fr-en-int8 None 163MB
+fr-FR	pt	default	1	fr>pt opus-mt-itc-itc-int8 None 165MB
+fr-FR	pt	unlimited	1	fr>pt opus-mt-itc-itc-int8 None 165MB
+hi-IN	en	default	1	hi>en indictrans2-indic-en-dist-200M-int8 None 342MB
+hi-IN	en	unlimited	1	hi>en indictrans2-indic-en-dist-200M-int8 None 342MB
+hi-IN	pt	default	1	hi>pt m2m100-418M-int8 None 1207MB
+hi-IN	pt	unlimited	1	hi>pt m2m100-418M-int8 None 1207MB
+it-IT	en	default	1	it>en opus-mt-it-en-int8 None 197MB
+it-IT	en	unlimited	1	it>en opus-mt-it-en-int8 None 197MB
+it-IT	pt	default	1	it>pt opus-mt-itc-itc-int8 None 165MB
+it-IT	pt	unlimited	1	it>pt opus-mt-itc-itc-int8 None 165MB
+kab	en	default	0	NoRouteError: no route from 'kab' to 'en' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+kab	en	unlimited	0	NoRouteError: no route from 'kab' to 'en' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+kab	pt	default	0	NoRouteError: no route from 'kab' to 'pt' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+kab	pt	unlimited	0	NoRouteError: no route from 'kab' to 'pt' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+mwl	en	default	2	mwl>ca opus-mt-itc-itc-int8 None 165MB ; ca>en aina-translator-ca-en-int8 None 1819MB
+mwl	en	unlimited	1	mwl>en madlad400-3b-mt-int8 None 4945MB
+mwl	pt	default	1	mwl>pt opus-mt-itc-itc-int8 None 165MB
+mwl	pt	unlimited	1	mwl>pt opus-mt-itc-itc-int8 None 165MB
+mwr	en	default	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s)
+mwr	en	unlimited	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s)
+mwr	pt	default	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s)
+mwr	pt	unlimited	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s)
+nl-NL	en	default	1	nl>en opus-mt-nl-en-int8 None 175MB
+nl-NL	en	unlimited	1	nl>en opus-mt-nl-en-int8 None 175MB
+nl-NL	pt	default	1	nl>pt m2m100-418M-int8 None 1207MB
+nl-NL	pt	unlimited	1	nl>pt m2m100-418M-int8 None 1207MB
+pt	bn-IN	default	1	pt>bn m2m100-418M-int8 None 1207MB
+pt	bn-IN	unlimited	1	pt>bn m2m100-418M-int8 None 1207MB
+pt	da-DK	default	1	pt>da m2m100-418M-int8 None 1207MB
+pt	da-DK	unlimited	1	pt>da m2m100-418M-int8 None 1207MB
+pt	de-DE	default	1	pt>de m2m100-418M-int8 None 1207MB
+pt	de-DE	unlimited	1	pt>de m2m100-418M-int8 None 1207MB
+pt	es-419	default	1	pt>es opus-mt-itc-itc-int8 None 165MB
+pt	es-419	unlimited	1	pt>es-419 madlad400-3b-mt-es_419-int8 None 4945MB
+pt	es-CO	default	1	pt>es opus-mt-itc-itc-int8 None 165MB
+pt	es-CO	unlimited	1	pt>es-419 madlad400-3b-mt-es_419-int8 None 4945MB
+pt	ext-PT-x-barranco	default	1	pt>ext-PT-x-barranco pt2barranquenho None 0MB
+pt	ext-PT-x-barranco	unlimited	1	pt>ext-PT-x-barranco pt2barranquenho None 0MB
+pt	fr-FR	default	1	pt>fr opus-mt-itc-itc-int8 None 165MB
+pt	fr-FR	unlimited	1	pt>fr opus-mt-itc-itc-int8 None 165MB
+pt	hi-IN	default	1	pt>hi m2m100-418M-int8 None 1207MB
+pt	hi-IN	unlimited	1	pt>hi m2m100-418M-int8 None 1207MB
+pt	it-IT	default	1	pt>it opus-mt-itc-itc-int8 None 165MB
+pt	it-IT	unlimited	1	pt>it opus-mt-itc-itc-int8 None 165MB
+pt	kab	default	0	NoRouteError: no route from 'pt' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+pt	kab	unlimited	0	NoRouteError: no route from 'pt' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
+pt	mwl	default	1	pt>mwl pt2mirandese None 0MB
+pt	mwl	unlimited	1	pt>mwl pt2mirandese None 0MB
+pt	mwr	default	0	NoRouteError: no route from 'pt' to 'mwr' within 2 hop(s)
+pt	mwr	unlimited	0	NoRouteError: no route from 'pt' to 'mwr' within 2 hop(s)
+pt	nl-NL	default	1	pt>nl m2m100-418M-int8 None 1207MB
+pt	nl-NL	unlimited	1	pt>nl m2m100-418M-int8 None 1207MB
+pt	pt-BR	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt	pt-BR	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-BR	en	default	1	pt>en opus-mt-pt-en-int8 None 172MB
+pt-BR	en	unlimited	1	pt>en opus-mt-pt-en-int8 None 172MB
+pt-BR	pt	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-BR	pt	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-BR	pt-PT	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-BR	pt-PT	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-PT	en	default	1	pt>en opus-mt-pt-en-int8 None 172MB
+pt-PT	en	unlimited	1	pt>en opus-mt-pt-en-int8 None 172MB
+pt-PT	pt-BR	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-PT	pt-BR	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
