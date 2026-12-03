@@ -179,7 +179,7 @@ def main() -> int:
             result = check_model(model_id, entry)
         except KeyboardInterrupt:
             raise
-        except BaseException as exc:  # a corrupt graph must not kill the sweep
+        except Exception as exc:  # a corrupt graph must not kill the sweep
             result = {"model_id": model_id, "status": "error", "src": "?", "tgt": "?",
                       "detail": f"{type(exc).__name__}: {exc}", "seconds": 0.0}
         finally:

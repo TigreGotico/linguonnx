@@ -53,7 +53,7 @@ def _backend():
             from orthography2ipa import get
             from orthography2ipa.distance import phonological_distance
             _BACKEND = (get, phonological_distance)
-        except Exception:
+        except ImportError:
             _BACKEND = False
     return _BACKEND
 
