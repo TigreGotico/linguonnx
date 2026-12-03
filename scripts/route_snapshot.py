@@ -22,6 +22,7 @@ for _name in ("LINGUONNX_MAX_MODEL_MB", "LINGUONNX_MAX_DOWNLOAD_MB"):
     os.environ.pop(_name, None)
 
 from linguonnx import load_translator
+from linguonnx.limits import DEFAULT_MAX_MODEL_MB
 from linguonnx.translate.graph import NoRouteError
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "test" / "data" / "route_snapshot.tsv"
@@ -55,7 +56,9 @@ def row(translator, src, tgt, mode):
 
 
 def build():
-    translator = load_translator()
+    # The library defaults, explicit: an import-time MAX_MODEL_MB must not leak in.
+    translator = load_translator(max_model_mb=DEFAULT_MAX_MODEL_MB,
+                                 oversize_fallback=True, count_cached_as_free=False)
     lines = ["\t".join(row(translator, s, t, m))
              for s, t in requests() for m in ("default", "unlimited")]
     return HEADER + "\n" + "\n".join(lines) + "\n"
