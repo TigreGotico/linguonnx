@@ -168,3 +168,21 @@ def test_an_unmeasured_specialist_does_not_outrank_a_dedicated_model():
 def test_the_dedicated_policy_keeps_the_dedicated_model():
     graph = TranslationGraph([OPUS_EN_HI, INDIC])
     assert graph.route("en", "hi", prefer="dedicated").model_ids == ("opus-mt-en-hi",)
+
+
+@pytest.fixture(scope="module")
+def default_translator():
+    from linguonnx import load_translator
+    return load_translator()
+
+
+def test_every_specialist_key_is_a_graph_node(default_translator):
+    from linguonnx.translate.graph import SPECIALIST_MAP
+    nodes = set(default_translator.graph.languages)
+    assert sorted(set(SPECIALIST_MAP) - nodes) == []
+
+
+@pytest.mark.parametrize("tag", ["ne", "or"])
+def test_indic_languages_route_through_ai4bharat(default_translator, tag):
+    route = default_translator.route("en", tag)
+    assert [h.provenance_org for h in route.hops] == ["AI4Bharat"]
