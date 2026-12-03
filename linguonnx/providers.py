@@ -1,28 +1,14 @@
-"""
-ONNX Runtime execution-provider selection.
+"""ONNX Runtime execution-provider selection.
 
-A provider list is resolved from the first of these that yields something:
+The list comes from, in order: the ``providers=[...]`` argument, the
+``LINGUONNX_ONNX_PROVIDERS`` variable (comma-separated, or ``auto``), then
+:data:`PREFERRED_PROVIDERS` intersected with what the installed
+``onnxruntime`` offers. A requested provider that the runtime lacks is dropped
+with a warning, and ``CPUExecutionProvider`` is always appended.
 
-1. an explicit ``providers=[...]`` argument (the caller controls the order,
-   including its own fallbacks);
-2. the ``LINGUONNX_ONNX_PROVIDERS`` environment variable — a comma-separated
-   provider list, or ``auto``;
-3. auto-detection — :data:`PREFERRED_PROVIDERS` intersected with what the
-   installed ``onnxruntime`` build actually offers.
-
-Requested providers that the installed runtime does not offer are dropped with
-a warning, and ``CPUExecutionProvider`` is always appended, so a session never
-fails because of the provider list. With nothing configured, resolution
-auto-detects, and on a CPU-only ``onnxruntime`` build - the default install -
-that still comes out to ``["CPUExecutionProvider"]``, so existing deployments
-are unaffected.
-
-GPU providers come from the ONNX Runtime build, not from linguonnx: the
-default ``onnxruntime`` wheel is CPU-only (plus a few platform providers),
-CUDA needs ``onnxruntime-gpu``, ROCm needs ``onnxruntime-rocm``, and DirectML
-needs ``onnxruntime-directml``. ``onnxruntime`` and ``onnxruntime-gpu`` both
-provide the same ``onnxruntime`` import namespace and must never be installed
-together.
+GPU providers come from the ``onnxruntime`` build (``onnxruntime-gpu``,
+``-rocm``, ``-directml``). Never install two of these builds together: they
+share one import namespace.
 """
 import logging
 import os
@@ -40,8 +26,7 @@ CPU_PROVIDER = "CPUExecutionProvider"
 #: Environment variable holding a comma-separated provider list, or ``auto``.
 PROVIDERS_ENV_VAR = "LINGUONNX_ONNX_PROVIDERS"
 
-#: Auto-detection preference order, best first. Only providers the installed
-#: runtime reports as available are kept.
+#: Auto-detection order, best first.
 PREFERRED_PROVIDERS: List[str] = [
     "CUDAExecutionProvider",  # NVIDIA
     "ROCMExecutionProvider",  # AMD
@@ -52,8 +37,7 @@ PREFERRED_PROVIDERS: List[str] = [
     CPU_PROVIDER,
 ]
 
-#: Default session options per provider, applied when a provider is requested
-#: by name only.
+#: Default options for a provider requested by bare name.
 PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
     "CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC"},
 }
@@ -83,33 +67,21 @@ def _from_env() -> Optional[Sequence[str]]:
     return [p.strip() for p in raw.split(",") if p.strip()]
 
 
-def _autodetect() -> List[ProviderSpec]:
-    available = available_providers()
-    return [_with_options(p) for p in PREFERRED_PROVIDERS if p in available]
-
-
 def resolve_providers(
         providers: Optional[Sequence[ProviderSpec]] = None,
 ) -> List[ProviderSpec]:
-    """
-    Resolve the execution providers to run a session with.
+    """Providers to run a session with: names or ``(name, options)`` pairs.
 
-    Parameters:
-        providers: Ordered provider list; names or ``(name, options)`` pairs.
-            When omitted, ``LINGUONNX_ONNX_PROVIDERS`` is consulted and
-            otherwise the best available provider is auto-detected.
-
-    Returns:
-        A provider list, filtered to what the runtime offers and always ending
-        in ``CPUExecutionProvider``.
+    Filtered to what the runtime offers, and always containing
+    ``CPUExecutionProvider``.
     """
     if providers is None:
         providers = _from_env()
 
+    available = available_providers()
     if providers is None:
-        resolved = _autodetect()
+        resolved = [_with_options(p) for p in PREFERRED_PROVIDERS if p in available]
     else:
-        available = available_providers()
         resolved = []
         for provider in providers:
             if _name(provider) in available:
@@ -132,16 +104,11 @@ def _warn_on_provider_fallback(
         requested: Sequence[ProviderSpec],
         session: "onnxruntime.InferenceSession",
 ) -> None:
-    """Warn when the first requested provider silently fell back to another.
+    """Warn when the first requested provider fell back silently.
 
-    onnxruntime does not raise when a provider fails to initialize (e.g. a
-    CUDA build advertising ``CUDAExecutionProvider`` while missing a shared
-    library like ``libcublasLt``); it just falls back to the next provider
-    in the list with no log line. This surfaces that so a "GPU" run that is
-    actually running on CPU is not mistaken for one that is not.
+    onnxruntime does not raise when a provider fails to initialise (a CUDA
+    build that lacks ``libcublasLt``); it uses the next provider.
     """
-    if not requested:
-        return
     actual = list(session.get_providers())
     requested_first = _name(requested[0])
     if requested_first not in actual:
