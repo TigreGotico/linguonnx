@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.10a4](https://github.com/TigreGotico/linguonnx/tree/0.26.10a4) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a3...0.26.10a4)
+
+**Merged pull requests:**
+
+- test: a routing snapshot for the leader languages [\#229](https://github.com/TigreGotico/linguonnx/pull/229) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.10a3](https://github.com/TigreGotico/linguonnx/tree/0.26.10a3) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a2...0.26.10a3)
@@ -404,10 +412,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.16.0a1...0.17.0a1)
 
-**Merged pull requests:**
-
-- feat: add IbRo-nllb and the AfriGloss opus-mt fine-tunes [\#110](https://github.com/TigreGotico/linguonnx/pull/110) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.16.0a1](https://github.com/TigreGotico/linguonnx/tree/0.16.0a1) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.15.2a1...0.16.0a1)
@@ -574,15 +578,15 @@
 
 ## [0.5.1a1](https://github.com/TigreGotico/linguonnx/tree/0.5.1a1) (2026-08-02)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0...0.5.1a1)
-
-## [0.5.0](https://github.com/TigreGotico/linguonnx/tree/0.5.0) (2026-08-02)
-
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0a1...0.5.0)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0a1...0.5.1a1)
 
 ## [0.5.0a1](https://github.com/TigreGotico/linguonnx/tree/0.5.0a1) (2026-08-02)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.4.0a1...0.5.0a1)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0...0.5.0a1)
+
+## [0.5.0](https://github.com/TigreGotico/linguonnx/tree/0.5.0) (2026-08-02)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.4.0a1...0.5.0)
 
 ## [0.4.0a1](https://github.com/TigreGotico/linguonnx/tree/0.4.0a1) (2026-08-02)
 
