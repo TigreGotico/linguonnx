@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.11a1](https://github.com/TigreGotico/linguonnx/tree/0.26.11a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a5...0.26.11a1)
+
+**Merged pull requests:**
+
+- fix: key SPECIALIST\_MAP by graph node names \(ne, or, bm, ee\) [\#235](https://github.com/TigreGotico/linguonnx/pull/235) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.10a5](https://github.com/TigreGotico/linguonnx/tree/0.26.10a5) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a4...0.26.10a5)
@@ -403,10 +411,6 @@
 ## [0.18.1a1](https://github.com/TigreGotico/linguonnx/tree/0.18.1a1) (2026-11-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.18.0a1...0.18.1a1)
-
-**Merged pull requests:**
-
-- fix: send MADLAD its own piece for a tag with a script or region [\#114](https://github.com/TigreGotico/linguonnx/pull/114) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.18.0a1](https://github.com/TigreGotico/linguonnx/tree/0.18.0a1) (2026-11-03)
 
