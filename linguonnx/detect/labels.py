@@ -129,6 +129,10 @@ _ALWAYS_KEEP_SCRIPT = {"zh", "sr"}
 # BCP-47's ``und`` (undetermined) is the tag for "no language identified".
 _NON_LANGUAGE_LABELS: Dict[str, str] = {"nan_lang": "und"}
 
+# Marian variety tokens that name a region of a language, not a language.
+# `>>pob<<` is Brazilian Portuguese; `por` is the plain `pt` label.
+REGIONAL_LABELS: Dict[str, str] = {"pob": "pt-BR"}
+
 _WARNED_UNKNOWN: set = set()
 
 
@@ -216,6 +220,8 @@ def to_bcp47(label: str) -> str:
     raw = label[len(LABEL_PREFIX):] if label.startswith(LABEL_PREFIX) else label
     if raw in _NON_LANGUAGE_LABELS:
         return _NON_LANGUAGE_LABELS[raw]
+    if raw in REGIONAL_LABELS:
+        return REGIONAL_LABELS[raw]
     iso3, script = split_label(label)
     code = _MACRO_OVERRIDES.get(iso3, iso3)
     tag = f"{code}-{script}" if script else code

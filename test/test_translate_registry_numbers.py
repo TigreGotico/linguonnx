@@ -40,8 +40,8 @@ from linguonnx.translate import load_translator
 
 # Recount with:
 #   load_translator(max_model_mb=CAP, count_cached_as_free=False)
-LANGUAGES_UNCAPPED = 606
-LANGUAGES_UNDER_500 = 255
+LANGUAGES_UNCAPPED = 605
+LANGUAGES_UNDER_500 = 254
 FALLBACK_STEPS_UNDER_500 = 42
 
 # README.md's "What ships" table and docs/models.md's opening paragraph quote

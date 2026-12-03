@@ -64,7 +64,7 @@ import langcodes
 import pytest
 
 from linguonnx import model_manager
-from linguonnx.detect.labels import tag_scope
+from linguonnx.detect.labels import REGIONAL_LABELS, tag_scope
 from linguonnx.model_manager import DEFAULT_MAX_DOWNLOAD_MB
 from linguonnx.translate import _select_entries
 from linguonnx.translate.graph import TranslationGraph, normalize_tag
@@ -294,6 +294,10 @@ def test_native_codes_name_every_routed_code_and_nothing_else():
         if not isinstance(table, dict):
             offenders.append(f"{model_id}: no native_codes table")
             continue
+        # A regional label (`pt-BR` for `>>pob<<`) has a row without a node
+        # when its language is routed: it only spells the target token.
+        routed |= {tag for tag in REGIONAL_LABELS.values()
+                   if tag in table and tag.split("-")[0] in routed}
         if set(table) != routed:
             offenders.append(
                 f"{model_id}: missing {sorted(routed - set(table))}, "
