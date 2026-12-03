@@ -2834,6 +2834,12 @@ def complete_native_codes(model_id: str, entry: dict) -> dict:
             raise ValueError(f"{model_id}: transcribed code {code!r} is not "
                              f"BCP-47; write {normalize_tag(code)!r}")
         table.setdefault(code, overrides.get(code, code))
+    # A regional label (`pt-BR` for `>>pob<<`) has a row without a node when
+    # its language is routed: it only spells the target token.
+    from linguonnx.detect.labels import REGIONAL_LABELS
+    regional = {tag: overrides[tag] for tag in REGIONAL_LABELS.values()
+                if tag in overrides and tag.split("-")[0] in table}
+    table.update(regional)
     stale = sorted(set(overrides) - set(table))
     if stale:
         raise ValueError(f"{model_id}: native_codes names {stale}, which the "
