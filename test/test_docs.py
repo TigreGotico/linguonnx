@@ -6,12 +6,24 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = json.loads((ROOT / "benchmarks/results.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(ROOT / "docs" / "img"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import benchmark  # noqa: E402
 import plot_budgets  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def library_default_limits(monkeypatch):
+    """The docs describe the library defaults, not the operator's size budget."""
+    monkeypatch.delenv("LINGUONNX_MAX_MODEL_MB", raising=False)
+    monkeypatch.delenv("LINGUONNX_MAX_DOWNLOAD_MB", raising=False)
+    # Both modules froze LINGUONNX_MAX_MODEL_MB when linguonnx was first imported.
+    monkeypatch.setattr("linguonnx.limits.MAX_MODEL_MB", None)
+    monkeypatch.setattr("linguonnx.translate.graph.MAX_MODEL_MB", None)
 
 
 def page(name):
