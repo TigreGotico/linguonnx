@@ -23163,7 +23163,7 @@
       "xfa": "xfa",
       "xum": "xum"
     },
-    "notes": "opus-mt group model ('opus-mt-tc-big-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 85 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
+    "notes": "opus-mt group model ('opus-mt-tc-big-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 84 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "fp32",
     "side_files": {
       "source_spm": "source.spm",
@@ -23362,7 +23362,7 @@
       "xfa": "xfa",
       "xum": "xum"
     },
-    "notes": "opus-mt group model ('opus-mt-tc-big-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 85 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
+    "notes": "opus-mt group model ('opus-mt-tc-big-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 84 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "int8",
     "side_files": {
       "source_spm": "int8/source.spm",
