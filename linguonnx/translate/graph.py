@@ -240,13 +240,13 @@ SPECIALIST_MAP: Dict[str, str] = {
     "hi": "AI4Bharat", "kn": "AI4Bharat", "ks": "AI4Bharat",
     "ks-Deva": "AI4Bharat", "mai": "AI4Bharat", "ml": "AI4Bharat",
     "mni": "AI4Bharat", "mni-Mtei": "AI4Bharat", "mr": "AI4Bharat",
-    "npi": "AI4Bharat", "ory": "AI4Bharat", "pa": "AI4Bharat",
+    "ne": "AI4Bharat", "or": "AI4Bharat", "pa": "AI4Bharat",
     "sa": "AI4Bharat", "sat": "AI4Bharat", "sd": "AI4Bharat",
     "sd-Deva": "AI4Bharat", "ta": "AI4Bharat", "te": "AI4Bharat",
     "ur": "AI4Bharat",
     # West-African pairs Masakhane trained and published themselves.
-    "bam": "Masakhane", "bbj": "Masakhane", "fon": "Masakhane",
-    "ewe": "Masakhane", "mos": "Masakhane",
+    "bm": "Masakhane", "bbj": "Masakhane", "fon": "Masakhane",
+    "ee": "Masakhane", "mos": "Masakhane",
     # Finno-Ugric/smugri minority languages TartuNLP maintains, distinct from
     # Livonian: liv4ever is the dedicated specialist for `liv` specifically
     # (below), even though TartuNLP's own smugri model also covers it.
