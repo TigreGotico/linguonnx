@@ -1425,7 +1425,9 @@ class TranslationGraph:
         """
         def base(tag: str) -> str:
             match = self._REGION_TAG_RE.match(tag)
-            return match.group(1) if match else tag
+            if match and _same_script(tag, match.group(1)):
+                return match.group(1)
+            return tag
         return list(dict.fromkeys([(src, tgt), (base(src), tgt),
                                    (src, base(tgt)), (base(src), base(tgt))]))
 

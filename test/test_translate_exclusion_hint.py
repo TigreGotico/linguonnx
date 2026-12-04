@@ -79,3 +79,13 @@ def test_a_regional_tag_gets_the_hint_of_its_language(translator, tgt):
     with pytest.raises(NoRouteError) as caught:
         translator.route("en", tgt)
     assert "cover this pair:" in str(caught.value)
+
+
+def test_a_region_that_changes_the_script_gets_no_hint_of_its_language(monkeypatch):
+    registry = {**REGISTRY, "paid-az": entry("paid-az", "az", tier="non-commercial")}
+    monkeypatch.setattr(translate, "list_models", lambda kind="lid": registry)
+    tx = load_translator(pivot_ranking="table", max_model_mb=None,
+                         count_cached_as_free=False)
+    with pytest.raises(NoRouteError) as caught:
+        tx.route("en", "az-RU")
+    assert "paid-az" not in str(caught.value)
