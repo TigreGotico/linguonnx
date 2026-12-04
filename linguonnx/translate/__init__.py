@@ -683,7 +683,8 @@ class Translator:
             # `pt-BR` is a token of a group model (`native_codes`), not a
             # node: the hop targets `pt` and `target_token` selects the region.
             language = hop_tgt.split("-")[0]
-            if not capability.covers(hop_src, hop_tgt) \
+            if hop_src != hop_tgt \
+                    and not capability.covers(hop_src, hop_tgt) \
                     and loaded.entry.get("target_token_template") \
                     and hop_tgt in loaded.entry["native_codes"] \
                     and capability.covers(hop_src, language):

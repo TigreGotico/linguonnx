@@ -46,6 +46,7 @@ class FakeModel:
     def __init__(self, model_id, entry):
         self.model_id = model_id
         from linguonnx.translate.models import capability_from_entry
+        self.entry = entry
         self.capability = capability_from_entry(entry)
         self.calls = []
 

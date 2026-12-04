@@ -201,3 +201,13 @@ def test_a_pinned_model_keeps_a_script_or_region_node(monkeypatch, model_id,
                                    return_route=True)
     assert log == [(model_id, src, tgt, token)]
     assert used.tgt == tgt
+
+
+def test_a_pinned_group_model_refuses_the_same_tag_on_both_sides(translator,
+                                                                 monkeypatch):
+    full = load_translator(precision=None)
+    monkeypatch.setattr(full, "model",
+                        lambda model_id: _Loaded([], model_id, full._entries))
+    with pytest.raises(NoRouteError):
+        full.translate("x", src="la-Grek", tgt="la-Grek",
+                       model="opus-mt-tc-big-itc-itc")
