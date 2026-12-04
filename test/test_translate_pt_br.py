@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 
 from linguonnx import model_manager
-from linguonnx.translate import load_translator
+from linguonnx.translate import NoRouteError, load_translator
 from linguonnx.translate.graph import normalize_tag
+from linguonnx.translate.models import capability_from_entry
 
 SYNC_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_registry.py"
 EN_PT = ("opus-mt-en-pt", "opus-mt-en-pt-int8")
@@ -139,3 +140,43 @@ def test_the_generator_records_pob_from_the_vocab(monkeypatch):
     monkeypatch.setattr(sync, "raw_file",
                         lambda repo, path: json.dumps({">>por<<": 1}))
     assert sync._pair_regional_target_tokens("x/y", ["vocab.json"], "pt") == {}
+
+
+ITC = "opus-mt-tc-big-itc-itc-int8"
+
+
+class _Loaded(_Recorder):
+    """A model that is not downloaded: the registry entry and its capability."""
+
+    def __init__(self, log, model_id, entries):
+        super().__init__(log, model_id)
+        self.entry = entries[model_id]
+        self.capability = capability_from_entry(self.entry, entries)
+
+
+@pytest.mark.parametrize("tgt,token", [("pt-BR", ">>pob<<"), ("pt", ">>por<<"),
+                                       ("pt-PT", None), ("es", ">>spa<<")])
+def test_a_group_model_builds_the_token_of_a_region_it_names(translator, tgt,
+                                                             token):
+    assert translator.target_token(ITC, tgt) == token
+
+
+def test_a_pinned_group_model_writes_brazilian_portuguese(translator,
+                                                          monkeypatch):
+    log = []
+    monkeypatch.setattr(translator, "model",
+                        lambda model_id: _Loaded(log, model_id,
+                                                 translator._entries))
+    _, used = translator.translate("x", src="it", tgt="pt-BR", model=ITC,
+                                   return_route=True)
+    assert log == [(ITC, "it", "pt", ">>pob<<")]
+    assert (used.src, used.tgt) == ("it", "pt")
+
+
+def test_a_pinned_group_model_refuses_a_region_it_does_not_name(translator,
+                                                                monkeypatch):
+    monkeypatch.setattr(translator, "model",
+                        lambda model_id: _Loaded([], model_id,
+                                                 translator._entries))
+    with pytest.raises(NoRouteError, match="does not cover 'it' -> 'pt-AO'"):
+        translator.translate("x", src="it", tgt="pt-AO", model=ITC)

@@ -653,14 +653,20 @@ class Translator:
         """The ``>>xxx<<`` token ``model_id`` needs to write ``tgt``.
 
         A model can carry a token for one region of its target language
-        (``regional_target_tokens``, e.g. ``pt-BR`` -> ``>>pob<<``). Any other
-        tag of that language gets the entry's single ``target_token``, or
-        ``None`` when the entry has none.
+        (``regional_target_tokens``, e.g. ``pt-BR`` -> ``>>pob<<``). A group
+        model builds the token from its ``native_codes`` row for the region.
+        Any other tag of that language gets the entry's single
+        ``target_token``, or ``None`` when the entry has none.
         """
         entry = self._entries[model_id]
         region = normalize_tag(tgt).split("-x-")[0]
-        return (entry.get("regional_target_tokens", {}).get(region)
-                or entry.get("target_token"))
+        token = entry.get("regional_target_tokens", {}).get(region)
+        if token:
+            return token
+        template = entry.get("target_token_template")
+        if template and region in entry["native_codes"]:
+            return template.format(code=entry["native_codes"][region])
+        return entry.get("target_token")
 
     def _pinned_route(self, model_id: str, src: Optional[str],
                       tgt: Optional[str]) -> Route:
@@ -674,6 +680,12 @@ class Translator:
                 raise ValueError(
                     f"{model_id} is multilingual; src= and tgt= are required")
             hop_src, hop_tgt = normalize_tag(src), normalize_tag(tgt)
+            # `pt-BR` is a token of the model (`native_codes`), not a node:
+            # the hop targets `pt` and `target_token` selects the region.
+            language = hop_tgt.split("-")[0]
+            if hop_tgt in loaded.entry["native_codes"] \
+                    and capability.covers(hop_src, language):
+                hop_tgt = language
             if not capability.covers(hop_src, hop_tgt):
                 flag = (capability.barred_targets.get(hop_tgt)
                         or capability.barred_sources.get(hop_src))
