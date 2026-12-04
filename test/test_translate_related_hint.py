@@ -1,7 +1,7 @@
-"""`NoRouteError` names the languages of the same group when no model names a tag.
+"""`NoRouteError` names a related language for a tag that no model names.
 
-The groups are the clades of linguatag: `mwr` and `raj` are the two children of
-the Rajasthani clade, and `rwr` and `dhd` are members of `mwr`.
+The rows are in `RELATED_LANGUAGES`: Marwari (`mwr`) names Rajasthani (`raj`).
+`rwr` and `dhd` are members of the macrolanguage `mwr`.
 """
 
 import pytest
@@ -36,19 +36,31 @@ def test_a_marwari_tag_names_the_rajasthani_model(monkeypatch, tgt):
 
 
 def test_both_ends_get_their_sentence(monkeypatch):
-    assert message(monkeypatch, ["raj", "awa"], "rwr", "rom").endswith(
+    assert message(monkeypatch, ["raj", "fr"], "rwr", "dhd").endswith(
         "-- no model names 'rwr'; the same language group has 'raj'"
-        " -- no model names 'rom'; the same language group has 'awa'")
+        " -- no model names 'dhd'; the same language group has 'raj'")
 
 
-def test_a_group_of_three_is_named_in_tag_order(monkeypatch):
-    assert message(monkeypatch, ["mag", "awa", "dv"], "en", "rom").endswith(
-        "-- no model names 'rom'; the same language group has 'awa', 'dv', 'mag'")
+def test_no_hint_when_no_model_names_the_related_language(monkeypatch):
+    assert message(monkeypatch, ["fr"], "en", "mwr") == (
+        "no route from 'en' to 'mwr' within 2 hop(s)")
 
 
-def test_a_larger_group_gives_no_hint(monkeypatch):
-    assert message(monkeypatch, ["mag", "awa", "dv", "hif"], "en", "rom") == (
-        "no route from 'en' to 'rom' within 2 hop(s)")
+@pytest.mark.parametrize("tgt", [
+    "mup",   # Malvi: in the Rajasthani clade of linguatag, not in `mwr`
+    "rom",   # Romani and Awadhi share a clade that is a whole branch
+    "aal", "brh", "za", "rsk",   # each shares a family-level clade with a model
+    "zzz", "x-foo"])
+def test_a_language_with_no_row_gets_no_hint(monkeypatch, tgt):
+    assert message(monkeypatch, ["raj", "awa", "taq", "tcy", "shn", "bs"],
+                   "en", tgt) == f"no route from 'en' to {tgt!r} within 2 hop(s)"
+
+
+@pytest.mark.parametrize("tgt", ["aal", "brh", "za", "rsk", "hop", "bgc"])
+def test_the_real_registry_gives_no_hint_for_a_distant_relative(tgt):
+    with pytest.raises(NoRouteError) as caught:
+        load_translator(pivot_ranking="table").route("en", tgt)
+    assert str(caught.value) == f"no route from 'en' to {tgt!r} within 2 hop(s)"
 
 
 def test_a_tag_that_a_model_names_gets_no_hint(monkeypatch):

@@ -110,6 +110,13 @@ REGIONAL_PIVOTS: Dict[str, Tuple[str, ...]] = {
 }
 
 
+#: Languages that no model names, with the graph languages of the same small
+#: group. The no-route message names them; nothing routes to them. `raj` is
+#: the ISO 639-2 code of Rajasthani, and Glottolog puts Marwari in its
+#: Rajasthani clade (raja1256). The linguatag tree is too uneven to derive
+#: these rows: many of its clades are whole families.
+RELATED_LANGUAGES: Dict[str, Tuple[str, ...]] = {"mwr": ("raj",)}
+
 #: Accepted values for ``pivot_ranking``. ``"auto"`` is phonological when
 #: orthography2ipa is installed, else table.
 PIVOT_RANKINGS: Tuple[str, ...] = ("auto", "phonological", "table")
@@ -1433,17 +1440,12 @@ class TranslationGraph:
         return list(dict.fromkeys([(src, tgt), (base(src), tgt),
                                    (src, base(tgt)), (base(src), base(tgt))]))
 
-    #: The most related languages that :meth:`_related_hint` names.
-    _MAX_RELATED = 3
-
     def _related_hint(self, src: str, tgt: str) -> str:
-        """Name the languages of the same group, for an endpoint no model names.
+        """Name the :data:`RELATED_LANGUAGES` of an endpoint that no model names.
 
-        The group is the first clade above the tag in linguatag, reached
-        through macrolanguages only: `rwr` is in `mwr`, which is in the
-        Rajasthani clade with `raj`. A larger group gives no hint, because its
-        members are not close enough to stand in for each other. A tag that a
-        filtered-out model names gets the hint of that filter, not this one.
+        A member of a macrolanguage reads the row of the macrolanguage: `rwr`
+        is in `mwr`. A tag that a filtered-out model names gets the hint of
+        that filter, not this one.
         """
         named = set(self._addressable)
         for cap, _ in self.excluded_capabilities:
@@ -1454,15 +1456,13 @@ class TranslationGraph:
         for tag in dict.fromkeys((src, tgt)):
             if tag in named:
                 continue
-            group = parent(tag)
-            while group and not group.startswith("x-clade-") \
-                    and language_scope(group) == "macrolanguage":
-                group = parent(group)
-            if not group or not group.startswith("x-clade-"):
-                continue
-            related = sorted(node for node in self._addressable
-                             if parent(node) == group)
-            if 0 < len(related) <= self._MAX_RELATED:
+            language = tag.split("-")[0]
+            if language not in RELATED_LANGUAGES \
+                    and language_scope(parent(language) or "") == "macrolanguage":
+                language = parent(language)
+            related = [node for node in RELATED_LANGUAGES.get(language, ())
+                       if node in self._addressable]
+            if related:
                 hint += (f" -- no model names {tag!r}; the same language "
                          f"group has {', '.join(map(repr, related))}")
         return hint

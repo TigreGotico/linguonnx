@@ -390,9 +390,10 @@ The message names the filter that dropped each model and the way out:
 
 See [licences.md](licences.md) for why that model is out of the default graph.
 
-When no model names a language, the message names the languages of the same
-group that a model does name. The group is the first clade above the tag in
-linguatag, and a group with more than three such languages gives no hint.
+When no model names a language, the message can name a related language that
+a model does name. The rows are in `RELATED_LANGUAGES`
+(`linguonnx/translate/graph.py`), and a member of a macrolanguage reads the row
+of its macrolanguage.
 Marwari (`mwr`) has no model, and its group holds Rajasthani (`raj`):
 
 ```python
