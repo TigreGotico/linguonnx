@@ -625,6 +625,20 @@ European markers go from 10 to 14, and Brazilian markers from 14 to 10
 ([`converter.json`](../benchmarks/pt_variant/converter.json), written by
 `benchmarks/pt_variant_converter.py`). "estou comendo" stays.
 
+The converter keeps `{slots}`, web addresses, e-mail addresses and capitalised
+names. Its known limits, with desacordo_ortografico 0.7.2a1:
+
+- It chooses the sense of a word from cue words in the sentence. A painter's
+  "tela" becomes "ecrã".
+- An adjective after a converted noun keeps the old gender: "A minha tela
+  nova" becomes "O meu ecrã nova".
+- A plural whose European form ends in a consonant stays: "usuários" is not
+  converted, and "telas" becomes "ecrãs".
+- It adds no article: "Tomei café da manhã" becomes "Tomei pequeno-almoço".
+
+A caller who does not want the converter asks for `pt`, or pins the model
+with `model=`.
+
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no
 caller can ask for it. An entry with `pair: ["itc", "itc"]` is an edge

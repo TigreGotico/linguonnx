@@ -63,6 +63,22 @@ def test_a_pt_pt_source_routes_as_portuguese(tgt):
     assert (route.hops[0].src, MODEL in route.model_ids) == ("pt", False)
 
 
+@pytest.mark.parametrize("line", [
+    "Olá {usuário}, abra a {tela} com o rato.",
+    "Abra a {{tela}} agora.",
+    "Veja https://exemplo.com/usuario/tela?mouse=1 hoje.",
+    "Email: usuario@tela.com.br",
+    "Mickey Mouse",
+])
+def test_slots_addresses_and_names_pass_through(line):
+    assert load_translator().translate(line, "pt", "pt-PT") == line
+
+
+def test_the_words_around_a_slot_are_converted():
+    assert load_translator().translate("Olá {usuário}, abra a {tela} com o mouse.", "pt", "pt-PT") \
+        == "Olá {usuário}, abra a {tela} com o rato."
+
+
 def test_the_converter_is_outside_the_hop_count():
     tx = load_translator()
     assert tx.route("en", "pt-PT", max_hops=1).model_ids \
