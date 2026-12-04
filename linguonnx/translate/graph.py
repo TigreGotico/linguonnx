@@ -36,8 +36,9 @@ from functools import lru_cache
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import (LanguageTagError, lang_distance, likely_script, parse_tag,
-                       standardize_lang, with_default_region)
+from linguatag import (LanguageTagError, lang_distance, language_scope,
+                       likely_script, parent, parse_tag, standardize_lang,
+                       with_default_region)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
@@ -108,6 +109,13 @@ REGIONAL_PIVOTS: Dict[str, Tuple[str, ...]] = {
     "hr": ("sr",), "bs": ("hr", "sr"), "sk": ("cs",), "cs": ("sk",),
 }
 
+
+#: Languages that no model names, with the graph languages of the same small
+#: group. The no-route message names them; nothing routes to them. `raj` is
+#: the ISO 639-2 code of Rajasthani, and Glottolog puts Marwari in its
+#: Rajasthani clade (raja1256). The linguatag tree is too uneven to derive
+#: these rows: many of its clades are whole families.
+RELATED_LANGUAGES: Dict[str, Tuple[str, ...]] = {"mwr": ("raj",)}
 
 #: Accepted values for ``pivot_ranking``. ``"auto"`` is phonological when
 #: orthography2ipa is installed, else table.
@@ -1310,7 +1318,8 @@ class TranslationGraph:
                 f"no route from {raw_src!r} to {raw_tgt!r} within "
                 f"{max_hops} hop(s)"
                 f"{self._why_not(src, tgt, max_hops, prefer, index, fallback=fallback)}"
-                f"{self._barred_hint(src, tgt)}")
+                f"{self._barred_hint(src, tgt)}"
+                f"{self._related_hint(src, tgt)}")
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
@@ -1430,6 +1439,33 @@ class TranslationGraph:
             return tag
         return list(dict.fromkeys([(src, tgt), (base(src), tgt),
                                    (src, base(tgt)), (base(src), base(tgt))]))
+
+    def _related_hint(self, src: str, tgt: str) -> str:
+        """Name the :data:`RELATED_LANGUAGES` of an endpoint that no model names.
+
+        A member of a macrolanguage reads the row of the macrolanguage: `rwr`
+        is in `mwr`. A tag that a filtered-out model names gets the hint of
+        that filter, not this one.
+        """
+        named = set(self._addressable)
+        for cap, _ in self.excluded_capabilities:
+            named |= cap.endpoints()
+        for cap in (*self.uncached_capabilities, *self.unrunnable_capabilities):
+            named |= cap.endpoints()
+        hint = ""
+        for tag in dict.fromkeys((src, tgt)):
+            if tag in named:
+                continue
+            language = tag.split("-")[0]
+            if language not in RELATED_LANGUAGES \
+                    and language_scope(parent(language) or "") == "macrolanguage":
+                language = parent(language)
+            related = [node for node in RELATED_LANGUAGES.get(language, ())
+                       if node in self._addressable]
+            if related:
+                hint += (f" -- no model names {tag!r}; the same language "
+                         f"group has {', '.join(map(repr, related))}")
+        return hint
 
     def _excluded_hint(self, src: str, tgt: str) -> str:
         """Say so when a selection filter (non-commercial licence) is the blocker."""

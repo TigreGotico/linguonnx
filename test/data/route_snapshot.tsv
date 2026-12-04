@@ -33,8 +33,8 @@ en	kab	default	0	NoRouteError: no route from 'en' to 'kab' within 2 hop(s) -- ex
 en	kab	unlimited	0	NoRouteError: no route from 'en' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
 en	mwl	default	2	en>pt opus-mt-en-pt-int8 >>por<< 441MB ; pt>mwl pt2mirandese None 0MB
 en	mwl	unlimited	1	en>mwl madlad400-3b-mt-int8 None 4945MB
-en	mwr	default	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s)
-en	mwr	unlimited	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s)
+en	mwr	default	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
+en	mwr	unlimited	0	NoRouteError: no route from 'en' to 'mwr' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
 en	nl-NL	default	1	en>nl opus-mt-en-nl-int8 None 175MB
 en	nl-NL	unlimited	1	en>nl opus-mt-en-nl-int8 None 175MB
 en	pt-BR	default	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
@@ -73,10 +73,10 @@ mwl	en	default	2	mwl>ca opus-mt-itc-itc-int8 >>cat<< 165MB ; ca>en aina-translat
 mwl	en	unlimited	1	mwl>en madlad400-3b-mt-int8 None 4945MB
 mwl	pt	default	1	mwl>pt opus-mt-itc-itc-int8 >>por<< 165MB
 mwl	pt	unlimited	1	mwl>pt opus-mt-itc-itc-int8 >>por<< 165MB
-mwr	en	default	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s)
-mwr	en	unlimited	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s)
-mwr	pt	default	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s)
-mwr	pt	unlimited	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s)
+mwr	en	default	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
+mwr	en	unlimited	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
+mwr	pt	default	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
+mwr	pt	unlimited	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
 nl-NL	en	default	1	nl>en opus-mt-nl-en-int8 None 175MB
 nl-NL	en	unlimited	1	nl>en opus-mt-nl-en-int8 None 175MB
 nl-NL	pt	default	1	nl>pt m2m100-418M-int8 None 1207MB
@@ -103,8 +103,8 @@ pt	kab	default	0	NoRouteError: no route from 'pt' to 'kab' within 2 hop(s) -- ex
 pt	kab	unlimited	0	NoRouteError: no route from 'pt' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
 pt	mwl	default	1	pt>mwl pt2mirandese None 0MB
 pt	mwl	unlimited	1	pt>mwl pt2mirandese None 0MB
-pt	mwr	default	0	NoRouteError: no route from 'pt' to 'mwr' within 2 hop(s)
-pt	mwr	unlimited	0	NoRouteError: no route from 'pt' to 'mwr' within 2 hop(s)
+pt	mwr	default	0	NoRouteError: no route from 'pt' to 'mwr' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
+pt	mwr	unlimited	0	NoRouteError: no route from 'pt' to 'mwr' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
 pt	nl-NL	default	1	pt>nl m2m100-418M-int8 None 1207MB
 pt	nl-NL	unlimited	1	pt>nl m2m100-418M-int8 None 1207MB
 pt	pt-BR	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
