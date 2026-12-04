@@ -396,6 +396,11 @@ translation error compounds multiplicatively per hop while latency only adds
 up, so a third hop costs a lot and buys little. It is not forbidden, because
 the caller may know something the registry does not.
 
+The word converter for European Portuguese is outside this count. A `pt-PT`
+request gets the best route to `pt` under `max_hops`, then the converter hop,
+so `route("en", "pt-PT", max_hops=1)` has two hops. See
+[translate.md](translate.md#marian-group-models).
+
 `max_hops` must be at least 1, and the per-call override is held to the same
 rule as the constructor: `route(src, tgt, max_hops=0)` raises `ValueError`. A
 route with no hops translates nothing, so there is no reading of `0` worth

@@ -8,7 +8,7 @@ id	output	converted	class	converted_class
 7	Estou comendo uma maçã.	Estou comendo uma maçã.	BR	BR
 8	O frigorífico está vazio.	O frigorífico está vazio.	PT	PT
 9	Ela comprou um sorvete.	Ela comprou um sorvete.	BR	BR
-10	Por favor, salve o arquivo.	Por favor, salve o arquivo.	BR	BR
+10	Por favor, salve o arquivo.	Por favor, salve o ficheiro.	BR	PT
 11	A nossa equipa venceu o jogo.	A nossa equipa venceu o jogo.	PT	PT
 12	Onde está a casa de banho?	Onde está a casa de banho?	PT	PT
 13	Eu bebo suco de laranja todos os dias.	Eu bebo suco de laranja todos os dias.	BR	BR
@@ -20,9 +20,9 @@ id	output	converted	class	converted_class
 19	Caminhamos ao longo da calçada.	Caminhamos ao longo da calçada.	neither	neither
 20	O camião está a bloquear a estrada.	O camião está a bloquear a estrada.	PT	PT
 21	Clique no botão do mouse.	Clique no botão do rato.	BR	PT
-22	O goleiro salvou o pênalti.	O goleiro salvou o pênalti.	BR	BR
+22	O goleiro salvou o pênalti.	O guarda-redes salvou o pênalti.	BR	PT
 23	O chuveiro está partido.	O chuveiro está partido.	neither	neither
-24	A bilheteria está fechada.	A bilheteria está fechada.	BR	BR
+24	A bilheteria está fechada.	A bilheteira está fechada.	BR	PT
 25	A lata de lixo está cheia.	A lata de lixo está cheia.	neither	neither
 26	Eu quebrei a taça.	Eu quebrei a taça.	neither	neither
 27	Ele usa ténis.	Ele usa ténis.	PT	PT

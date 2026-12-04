@@ -1,14 +1,16 @@
 {
+  "desacordo_ortografico": "0.7.2a1",
+  "tugalex": "3.4.0a1",
   "sentences": 30,
-  "changed": 4,
+  "changed": 7,
   "before": {
     "BR": 14,
     "PT": 10,
     "neither": 6
   },
   "after": {
-    "BR": 10,
-    "PT": 14,
+    "BR": 7,
+    "PT": 17,
     "neither": 6
   }
 }

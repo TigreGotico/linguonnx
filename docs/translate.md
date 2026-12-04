@@ -186,7 +186,7 @@ The `rules` extra adds a word converter as the last hop of a `pt-PT` request:
 t.route("en", "pt-PT").model_ids  # ('opus-mt-en-pt-int8', 'desacordo-pt-PT')
 ```
 
-It raises the European markers of that measurement from 10 to 14 of 30 and
+It raises the European markers of that measurement from 10 to 17 of 30 and
 does not change grammar. See [models.md](models.md#two-things-the-script-refuses-to-guess) for the
 numbers. The converter is not a translation hop: the router finds the best
 route to `pt` under `max_hops` and adds the converter after it. Without the
@@ -358,10 +358,11 @@ when it is the only cover for a pair. See
 
 A `rules` entry has no ONNX graph. `TranslationModel.translate` imports the
 function that the entry's `callable` names and gives it each line of the input
-in turn. The line breaks stay as they are. Two such models come from the
+in turn. The line breaks stay as they are. Three such models come from the
 `rules` extra: `pt2barranquenho` translates Portuguese into Barranquenho,
-`ext-PT-x-barranco`, and `pt2mirandese` translates Portuguese into Mirandese,
-`mwl`.
+`ext-PT-x-barranco`, `pt2mirandese` translates Portuguese into Mirandese,
+`mwl`, and `desacordo-pt-PT` converts the words of Portuguese text to European
+Portuguese, `pt-PT`.
 
 ```python
 from linguonnx import load_translator
