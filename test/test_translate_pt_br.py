@@ -180,3 +180,24 @@ def test_a_pinned_group_model_refuses_a_region_it_does_not_name(translator,
                                                  translator._entries))
     with pytest.raises(NoRouteError, match="does not cover 'it' -> 'pt-AO'"):
         translator.translate("x", src="it", tgt="pt-AO", model=ITC)
+
+
+@pytest.mark.parametrize("model_id,src,tgt,token", [
+    ("nllb-600M", "en", "ks-Deva", None),
+    ("nllb-600M", "en", "fa-AF", None),
+    ("madlad400-3b-mt", "en", "zh-Hant", None),
+    ("madlad400-3b-mt", "en", "fr-CA", None),
+    ("indictrans2-en-indic-1B", "en", "sd-Deva", None),
+    ("opus-mt-tc-big-itc-itc", "it", "la-Grek", ">>lat_Grek<<"),
+])
+def test_a_pinned_model_keeps_a_script_or_region_node(monkeypatch, model_id,
+                                                      src, tgt, token):
+    everything = load_translator(precision=None, include_noncommercial=True)
+    log = []
+    monkeypatch.setattr(everything, "model",
+                        lambda model_id: _Loaded(log, model_id,
+                                                 everything._entries))
+    _, used = everything.translate("x", src=src, tgt=tgt, model=model_id,
+                                   return_route=True)
+    assert log == [(model_id, src, tgt, token)]
+    assert used.tgt == tgt

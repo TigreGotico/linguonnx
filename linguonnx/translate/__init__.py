@@ -680,10 +680,12 @@ class Translator:
                 raise ValueError(
                     f"{model_id} is multilingual; src= and tgt= are required")
             hop_src, hop_tgt = normalize_tag(src), normalize_tag(tgt)
-            # `pt-BR` is a token of the model (`native_codes`), not a node:
-            # the hop targets `pt` and `target_token` selects the region.
+            # `pt-BR` is a token of a group model (`native_codes`), not a
+            # node: the hop targets `pt` and `target_token` selects the region.
             language = hop_tgt.split("-")[0]
-            if hop_tgt in loaded.entry["native_codes"] \
+            if not capability.covers(hop_src, hop_tgt) \
+                    and loaded.entry.get("target_token_template") \
+                    and hop_tgt in loaded.entry["native_codes"] \
                     and capability.covers(hop_src, language):
                 hop_tgt = language
             if not capability.covers(hop_src, hop_tgt):
