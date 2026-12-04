@@ -55,24 +55,24 @@ ext-PT-x-barranco	pt	default	0	NoRouteError: no route from 'ext-PT-x-barranco' t
 ext-PT-x-barranco	pt	unlimited	0	NoRouteError: no route from 'ext-PT-x-barranco' to 'pt' within 2 hop(s)
 fr-FR	en	default	1	fr>en opus-mt-fr-en-int8 None 163MB
 fr-FR	en	unlimited	1	fr>en opus-mt-fr-en-int8 None 163MB
-fr-FR	pt	default	1	fr>pt opus-mt-itc-itc-int8 None 165MB
-fr-FR	pt	unlimited	1	fr>pt opus-mt-itc-itc-int8 None 165MB
+fr-FR	pt	default	1	fr>pt opus-mt-itc-itc-int8 >>por<< 165MB
+fr-FR	pt	unlimited	1	fr>pt opus-mt-itc-itc-int8 >>por<< 165MB
 hi-IN	en	default	1	hi>en indictrans2-indic-en-dist-200M-int8 None 342MB
 hi-IN	en	unlimited	1	hi>en indictrans2-indic-en-dist-200M-int8 None 342MB
 hi-IN	pt	default	1	hi>pt m2m100-418M-int8 None 1207MB
 hi-IN	pt	unlimited	1	hi>pt m2m100-418M-int8 None 1207MB
 it-IT	en	default	1	it>en opus-mt-it-en-int8 None 197MB
 it-IT	en	unlimited	1	it>en opus-mt-it-en-int8 None 197MB
-it-IT	pt	default	1	it>pt opus-mt-itc-itc-int8 None 165MB
-it-IT	pt	unlimited	1	it>pt opus-mt-itc-itc-int8 None 165MB
+it-IT	pt	default	1	it>pt opus-mt-itc-itc-int8 >>por<< 165MB
+it-IT	pt	unlimited	1	it>pt opus-mt-itc-itc-int8 >>por<< 165MB
 kab	en	default	0	NoRouteError: no route from 'kab' to 'en' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
 kab	en	unlimited	0	NoRouteError: no route from 'kab' to 'en' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
 kab	pt	default	0	NoRouteError: no route from 'kab' to 'pt' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
 kab	pt	unlimited	0	NoRouteError: no route from 'kab' to 'pt' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them
-mwl	en	default	2	mwl>ca opus-mt-itc-itc-int8 None 165MB ; ca>en aina-translator-ca-en-int8 None 1819MB
+mwl	en	default	2	mwl>ca opus-mt-itc-itc-int8 >>cat<< 165MB ; ca>en aina-translator-ca-en-int8 None 1819MB
 mwl	en	unlimited	1	mwl>en madlad400-3b-mt-int8 None 4945MB
-mwl	pt	default	1	mwl>pt opus-mt-itc-itc-int8 None 165MB
-mwl	pt	unlimited	1	mwl>pt opus-mt-itc-itc-int8 None 165MB
+mwl	pt	default	1	mwl>pt opus-mt-itc-itc-int8 >>por<< 165MB
+mwl	pt	unlimited	1	mwl>pt opus-mt-itc-itc-int8 >>por<< 165MB
 mwr	en	default	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s)
 mwr	en	unlimited	0	NoRouteError: no route from 'mwr' to 'en' within 2 hop(s)
 mwr	pt	default	0	NoRouteError: no route from 'mwr' to 'pt' within 2 hop(s)

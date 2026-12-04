@@ -149,14 +149,21 @@ directly.
 
 An entry can also carry `regional_target_tokens`, a map from a region tag to a
 token. A request for that region selects the regional token on the last hop;
-every other tag of the language keeps `target_token`. A model with no such
-entry writes its one variety of the language.
+every other tag of the language keeps `target_token`. A group model, which
+builds its token from `target_token_template`, uses the code that its
+`native_codes` table gives for the region. A model with neither writes its one
+variety of the language.
 
 ```python
 t = load_translator()
 t.target_token("opus-mt-en-pt-int8", "pt-BR")  # '>>pob<<'
 t.target_token("opus-mt-en-pt-int8", "pt-PT")  # '>>por<<'
+t.target_token("opus-mt-tc-big-itc-itc-int8", "pt-BR")  # '>>pob<<'
 ```
+
+A model pinned with `model=` accepts the same region tags:
+`translate(text, src="it", tgt="pt-BR", model="opus-mt-tc-big-itc-itc-int8")`
+runs the hop `it` to `pt` with `>>pob<<`.
 
 The token for a region does not guarantee the variety of that region. For
 `opus-mt-en-pt-int8`, measured on 30 marker sentences
