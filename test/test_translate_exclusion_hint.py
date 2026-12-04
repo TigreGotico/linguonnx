@@ -72,3 +72,20 @@ def test_a_models_list_does_not_call_a_permissive_model_non_commercial():
     assert "model(s) not named in models= cover this pair: " in message
     assert "opus-mt-en-fr-int8" in message
     assert "non-commercial" not in message
+
+
+@pytest.mark.parametrize("tgt", ["es-MX", "it-IT"])
+def test_a_regional_tag_gets_the_hint_of_its_language(translator, tgt):
+    with pytest.raises(NoRouteError) as caught:
+        translator.route("en", tgt)
+    assert "cover this pair:" in str(caught.value)
+
+
+def test_a_region_that_changes_the_script_gets_no_hint_of_its_language(monkeypatch):
+    registry = {**REGISTRY, "paid-az": entry("paid-az", "az", tier="non-commercial")}
+    monkeypatch.setattr(translate, "list_models", lambda kind="lid": registry)
+    tx = load_translator(pivot_ranking="table", max_model_mb=None,
+                         count_cached_as_free=False)
+    with pytest.raises(NoRouteError) as caught:
+        tx.route("en", "az-RU")
+    assert "paid-az" not in str(caught.value)
