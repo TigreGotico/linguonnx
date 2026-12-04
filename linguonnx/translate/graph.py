@@ -1417,19 +1417,34 @@ class TranslationGraph:
              if lang in barred})
         return f" -- {'; '.join(flags)}" if flags else ""
 
+    def _hint_pairs(self, src: str, tgt: str) -> List[Tuple[str, str]]:
+        """The pair and its forms without a region subtag, for the failure hints.
+
+        A filtered-out model is not in the graph, so :meth:`_regional_fallbacks`
+        cannot see its language; `kab-DZ` must still find the `kab` model.
+        """
+        def base(tag: str) -> str:
+            match = self._REGION_TAG_RE.match(tag)
+            return match.group(1) if match else tag
+        return list(dict.fromkeys([(src, tgt), (base(src), tgt),
+                                   (src, base(tgt)), (base(src), base(tgt))]))
+
     def _excluded_hint(self, src: str, tgt: str) -> str:
         """Say so when a selection filter (non-commercial licence) is the blocker."""
+        pairs = self._hint_pairs(src, tgt)
         covering: Dict[str, List[str]] = {}
         for cap, hint in self.excluded_capabilities:
-            if cap.covers(src, tgt):
+            if any(cap.covers(*pair) for pair in pairs):
                 covering.setdefault(hint, []).append(cap.model_id)
         return "".join(f" -- {hint.format(', '.join(sorted(ids)))}"
                        for hint, ids in sorted(covering.items()))
 
     def _uncached_hint(self, src: str, tgt: str) -> str:
         """Say so when only an uncached model covers the pair and ``fetch_on_demand`` is off."""
+        pairs = self._hint_pairs(src, tgt)
         covering = sorted({f"{cap.model_id} ({cap.size_mb} MB)"
-                           for cap in self.uncached_capabilities if cap.covers(src, tgt)})
+                           for cap in self.uncached_capabilities
+                           if any(cap.covers(*pair) for pair in pairs)})
         if not covering:
             return ""
         return (f" -- model(s) cover this pair but are not cached and "
@@ -1439,13 +1454,13 @@ class TranslationGraph:
 
     def _unrunnable_hint(self, src: str, tgt: str) -> str:
         """Say so when only a model nothing can run covers the pair."""
-        covering = sorted({cap.model_id for cap in self.unrunnable_capabilities
-                           if cap.covers(src, tgt)})
-        if not covering:
+        pairs = self._hint_pairs(src, tgt)
+        blocked = [cap for cap in self.unrunnable_capabilities
+                   if any(cap.covers(*pair) for pair in pairs)]
+        if not blocked:
             return ""
-        reasons = sorted({cap.unrunnable_because
-                          for cap in self.unrunnable_capabilities
-                          if cap.covers(src, tgt)})
+        covering = sorted({cap.model_id for cap in blocked})
+        reasons = sorted({cap.unrunnable_because for cap in blocked})
         return (f" -- model(s) cover this pair but cannot be run: "
                 f"{', '.join(covering)} ({'; '.join(reasons)})")
 
