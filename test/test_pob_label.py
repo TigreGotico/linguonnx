@@ -42,8 +42,14 @@ def test_pt_br_source_stays_on_the_dedicated_model(translator):
 
 
 @pytest.mark.parametrize("tgt, token", [
-    ("pt-BR", ">>pob<<"), ("pt-PT", ">>por<<"), ("pt", ">>por<<")])
+    ("pt-BR", ">>pob<<"), ("pt-AO", ">>por<<"), ("pt", ">>por<<")])
 def test_en_to_pt_route_token(translator, tgt, token):
     route = translator.route("en", tgt)
     assert [h.model_id for h in route.hops] == ["opus-mt-en-pt-int8"]
     assert translator.target_token(route.hops[-1].model_id, tgt) == token
+
+
+def test_en_to_pt_pt_keeps_por_and_adds_the_converter(translator):
+    route = translator.route("en", "pt-PT")
+    assert [h.model_id for h in route.hops] == ["opus-mt-en-pt-int8", "desacordo-pt-PT"]
+    assert translator.target_token("opus-mt-en-pt-int8", "pt-PT") == ">>por<<"

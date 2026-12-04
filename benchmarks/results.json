@@ -1,68 +1,68 @@
 {
  "routing": {
   "base": {
-   "selection_models": 211,
+   "selection_models": 212,
    "selection_size_mb": 165486,
    "default_languages": 591,
    "languages_under_500_mb": 234,
    "budgets": [
     {
      "max_model_mb": null,
-     "models_kept": 211,
+     "models_kept": 212,
      "languages_routable": 591
     },
     {
      "max_model_mb": 2000,
-     "models_kept": 191,
+     "models_kept": 192,
      "languages_routable": 288
     },
     {
      "max_model_mb": 1000,
-     "models_kept": 157,
+     "models_kept": 158,
      "languages_routable": 237
     },
     {
      "max_model_mb": 500,
-     "models_kept": 131,
+     "models_kept": 132,
      "languages_routable": 234
     },
     {
      "max_model_mb": 300,
-     "models_kept": 120,
+     "models_kept": 121,
      "languages_routable": 77
     }
    ]
   },
   "all_extras": {
-   "selection_models": 211,
+   "selection_models": 212,
    "selection_size_mb": 165486,
-   "default_languages": 605,
-   "languages_under_500_mb": 254,
+   "default_languages": 606,
+   "languages_under_500_mb": 255,
    "budgets": [
     {
      "max_model_mb": null,
-     "models_kept": 211,
-     "languages_routable": 605
+     "models_kept": 212,
+     "languages_routable": 606
     },
     {
      "max_model_mb": 2000,
-     "models_kept": 191,
-     "languages_routable": 302
+     "models_kept": 192,
+     "languages_routable": 303
     },
     {
      "max_model_mb": 1000,
-     "models_kept": 157,
-     "languages_routable": 257
+     "models_kept": 158,
+     "languages_routable": 258
     },
     {
      "max_model_mb": 500,
-     "models_kept": 131,
-     "languages_routable": 254
+     "models_kept": 132,
+     "languages_routable": 255
     },
     {
      "max_model_mb": 300,
-     "models_kept": 120,
-     "languages_routable": 78
+     "models_kept": 121,
+     "languages_routable": 79
     }
    ]
   }

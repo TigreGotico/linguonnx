@@ -3722,6 +3722,28 @@
     },
     "size_mb": 1304
   },
+  "desacordo-pt-PT": {
+    "arch": "rules",
+    "callable": "desacordo_ortografico:convert_vocabulary",
+    "callable_args": {
+      "source": "pt-BR",
+      "target": "pt-PT"
+    },
+    "extra": "rules",
+    "license": "Apache-2.0",
+    "license_tier": "permissive",
+    "model_id": "desacordo-pt-PT",
+    "native_codes": {
+      "pt": "pt",
+      "pt-PT": "pt-PT"
+    },
+    "notes": "Word converter from Brazilian to European Portuguese (TigreGotico/desacordo_ortografico). It runs after a model that writes mixed or Brazilian Portuguese, changes the words that its cited pair table holds and keeps the grammar. It has no reverse direction here.",
+    "pair": [
+      "pt",
+      "pt-PT"
+    ],
+    "size_mb": 0
+  },
   "indictrans2-en-indic-1B": {
     "arch": "indictrans2",
     "extra": "indic",

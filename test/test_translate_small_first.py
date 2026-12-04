@@ -14,7 +14,7 @@ from linguonnx.translate import graph as graph_module
 from linguonnx.translate.graph import Capability, TranslationGraph
 
 MADLAD = "madlad400-3b-mt-int8"
-ALL_LANGUAGES = 605
+ALL_LANGUAGES = 606
 
 
 @pytest.fixture(autouse=True)

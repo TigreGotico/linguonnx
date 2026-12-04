@@ -1,0 +1,31 @@
+id	output	converted	class	converted_class
+1	Perdemos o autocarro esta manhã.	Perdemos o autocarro esta manhã.	PT	PT
+2	O comboio parte ao meio-dia.	O comboio parte ao meio-dia.	PT	PT
+3	O meu telemóvel está sem bateria.	O meu telemóvel está sem bateria.	PT	PT
+4	Tomei café da manhã às sete.	Tomei pequeno-almoço às sete.	BR	PT
+5	O usuário deve inserir uma senha.	O utilizador deve inserir uma senha.	BR	PT
+6	A tela é muito brilhante.	O ecrã é muito brilhante.	BR	PT
+7	Estou comendo uma maçã.	Estou comendo uma maçã.	BR	BR
+8	O frigorífico está vazio.	O frigorífico está vazio.	PT	PT
+9	Ela comprou um sorvete.	Ela comprou um sorvete.	BR	BR
+10	Por favor, salve o arquivo.	Por favor, salve o ficheiro.	BR	PT
+11	A nossa equipa venceu o jogo.	A nossa equipa venceu o jogo.	PT	PT
+12	Onde está a casa de banho?	Onde está a casa de banho?	PT	PT
+13	Eu bebo suco de laranja todos os dias.	Eu bebo suco de laranja todos os dias.	BR	BR
+14	Você deve se registrar antes de sexta-feira.	Você deve se registrar antes de sexta-feira.	BR	BR
+15	Entraremos em contato com o gerente amanhã.	Entraremos em contato com o gerente amanhã.	BR	BR
+16	Estou a beber café.	Estou a beber café.	PT	PT
+17	Ele está lendo um livro.	Ele está lendo um livro.	BR	BR
+18	O sanduíche é delicioso.	O sanduíche é delicioso.	neither	neither
+19	Caminhamos ao longo da calçada.	Caminhamos ao longo da calçada.	neither	neither
+20	O camião está a bloquear a estrada.	O camião está a bloquear a estrada.	PT	PT
+21	Clique no botão do mouse.	Clique no botão do rato.	BR	PT
+22	O goleiro salvou o pênalti.	O guarda-redes salvou o pênalti.	BR	PT
+23	O chuveiro está partido.	O chuveiro está partido.	neither	neither
+24	A bilheteria está fechada.	A bilheteira está fechada.	BR	PT
+25	A lata de lixo está cheia.	A lata de lixo está cheia.	neither	neither
+26	Eu quebrei a taça.	Eu quebrei a taça.	neither	neither
+27	Ele usa ténis.	Ele usa ténis.	PT	PT
+28	A passagem de pedestres é nova.	A passagem de pedestres é nova.	neither	neither
+29	Estou trabalhando hoje.	Estou trabalhando hoje.	BR	BR
+30	Ele está à minha espera.	Ele está à minha espera.	PT	PT

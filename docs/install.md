@@ -4,7 +4,7 @@
 ```bash
 pip install linguonnx
 pip install linguonnx[distance]   # adds orthography2ipa, for pivot ranking
-pip install linguonnx[rules]      # adds pt2barranquenho and pt2mirandese
+pip install linguonnx[rules]      # adds pt2barranquenho, pt2mirandese and desacordo_ortografico
 ```
 
 The runtime dependencies are `onnxruntime`, `numpy`, `huggingface_hub`,
@@ -17,7 +17,7 @@ raw ONNX graphs.
 | Extra | Adds | Use |
 | --- | --- | --- |
 | `distance` | `orthography2ipa` | Pivot ranking by phonological distance |
-| `rules` | `pt2barranquenho`, `pt2mirandese` | The rule-based translators |
+| `rules` | `pt2barranquenho`, `pt2mirandese`, `desacordo_ortografico` | The rule-based translators and the European Portuguese word converter |
 | `indic` | `regex`, `sacremoses`, `indic-nlp-library-itt` | IndicTrans2 preprocessing |
 | `opennmt` | `sacremoses`, `subword-nmt` | The Proxecto Nós models |
 | `fast-tokenizers` | `tokenizers`, `regex` | AfroLID, the Softcatalà Pegasus pairs and AraT5 (`tokenizers`), Plume (`regex`) |

@@ -76,10 +76,18 @@ def test_translate_passes_pob_for_pt_br(translator, recorded):
     assert recorded == [("opus-mt-en-pt-int8", "en", "pt", ">>pob<<")]
 
 
-@pytest.mark.parametrize("tgt", ["pt", "pt-PT"])
+@pytest.mark.parametrize("tgt", ["pt", "pt-AO"])
 def test_translate_keeps_por_for_other_tags(translator, recorded, tgt):
     translator.translate("x", src="en", tgt=tgt)
     assert recorded[0][3] == ">>por<<"
+
+
+def test_a_pt_pt_request_leaves_the_token_to_the_model(translator, recorded):
+    # The converter is the last hop, so the model reads `>>por<<` from its entry.
+    translator.translate("x", src="en", tgt="pt-PT")
+    assert recorded == [("opus-mt-en-pt-int8", "en", "pt", None),
+                        ("desacordo-pt-PT", "pt", "pt-PT", None)]
+    assert translator._entries["opus-mt-en-pt-int8"]["target_token"] == ">>por<<"
 
 
 def test_an_explicit_token_wins(translator, recorded):

@@ -915,6 +915,22 @@ UNRUNNABLE_ARCHS: Dict[str, str] = {}
 #: that installs its package, which `entry_runnability` quotes when the
 #: package is missing.
 RULE_BASED_MODELS: Dict[str, Dict] = {
+    "desacordo-pt-PT": {
+        "model_id": "desacordo-pt-PT",
+        "arch": "rules",
+        "pair": ["pt", "pt-PT"],
+        "callable": "desacordo_ortografico:convert_vocabulary",
+        "callable_args": {"source": "pt-BR", "target": "pt-PT"},
+        "extra": "rules",
+        "license": "Apache-2.0",
+        "license_tier": "permissive",
+        "size_mb": 0,
+        "notes": ("Word converter from Brazilian to European Portuguese "
+                  "(TigreGotico/desacordo_ortografico). It runs after a "
+                  "model that writes mixed or Brazilian Portuguese, changes "
+                  "the words that its cited pair table holds and keeps the "
+                  "grammar. It has no reverse direction here."),
+    },
     "pt2barranquenho": {
         "model_id": "pt2barranquenho",
         "arch": "rules",
@@ -1039,7 +1055,7 @@ GENERATED_KEYS: FrozenSet[str] = frozenset({
     "directions",
     # rule-based translators (`RULE_BASED_MODELS`), and architectures that
     # need an optional extra (`ARCH_EXTRAS`)
-    "callable", "extra",
+    "callable", "callable_args", "extra",
     # LID
     "engine", "loss", "num_labels", "onnx_file",
     # emitted together whenever `arch in UNRUNNABLE_ARCHS`, and consumed as a

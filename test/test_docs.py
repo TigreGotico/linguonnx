@@ -135,3 +135,26 @@ def test_the_reference_page_is_fresh():
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "docs_reference.py"), "--check"],
                             cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)})
     assert result.returncode == 0, "run python scripts/docs_reference.py"
+
+
+def test_the_pt_pt_converter_numbers_on_the_pages_are_those_of_the_result_file():
+    """benchmarks/pt_variant/converter.json names the converter versions it ran with."""
+    result = json.loads((ROOT / "benchmarks/pt_variant/converter.json").read_text(encoding="utf-8"))
+    sentence = (f"With desacordo_ortografico {result['desacordo_ortografico']} and tugalex {result['tugalex']} it "
+                f"changes {result['changed']} of the {result['sentences']} saved `pt-PT` outputs: European markers "
+                f"go from {result['before']['PT']} to {result['after']['PT']}, and Brazilian markers from "
+                f"{result['before']['BR']} to {result['after']['BR']}")
+    assert sentence in page("models.md").replace("\n", " ")
+    assert (f"from {result['before']['PT']} to {result['after']['PT']} of {result['sentences']}"
+            in page("translate.md").replace("\n", " "))
+
+
+def test_a_fresh_converter_run_does_not_make_a_saved_output_more_brazilian(tmp_path):
+    """The pair table is in tugalex and grows, so a fresh run is compared by direction, not by value."""
+    import shutil
+    sys.path.insert(0, str(ROOT / "benchmarks"))
+    import pt_variant_converter
+    shutil.copy(ROOT / "benchmarks/pt_variant/results.tsv", tmp_path)
+    fresh = pt_variant_converter.main(tmp_path)
+    assert fresh["sentences"] == 30 and fresh["before"] == {"BR": 14, "PT": 10, "neither": 6}
+    assert fresh["after"]["BR"] < fresh["before"]["BR"] and fresh["after"]["PT"] > fresh["before"]["PT"]
