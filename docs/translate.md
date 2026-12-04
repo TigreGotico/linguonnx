@@ -180,6 +180,17 @@ no European Portuguese, so none of the three measured models gives it.
 `nllb-600M-int8` and the fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt`
 are not measured.
 
+The `rules` extra adds a word converter as the last hop of a `pt-PT` request:
+
+```python
+t.route("en", "pt-PT").model_ids  # ('opus-mt-en-pt-int8', 'desacordo-pt-PT')
+```
+
+It raises the European markers of that measurement from 10 to 14 of 30 and
+does not change grammar. See [models.md](models.md#two-things-the-script-refuses-to-guess) for the
+numbers. With `max_hops=1`, or without the extra, the request gets the model
+alone.
+
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the
 text, so `pt -> en` still holds without any token.

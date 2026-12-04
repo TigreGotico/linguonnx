@@ -358,6 +358,7 @@ _SHADOWING_ALLOWED = {
     ("es", "es-419"),  # regional: Latin American Spanish (MADLAD es_419 fine-tune)
     ("es", "es-ES"),  # regional: European Spanish (MADLAD es_ES fine-tune)
     ("ext", "ext-PT-x-barranco"),  # Barranquenho, a distinct Portuguese-border variety
+    ("pt", "pt-PT"),  # regional: European Portuguese, the output of the word converter (desacordo-pt-PT)
 }
 
 

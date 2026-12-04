@@ -50,6 +50,7 @@ import json
 import logging
 import threading
 from dataclasses import replace
+import functools
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
@@ -316,7 +317,9 @@ class TranslationModel:
                     f"{self.model_id} covers this pair but cannot be run: "
                     f"{reason}")
             module, _, function = self.entry["callable"].partition(":")
-            self._rules = getattr(importlib.import_module(module), function)
+            self._rules = functools.partial(
+                getattr(importlib.import_module(module), function),
+                **self.entry.get("callable_args", {}))
         return self._rules
 
     @property

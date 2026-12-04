@@ -39,8 +39,8 @@ en	nl-NL	default	1	en>nl opus-mt-en-nl-int8 None 175MB
 en	nl-NL	unlimited	1	en>nl opus-mt-en-nl-int8 None 175MB
 en	pt-BR	default	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
 en	pt-BR	unlimited	1	en>pt opus-mt-en-pt-int8 >>pob<< 441MB
-en	pt-PT	default	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
-en	pt-PT	unlimited	1	en>pt opus-mt-en-pt-int8 >>por<< 441MB
+en	pt-PT	default	2	en>pt opus-mt-en-pt-int8 >>por<< 441MB ; pt>pt-PT desacordo-pt-PT None 0MB
+en	pt-PT	unlimited	2	en>pt opus-mt-en-pt-int8 >>por<< 441MB ; pt>pt-PT desacordo-pt-PT None 0MB
 es-419	en	default	1	es>en opus-mt-es-en-int8 None 172MB
 es-419	en	unlimited	1	es>en opus-mt-es-en-int8 None 172MB
 es-419	pt	default	1	es>pt nos-coda_iacobus-es-pt-int8 None 814MB
@@ -113,9 +113,9 @@ pt-BR	en	default	1	pt>en opus-mt-pt-en-int8 None 172MB
 pt-BR	en	unlimited	1	pt>en opus-mt-pt-en-int8 None 172MB
 pt-BR	pt	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
 pt-BR	pt	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
-pt-BR	pt-PT	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
-pt-BR	pt-PT	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-BR	pt-PT	default	1	pt>pt-PT desacordo-pt-PT None 0MB
+pt-BR	pt-PT	unlimited	1	pt>pt-PT desacordo-pt-PT None 0MB
 pt-PT	en	default	1	pt>en opus-mt-pt-en-int8 None 172MB
 pt-PT	en	unlimited	1	pt>en opus-mt-pt-en-int8 None 172MB
-pt-PT	pt-BR	default	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
-pt-PT	pt-BR	unlimited	0	NoRouteError: source and target are the same language ('pt'); nothing to translate
+pt-PT	pt-BR	default	0	NoRouteError: no route from 'pt-PT' to 'pt-BR' within 2 hop(s)
+pt-PT	pt-BR	unlimited	0	NoRouteError: no route from 'pt-PT' to 'pt-BR' within 2 hop(s)

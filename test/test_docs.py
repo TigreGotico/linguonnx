@@ -135,3 +135,22 @@ def test_the_reference_page_is_fresh():
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "docs_reference.py"), "--check"],
                             cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)})
     assert result.returncode == 0, "run python scripts/docs_reference.py"
+
+
+def test_the_pt_pt_converter_numbers_equal_a_fresh_run_and_the_page(tmp_path):
+    """benchmarks/pt_variant/converter.json comes from the saved pt-PT output."""
+    import shutil
+    sys.path.insert(0, str(ROOT / "benchmarks"))
+    import pt_variant_converter
+    shutil.copy(ROOT / "benchmarks/pt_variant/results.tsv", tmp_path)
+    pt_variant_converter.main(tmp_path)
+    committed = ROOT / "benchmarks/pt_variant"
+    for name in ("converter.tsv", "converter.json"):
+        assert (tmp_path / name).read_text(encoding="utf-8") == (committed / name).read_text(encoding="utf-8")
+    result = json.loads((committed / "converter.json").read_text(encoding="utf-8"))
+    sentence = (f"On the {result['sentences']} saved `pt-PT` outputs it changes {result['changed']} sentences:\n"
+                f"European markers go from {result['before']['PT']} to {result['after']['PT']}, "
+                f"and Brazilian markers from {result['before']['BR']} to {result['after']['BR']}")
+    assert sentence in page("models.md")
+    assert (f"from {result['before']['PT']} to {result['after']['PT']} of {result['sentences']}"
+            in page("translate.md").replace("\n", " "))

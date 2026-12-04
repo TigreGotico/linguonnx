@@ -40,8 +40,8 @@ from linguonnx.translate import load_translator
 
 # Recount with:
 #   load_translator(max_model_mb=CAP, count_cached_as_free=False)
-LANGUAGES_UNCAPPED = 605
-LANGUAGES_UNDER_500 = 254
+LANGUAGES_UNCAPPED = 606
+LANGUAGES_UNDER_500 = 255
 FALLBACK_STEPS_UNDER_500 = 42
 
 # README.md's "What ships" table and docs/models.md's opening paragraph quote
@@ -51,10 +51,10 @@ FALLBACK_STEPS_UNDER_500 = 42
 #   {v["hf_repo"] for v in translate.json.values() if "hf_repo" in v}  -> models
 #   Counter(v.get("precision") for v in translate.json.values())
 #                                               -> int8/fp32/rule-based split
-TRANSLATE_ENTRIES = 453
+TRANSLATE_ENTRIES = 454
 TRANSLATE_INT8_ENTRIES = 225
 TRANSLATE_FP32_ENTRIES = 226
-TRANSLATE_RULE_ENTRIES = 2
+TRANSLATE_RULE_ENTRIES = 3
 TRANSLATE_MODELS = 226
 LID_ENTRIES = 12
 LID_MODELS = 6

@@ -3,7 +3,7 @@
 
 Two JSON files under `linguonnx/model_index/` say what exists: `lid.json` for
 language identification and `translate.json` for translation. They hold 12 and
-453 entries. Every ONNX entry names a HuggingFace repo, the exact files to
+454 entries. Every ONNX entry names a HuggingFace repo, the exact files to
 fetch, the languages covered, the licence and the size. A rule-based entry
 names a Python function instead of files. See
 [Rule-based models](#rule-based-models).
@@ -14,7 +14,7 @@ it sounds.
 
 ## What is in the translation registry
 
-453 entries is 225 int8 and 226 fp32 entries across 226 models, plus 2
+454 entries is 225 int8 and 226 fp32 entries across 226 models, plus 3
 rule-based entries. `load_translator()` defaults to `precision="int8"`. Pass
 `precision="fp32"` or `precision=None` for both. A rule-based entry has no
 weights and no precision, so the precision filter never removes it.
@@ -51,6 +51,7 @@ weights and no precision, so the precision filter never removes it.
 | `Plume32k`, `Plume128k` | Gemma decoder-only (`causal-lm`) | ca ↔ {de, en, es, eu, fr, gl, it, pt}: 16 directions | 2.76 GB – 10.0 GB | Apache-2.0 |
 | `madlad400-3b-mt-oc_aranes`, `-ast-an-oc_aranes` | MADLAD-400-3B fine-tune | {ca, en, es, fr} ↔ oc (Aranese): 8 directions; {ca, en, es, fr} ↔ {an, ast, oc}: 24 directions | 4.95 GB – 19.7 GB | Apache-2.0 |
 | `madlad400-3b-mt-es_ES`, `-es_419` | MADLAD-400-3B fine-tune | every MADLAD language → `es-ES`, or → `es-419` | 4.95 GB – 19.7 GB | Apache-2.0 |
+| `desacordo-pt-PT` | rules (Python package) | Portuguese → European Portuguese (`pt-PT`), words only, **one-way** | 0 MB, nothing to download | Apache-2.0 |
 | `pt2barranquenho` | rules (Python package) | Portuguese → Barranquenho (`ext-PT-x-barranco`), **one-way** | 0 MB, nothing to download | Apache-2.0 |
 | `pt2mirandese` | rules (Python package) | Portuguese → Mirandese (`mwl`), **one-way** | 0 MB, nothing to download | Apache-2.0 code, **CC-BY-SA-4.0 word lists** |
 
@@ -76,7 +77,7 @@ ur-en  vi-en  xh-en  zh-en
 ```
 
 Together they reach 591 languages over the default graph on a base install,
-and 605 with every extra. MADLAD supplies most
+and 606 with every extra. MADLAD supplies most
 of the tail: nearly three hundred languages that no other model here has.
 
 Thirty-two entries are non-commercial and out of the default graph:
@@ -183,7 +184,7 @@ print(entry["arch"], entry["pair"], entry["license"], entry["size_mb"])
 # marian ['pt', 'en'] Apache-2.0 172
 
 print(len(list_models(kind="translate")), len(list_models(kind="lid")))
-# 453 12
+# 454 12
 ```
 
 ## The download cache
@@ -248,7 +249,7 @@ reference, which releases that model's three ONNX sessions once nothing else
 holds it, so a request still decoding through an evicted model keeps working,
 and its sessions go when it finishes.
 
-The bound matters because the whole default graph is 211 models and about
+The bound matters because the whole default graph is 212 models and about
 165 GB. Without it, a long-lived server that routes over many language pairs
 converges on loading all of them, gets OOM-killed, restarts cold, and pays
 every download again.
@@ -615,6 +616,14 @@ markers, 24 separate the varieties for `opus-mt-en-pt-int8`.
 
 None of these three models gives European Portuguese. `nllb-600M-int8` and the
 fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt` are not measured.
+
+With the `rules` extra installed, a `pt-PT` request gets one more hop: the
+entry `desacordo-pt-PT` runs `desacordo_ortografico.convert_vocabulary` on the
+output of the model. It changes the Brazilian words that its cited table holds
+and keeps the grammar. On the 30 saved `pt-PT` outputs it changes 4 sentences:
+European markers go from 10 to 14, and Brazilian markers from 14 to 10
+([`converter.json`](../benchmarks/pt_variant/converter.json), written by
+`benchmarks/pt_variant_converter.py`). "estou comendo" stays.
 
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no
