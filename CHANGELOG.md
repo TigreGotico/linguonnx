@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.0a1](https://github.com/TigreGotico/linguonnx/tree/0.27.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.15a1...0.27.0a1)
+
+**Merged pull requests:**
+
+- feat: a pt-PT request ends with the European Portuguese word converter [\#252](https://github.com/TigreGotico/linguonnx/pull/252) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.15a1](https://github.com/TigreGotico/linguonnx/tree/0.26.15a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.14a1...0.26.15a1)
@@ -396,10 +404,6 @@
 ## [0.23.0a1](https://github.com/TigreGotico/linguonnx/tree/0.23.0a1) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.22.0a1...0.23.0a1)
-
-**Merged pull requests:**
-
-- feat: register the Masakhane and DSFSI bilingual fine-tunes [\#131](https://github.com/TigreGotico/linguonnx/pull/131) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.22.0a1](https://github.com/TigreGotico/linguonnx/tree/0.22.0a1) (2026-11-04)
 
