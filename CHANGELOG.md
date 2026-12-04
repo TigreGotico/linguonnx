@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.14a1](https://github.com/TigreGotico/linguonnx/tree/0.26.14a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.13a1...0.26.14a1)
+
+**Merged pull requests:**
+
+- fix: a pinned group model writes the region its vocabulary names [\#248](https://github.com/TigreGotico/linguonnx/pull/248) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.13a1](https://github.com/TigreGotico/linguonnx/tree/0.26.13a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a4...0.26.13a1)
@@ -357,10 +365,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.24.1a1...0.25.0a1)
 
-**Merged pull requests:**
-
-- feat: register the AfriGloss NLLB fine-tunes [\#126](https://github.com/TigreGotico/linguonnx/pull/126) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.24.1a1](https://github.com/TigreGotico/linguonnx/tree/0.24.1a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.24.0a1...0.24.1a1)
@@ -400,10 +404,6 @@
 ## [0.21.0a1](https://github.com/TigreGotico/linguonnx/tree/0.21.0a1) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.20.0a1...0.21.0a1)
-
-**Merged pull requests:**
-
-- feat: run AraT5 dialect-to-MSA translation as t5-fast [\#127](https://github.com/TigreGotico/linguonnx/pull/127) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.20.0a1](https://github.com/TigreGotico/linguonnx/tree/0.20.0a1) (2026-11-04)
 
