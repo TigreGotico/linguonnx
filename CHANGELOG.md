@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.13a1](https://github.com/TigreGotico/linguonnx/tree/0.26.13a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a4...0.26.13a1)
+
+**Merged pull requests:**
+
+- fix: a regional tag gets the no-route hint of its language [\#246](https://github.com/TigreGotico/linguonnx/pull/246) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.12a4](https://github.com/TigreGotico/linguonnx/tree/0.26.12a4) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a3...0.26.12a4)
@@ -364,10 +372,6 @@
 ## [0.24.0a1](https://github.com/TigreGotico/linguonnx/tree/0.24.0a1) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.23.1a1...0.24.0a1)
-
-**Merged pull requests:**
-
-- feat\(translate\): run decoder-only Plume translators [\#125](https://github.com/TigreGotico/linguonnx/pull/125) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.23.1a1](https://github.com/TigreGotico/linguonnx/tree/0.23.1a1) (2026-11-04)
 
