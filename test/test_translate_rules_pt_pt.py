@@ -106,3 +106,4 @@ def test_without_the_package_pt_pt_routes_as_before(without_package):
 def test_without_the_package_a_pinned_model_names_the_extra(without_package):
     with pytest.raises(NoRouteError, match=r"linguonnx\[rules\]"):
         load_translator(model=MODEL).translate(LINES[0], model=MODEL)
+
