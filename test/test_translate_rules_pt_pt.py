@@ -63,9 +63,24 @@ def test_a_pt_pt_source_routes_as_portuguese(tgt):
     assert (route.hops[0].src, MODEL in route.model_ids) == ("pt", False)
 
 
-def test_one_hop_keeps_the_model_alone():
-    assert load_translator().route("en", "pt-PT", max_hops=1).model_ids \
-        == ("opus-mt-en-pt-int8",)
+def test_the_converter_is_outside_the_hop_count():
+    tx = load_translator()
+    assert tx.route("en", "pt-PT", max_hops=1).model_ids \
+        == ("opus-mt-en-pt-int8", MODEL)
+
+
+@pytest.mark.parametrize("src", ["af", "de", "fr", "sw", "ja"])
+@pytest.mark.parametrize("prefer", ["fewest_hops", "dedicated"])
+def test_a_pt_pt_route_is_the_pt_route_plus_the_converter(src, prefer):
+    tx = load_translator()
+    to_pt = tx.route(src, "pt", prefer=prefer)
+    assert tx.route(src, "pt-PT", prefer=prefer).model_ids == to_pt.model_ids + (MODEL,)
+
+
+def test_every_listed_route_ends_with_the_converter():
+    listed = load_translator().graph.routes("en", "pt-PT")
+    assert [r.model_ids for r in listed] == [
+        r.model_ids + (MODEL,) for r in load_translator().graph.routes("en", "pt")]
 
 
 def test_without_the_package_pt_pt_routes_as_before(without_package):

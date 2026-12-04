@@ -930,6 +930,14 @@ class TranslationGraph:
         pair with the smallest largest model wins, the exact pair on a tie.
         Flagged routes are held back while the escalation looks for a clean one.
         """
+        converter = self._variant_converter(tgt, index)
+        if converter is not None and src != converter.pair[0]:
+            found, waived = self._search_endpoints(
+                src, converter.pair[0], max_hops, prefer, short_circuit, index,
+                fallback, bare)
+            last = self._hop(converter, *converter.pair)
+            return [replace(route, tgt=tgt, hops=route.hops + (last,))
+                    for route in found], waived
         for pairs in ([(src, tgt)] + self._regional_fallbacks(src, tgt),
                       self._default_region_fallbacks(src, tgt, *bare)):
             held: List[Route] = []
@@ -956,6 +964,21 @@ class TranslationGraph:
             if held:
                 return held, None
         return [], None
+
+    @staticmethod
+    def _variant_converter(tgt: str, index: _Index) -> Optional[Capability]:
+        """The rule-based model that rewrites a language into its variant ``tgt``
+        (`pt` -> `pt-PT`), or ``None``.
+
+        Such a model edits text that is already in the language. So the search
+        finds the best route to the language under the caller's ``max_hops``
+        and adds the converter after it, outside the hop count.
+        """
+        language = tgt.split("-")[0]
+        for cap in index.bilingual.get((language, tgt), ()):
+            if cap.arch == "rules":
+                return cap
+        return None
 
     def _fallback_on(self, oversize_fallback: Optional[bool],
                      max_model_mb: Union[int, None, "_Unset"] = UNSET) -> bool:

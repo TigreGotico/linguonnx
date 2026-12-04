@@ -34,11 +34,11 @@ def main(out_dir):
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["id", "output", "converted", "class", "converted_class"])
         w.writerows(out)
-    summary = {"desacordo_ortografico": version("desacordo_ortografico"), "tugalex": version("tugalex"),
-               "sentences": len(rows), "changed": sum(o[1] != o[2] for o in out),
+    summary = {"sentences": len(rows), "changed": sum(o[1] != o[2] for o in out),
                "before": dict(sorted(before.items())), "after": dict(sorted(after.items()))}
     (out_dir / "converter.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(rows)} rows in, {len(out)} out\n{json.dumps(summary, indent=2)}")
+    print(f"{len(rows)} rows in, {len(out)} out\n{json.dumps(summary, indent=2)}\n"
+          f"desacordo_ortografico {version('desacordo_ortografico')}, tugalex {version('tugalex')}")
 
 
 if __name__ == "__main__":

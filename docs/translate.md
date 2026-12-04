@@ -188,8 +188,9 @@ t.route("en", "pt-PT").model_ids  # ('opus-mt-en-pt-int8', 'desacordo-pt-PT')
 
 It raises the European markers of that measurement from 10 to 14 of 30 and
 does not change grammar. See [models.md](models.md#two-things-the-script-refuses-to-guess) for the
-numbers. With `max_hops=1`, or without the extra, the request gets the model
-alone.
+numbers. The converter is not a translation hop: the router finds the best
+route to `pt` under `max_hops` and adds the converter after it. Without the
+extra, the request gets that route alone.
 
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the
