@@ -36,8 +36,9 @@ from functools import lru_cache
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import (LanguageTagError, lang_distance, likely_script, parse_tag,
-                       standardize_lang, with_default_region)
+from linguatag import (LanguageTagError, lang_distance, language_scope,
+                       likely_script, parent, parse_tag, standardize_lang,
+                       with_default_region)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
@@ -1310,7 +1311,8 @@ class TranslationGraph:
                 f"no route from {raw_src!r} to {raw_tgt!r} within "
                 f"{max_hops} hop(s)"
                 f"{self._why_not(src, tgt, max_hops, prefer, index, fallback=fallback)}"
-                f"{self._barred_hint(src, tgt)}")
+                f"{self._barred_hint(src, tgt)}"
+                f"{self._related_hint(src, tgt)}")
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
@@ -1430,6 +1432,40 @@ class TranslationGraph:
             return tag
         return list(dict.fromkeys([(src, tgt), (base(src), tgt),
                                    (src, base(tgt)), (base(src), base(tgt))]))
+
+    #: The most related languages that :meth:`_related_hint` names.
+    _MAX_RELATED = 3
+
+    def _related_hint(self, src: str, tgt: str) -> str:
+        """Name the languages of the same group, for an endpoint no model names.
+
+        The group is the first clade above the tag in linguatag, reached
+        through macrolanguages only: `rwr` is in `mwr`, which is in the
+        Rajasthani clade with `raj`. A larger group gives no hint, because its
+        members are not close enough to stand in for each other. A tag that a
+        filtered-out model names gets the hint of that filter, not this one.
+        """
+        named = set(self._addressable)
+        for cap, _ in self.excluded_capabilities:
+            named |= cap.endpoints()
+        for cap in (*self.uncached_capabilities, *self.unrunnable_capabilities):
+            named |= cap.endpoints()
+        hint = ""
+        for tag in dict.fromkeys((src, tgt)):
+            if tag in named:
+                continue
+            group = parent(tag)
+            while group and not group.startswith("x-clade-") \
+                    and language_scope(group) == "macrolanguage":
+                group = parent(group)
+            if not group or not group.startswith("x-clade-"):
+                continue
+            related = sorted(node for node in self._addressable
+                             if parent(node) == group)
+            if 0 < len(related) <= self._MAX_RELATED:
+                hint += (f" -- no model names {tag!r}; the same language "
+                         f"group has {', '.join(map(repr, related))}")
+        return hint
 
     def _excluded_hint(self, src: str, tgt: str) -> str:
         """Say so when a selection filter (non-commercial licence) is the blocker."""

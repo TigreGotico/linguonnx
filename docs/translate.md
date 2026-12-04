@@ -390,6 +390,22 @@ The message names the filter that dropped each model and the way out:
 
 See [licences.md](licences.md) for why that model is out of the default graph.
 
+When no model names a language, the message names the languages of the same
+group that a model does name. The group is the first clade above the tag in
+linguatag, and a group with more than three such languages gives no hint.
+Marwari (`mwr`) has no model, and its group holds Rajasthani (`raj`):
+
+```python
+try:
+    tx.route("en", "mwr")
+except NoRouteError as err:
+    print(err)
+# no route from 'en' to 'mwr' within 2 hop(s) -- no model names 'mwr'; the same language group has 'raj'
+```
+
+The hint does not route the request to that language. A caller who accepts
+the related language asks for it by its own tag.
+
 Asking to translate a language into itself also raises, rather than returning
 the input unchanged, because a caller who does that usually has a bug upstream
 in their language detection.
