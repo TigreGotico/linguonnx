@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.15a1](https://github.com/TigreGotico/linguonnx/tree/0.26.15a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.14a1...0.26.15a1)
+
+**Merged pull requests:**
+
+- fix: the no-route message names the languages of the same group [\#249](https://github.com/TigreGotico/linguonnx/pull/249) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.26.14a1](https://github.com/TigreGotico/linguonnx/tree/0.26.14a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.13a1...0.26.14a1)
@@ -396,10 +404,6 @@
 ## [0.22.0a1](https://github.com/TigreGotico/linguonnx/tree/0.22.0a1) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.21.0a1...0.22.0a1)
-
-**Merged pull requests:**
-
-- feat\(translate\): run mBART and register vinai-translate-vi2en-v2 [\#129](https://github.com/TigreGotico/linguonnx/pull/129) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.21.0a1](https://github.com/TigreGotico/linguonnx/tree/0.21.0a1) (2026-11-04)
 
