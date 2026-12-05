@@ -6,7 +6,7 @@ ONNX Runtime and no torch.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/budgets-dark.svg">
-  <img alt="On a base install, a 500 MB budget keeps 133 of 213 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
+  <img alt="On a base install, a 500 MB budget keeps 133 of 206 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
 </picture>
 
 `img/plot_budgets.py` makes this figure from `benchmarks/results.json`, which

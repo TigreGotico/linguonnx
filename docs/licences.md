@@ -40,12 +40,23 @@ name. But the choice matters:
 
 ## Translation
 
-`load_translator()` leaves out **non-commercial models only**. Thirty-two
+`load_translator()` leaves out **non-commercial models only**. Forty-six
 registry entries are excluded by default: `nllb-600M`, `aina-es-oc`,
 `aina-translator-es-an`, `aina-translator-es-ast`, `afrigloss-nllb-600m`,
-`afrigloss-nllb-1.3b` and ten of the `afrigloss-opus-mt-*` pairs, in both
-precisions. All of them are
-CC-BY-NC-4.0.
+`afrigloss-nllb-1.3b`, ten of the `afrigloss-opus-mt-*` pairs, the six
+`nllb_200_distilled_600m-*` pairs and `IbRo-nllb`, in both precisions.
+
+A fine-tune takes the licence of its base model. NLLB-200 is CC-BY-NC-4.0, so
+every fine-tune of NLLB-200 is `non-commercial`, also when its Hub card states
+a permissive licence. The entry keeps the licence string of its card and
+gets a `license_note` that gives the reason. These entries have Apache-2.0
+cards and the note `fine-tune of NLLB-200 (CC-BY-NC-4.0)`: the six DSFSI pairs
+`nllb_200_distilled_600m-{eng-amh, amh-eng, eng-yor, yor-eng, eng-zul,
+zul-eng}` and the Transducens model `IbRo-nllb`, in both precisions.
+`scripts/sync_registry.py` keeps the base model of each one in
+`FINE_TUNE_BASES`, and the non-commercial base models in
+`NON_COMMERCIAL_BASES`. All the other excluded entries are CC-BY-NC-4.0 on
+their own cards.
 
 A share-alike model stays in the default graph. CC-BY-SA permits commercial
 use. Its condition is that a derived work keeps the same licence. Two
