@@ -148,14 +148,15 @@ not installed; install linguonnx[rules])
 ```
 
 With the package installed, the entry routes like a dedicated bilingual model.
-A route into Barranquenho from another language goes through Portuguese, and
-the `Route` shows the pivot and the licence of each hop:
+A route into Barranquenho from another language goes through Portuguese and
+the `desacordo-pt-PT` word converter, because the rules read European
+Portuguese. The `Route` shows the pivots and the licence of each hop:
 
 ```python
 tx = load_translator()
 route = tx.route("en", "ext-PT-x-barranco")
-print(route.pivots)     # ('pt',)
-print(route.licenses)   # ('CC-BY-4.0', 'Apache-2.0')
+print(route.pivots)     # ('pt', 'pt-PT')
+print(route.licenses)   # ('CC-BY-4.0', 'Apache-2.0', 'Apache-2.0')
 ```
 
 ## Routes
