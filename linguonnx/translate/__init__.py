@@ -191,12 +191,11 @@ class Translator:
             count_cached_as_free=count_cached_as_free,
             oversize_fallback=oversize_fallback)
         if pivot_ranking == "auto" and self.graph.pivot_ranking != "phonological":
-            # `auto` degrades silently when orthography2ipa is absent, and the
-            # two bases can pick different pivots - so two hosts in one fleet
-            # would return different translations with nothing to explain it.
-            LOG.warning("pivot_ranking='auto' fell back to %r: orthography2ipa "
-                        "is not installed (pip install linguonnx[distance])",
-                        self.graph.pivot_ranking)
+            # The documented meaning of `auto`; the two bases can pick
+            # different pivots, so the log says which one is in force.
+            LOG.debug("pivot_ranking='auto' fell back to %r: orthography2ipa "
+                      "is not installed (pip install linguonnx[distance])",
+                      self.graph.pivot_ranking)
         # Capabilities left out by ANY selection filter - licence tier,
         # precision, or an explicit `models=` - so a failed lookup can say
         # "a non-commercial model covers this" or "an fp32 model covers this"
