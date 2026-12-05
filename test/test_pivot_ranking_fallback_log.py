@@ -1,16 +1,15 @@
 """The `pivot_ranking` fallback without orthography2ipa: quiet for the
 default, an error for an explicit request."""
 import logging
-import sys
 
 import pytest
 
-from linguonnx.translate import load_translator
+from linguonnx.translate import distance, load_translator
 
 
 @pytest.fixture
 def without_distance(monkeypatch):
-    monkeypatch.setitem(sys.modules, "orthography2ipa", None)
+    monkeypatch.setattr(distance, "_BACKEND", False)
 
 
 def test_default_load_logs_no_warning(without_distance, caplog):

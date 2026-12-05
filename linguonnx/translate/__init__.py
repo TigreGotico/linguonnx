@@ -194,8 +194,8 @@ class Translator:
             # The documented meaning of `auto`; the two bases can pick
             # different pivots, so the log says which one is in force.
             LOG.debug("pivot_ranking='auto' fell back to %r: orthography2ipa "
-                        "is not installed (pip install linguonnx[distance])",
-                        self.graph.pivot_ranking)
+                      "is not installed (pip install linguonnx[distance])",
+                      self.graph.pivot_ranking)
         # Capabilities left out by ANY selection filter - licence tier,
         # precision, or an explicit `models=` - so a failed lookup can say
         # "a non-commercial model covers this" or "an fp32 model covers this"
