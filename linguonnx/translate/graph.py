@@ -987,19 +987,6 @@ class TranslationGraph:
                 return cap
         return None
 
-    @staticmethod
-    def _same_language(src: str, tgt: str) -> bool:
-        """Whether two graph nodes name one language. A bare target names no
-        variety, so `pt-PT` -> `pt` is the same language."""
-        return src == tgt or (tgt == src.split("-")[0] and _same_script(src, tgt))
-
-    def _variety_converter(self, raw_src: str, raw_tgt: str
-                           ) -> Optional[Capability]:
-        """The runnable converter from the variety ``raw_src`` to ``raw_tgt``."""
-        return self._variety_converters.get(
-            (normalize_tag(raw_src, strict=True),
-             normalize_tag(raw_tgt, strict=True)))
-
     def _variety_route(self, converter: Capability, prefer: str,
                        max_hops: int) -> Route:
         return Route(src=converter.pair[0], tgt=converter.pair[1],
@@ -1319,10 +1306,12 @@ class TranslationGraph:
             self.max_hops if max_hops is None else max_hops)
         limit = self.max_routes if limit is None else limit
         index = self._resolve(max_model_mb, count_cached_as_free)
-        if self._same_language(src, tgt):
-            converter = self._variety_converter(raw_src, raw_tgt)
-            return [] if converter is None else [
-                self._variety_route(converter, prefer, max_hops)]
+        converter = self._variety_converters.get(
+            (normalize_tag(raw_src, strict=True), normalize_tag(raw_tgt, strict=True)))
+        if converter is not None:
+            return [self._variety_route(converter, prefer, max_hops)]
+        if src == tgt:
+            return []
         fallback = self._fallback_on(oversize_fallback, max_model_mb)
         found, waived = self._search_endpoints(src, tgt, max_hops, prefer,
                                                short_circuit=False, index=index,
@@ -1358,18 +1347,16 @@ class TranslationGraph:
         prefer = prefer or self.prefer
         max_hops = self._check_max_hops(
             self.max_hops if max_hops is None else max_hops)
-        if self._same_language(src, tgt):
-            converter = self._variety_converter(raw_src, raw_tgt)
-            if converter is not None:
-                return self._variety_route(converter, prefer, max_hops)
-            exact = (normalize_tag(raw_src, strict=True),
-                     normalize_tag(raw_tgt, strict=True))
-            hint = self._unrunnable_hint(*exact) if "-" in exact[1] else ""
+        exact = (normalize_tag(raw_src, strict=True), normalize_tag(raw_tgt, strict=True))
+        converter = self._variety_converters.get(exact)
+        if converter is not None:
+            return self._variety_route(converter, prefer, max_hops)
+        if src == tgt:
+            hint = self._unrunnable_hint(*exact) if exact != (src, tgt) else ""
             if hint:
-                raise NoRouteError(
-                    f"no route from {raw_src!r} to {raw_tgt!r}{hint}")
+                raise NoRouteError(f"no route from {raw_src!r} to {raw_tgt!r}{hint}")
             raise NoRouteError(
-                f"source and target are the same language ({tgt!r}); nothing to translate")
+                f"source and target are the same language ({src!r}); nothing to translate")
         index = self._resolve(max_model_mb, count_cached_as_free)
         fallback = self._fallback_on(oversize_fallback, max_model_mb)
         found, waived = self._search_endpoints(src, tgt, max_hops, prefer,
@@ -1381,7 +1368,8 @@ class TranslationGraph:
                 f"{max_hops} hop(s)"
                 f"{self._why_not(src, tgt, max_hops, prefer, index, fallback=fallback)}"
                 f"{self._barred_hint(src, tgt)}"
-                f"{self._related_hint(src, tgt)}")
+                f"{self._related_hint(src, tgt)}"
+                f"{self._unrunnable_hint(*exact) if exact != (src, tgt) else ''}")
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)

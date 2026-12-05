@@ -203,8 +203,7 @@ t.translate("Perdi o autocarro.", "pt-PT", "pt-BR")  # 'Perdi o ônibus.'
 ```
 
 Without the extra, `pt-PT -> pt-BR` raises `NoRouteError` and the message
-names `linguonnx[rules]`. A bare `pt` names no variety, so `pt-PT -> pt` and
-`pt-BR -> pt` raise "source and target are the same language". Known limits
+names `linguonnx[rules]`. Known limits
 of `desacordo-pt-BR`:
 
 - It is not the inverse of `desacordo-pt-PT`. Some pairs convert in one

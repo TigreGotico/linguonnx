@@ -31,11 +31,17 @@ def test_pt_br_to_pt_pt_uses_only_the_converter():
     assert load_translator().route("pt-BR", "pt-PT").model_ids == ("desacordo-pt-PT",)
 
 
-@pytest.mark.parametrize("src", ["pt-PT", "pt-BR"])
-def test_a_bare_pt_target_is_the_same_language(src):
-    with pytest.raises(NoRouteError,
-                       match=r"^source and target are the same language \('pt'\)"):
-        load_translator().route(src, "pt")
+@pytest.mark.parametrize("src, tgt, routed", [
+    ("fr-CA", "fr", True), ("fa-AF", "fa", True), ("nds-NL", "nds", True),
+    ("sux-Xsux", "sux", True), ("pt-PT", "pt-AO", False), ("es-CO", "es", False),
+])
+def test_other_variety_requests_are_as_before(src, tgt, routed):
+    translator = load_translator(max_model_mb=None)
+    if routed:
+        assert translator.route(src, tgt).hops
+    else:
+        with pytest.raises(NoRouteError, match="^no route from"):
+            translator.route(src, tgt)
 
 
 def test_en_to_pt_br_keeps_the_brazilian_target_token():
