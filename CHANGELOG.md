@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0a1](https://github.com/TigreGotico/linguonnx/tree/1.0.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.3a1...1.0.0a1)
+
+**Breaking changes:**
+
+- fix!: fine-tunes of NLLB-200 are non-commercial [\#276](https://github.com/TigreGotico/linguonnx/pull/276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.3a1](https://github.com/TigreGotico/linguonnx/tree/0.27.3a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.2a2...0.27.3a1)
@@ -396,10 +404,6 @@
 ## [0.25.5a1](https://github.com/TigreGotico/linguonnx/tree/0.25.5a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.4a1...0.25.5a1)
-
-**Merged pull requests:**
-
-- fix: raise when generation hits max\_new\_tokens [\#149](https://github.com/TigreGotico/linguonnx/pull/149) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.4a1](https://github.com/TigreGotico/linguonnx/tree/0.25.4a1) (2026-11-05)
 
