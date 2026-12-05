@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1a1](https://github.com/TigreGotico/linguonnx/tree/1.0.1a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.0.0a1...1.0.1a1)
+
+**Merged pull requests:**
+
+- fix: drop multi-hop routes that use a model serving the pair alone [\#279](https://github.com/TigreGotico/linguonnx/pull/279) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.0a1](https://github.com/TigreGotico/linguonnx/tree/1.0.0a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.3a1...1.0.0a1)
@@ -396,10 +404,6 @@
 ## [0.25.6a1](https://github.com/TigreGotico/linguonnx/tree/0.25.6a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.5a1...0.25.6a1)
-
-**Merged pull requests:**
-
-- fix: translate long input one sentence at a time [\#151](https://github.com/TigreGotico/linguonnx/pull/151) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.5a1](https://github.com/TigreGotico/linguonnx/tree/0.25.5a1) (2026-11-05)
 
