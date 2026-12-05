@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.1a1](https://github.com/TigreGotico/linguonnx/tree/0.27.1a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a5...0.27.1a1)
+
+**Merged pull requests:**
+
+- fix: route pt-PT to pt-BR through a reverse word converter [\#263](https://github.com/TigreGotico/linguonnx/pull/263) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.0a5](https://github.com/TigreGotico/linguonnx/tree/0.27.0a5) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a4...0.27.0a5)
@@ -396,10 +404,6 @@
 ## [0.25.1a1](https://github.com/TigreGotico/linguonnx/tree/0.25.1a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.0a2...0.25.1a1)
-
-**Merged pull requests:**
-
-- fix: make native\_codes a full table and drop the runtime fallbacks [\#141](https://github.com/TigreGotico/linguonnx/pull/141) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.0a2](https://github.com/TigreGotico/linguonnx/tree/0.25.0a2) (2026-11-05)
 
