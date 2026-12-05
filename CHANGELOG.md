@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.2a1](https://github.com/TigreGotico/linguonnx/tree/0.27.2a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.1a1...0.27.2a1)
+
+**Merged pull requests:**
+
+- fix: a route says when it drops the region of the request [\#271](https://github.com/TigreGotico/linguonnx/pull/271) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.1a1](https://github.com/TigreGotico/linguonnx/tree/0.27.1a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a5...0.27.1a1)
@@ -389,10 +397,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.2a1...0.25.3a1)
 
-**Merged pull requests:**
-
-- fix: keep IndicTrans2 entity maps per thread [\#143](https://github.com/TigreGotico/linguonnx/pull/143) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.25.2a1](https://github.com/TigreGotico/linguonnx/tree/0.25.2a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.1a1...0.25.2a1)
@@ -631,15 +635,15 @@
 
 ## [0.5.1a1](https://github.com/TigreGotico/linguonnx/tree/0.5.1a1) (2026-08-02)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0a1...0.5.1a1)
-
-## [0.5.0a1](https://github.com/TigreGotico/linguonnx/tree/0.5.0a1) (2026-08-02)
-
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0...0.5.0a1)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0...0.5.1a1)
 
 ## [0.5.0](https://github.com/TigreGotico/linguonnx/tree/0.5.0) (2026-08-02)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.4.0a1...0.5.0)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0a1...0.5.0)
+
+## [0.5.0a1](https://github.com/TigreGotico/linguonnx/tree/0.5.0a1) (2026-08-02)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.4.0a1...0.5.0a1)
 
 ## [0.4.0a1](https://github.com/TigreGotico/linguonnx/tree/0.4.0a1) (2026-08-02)
 
