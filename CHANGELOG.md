@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.3a1](https://github.com/TigreGotico/linguonnx/tree/0.27.3a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.2a2...0.27.3a1)
+
+**Merged pull requests:**
+
+- fix: the Mirandese and Barranquenho translators get European Portuguese input [\#274](https://github.com/TigreGotico/linguonnx/pull/274) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.2a2](https://github.com/TigreGotico/linguonnx/tree/0.27.2a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.2a1...0.27.2a2)
