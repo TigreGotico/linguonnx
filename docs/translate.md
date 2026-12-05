@@ -93,7 +93,7 @@ Each keyword of `load_translator` has one row. [routing.md](routing.md) and
 | `max_new_tokens` | `128` | Output token cap per hop. |
 | `length_penalty` | `1.0` | Exponent of the beam length normaliser. |
 | `no_repeat_ngram_size` | `0` | Ban a repeat of an n-gram of this size. `0` is off. |
-| `model_cache_size` | `4` | Loaded models kept in memory, least recently used out first. |
+| `model_cache_size` | `4` | Loaded models kept in memory. A full cache drops the least recently used model. |
 | `max_loaded_mb` | `None` | Size budget of the loaded-model cache, in MB. |
 | `max_concurrent_translations` | `None` | Translations that run at once. The one bound on peak memory. |
 | `fetch_on_demand` | `True` | `False` routes over cached models only and never downloads. |
