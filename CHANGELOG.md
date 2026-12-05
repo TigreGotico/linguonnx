@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.2a2](https://github.com/TigreGotico/linguonnx/tree/0.27.2a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.2a1...0.27.2a2)
+
+**Merged pull requests:**
+
+- refactor: legible loader, region fallbacks in \_tags, faster beam cache [\#272](https://github.com/TigreGotico/linguonnx/pull/272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.2a1](https://github.com/TigreGotico/linguonnx/tree/0.27.2a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.1a1...0.27.2a1)
@@ -389,10 +397,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.3a1...0.25.4a1)
 
-**Merged pull requests:**
-
-- fix: build a cold model once when threads race [\#144](https://github.com/TigreGotico/linguonnx/pull/144) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.25.3a1](https://github.com/TigreGotico/linguonnx/tree/0.25.3a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.2a1...0.25.3a1)
@@ -400,10 +404,6 @@
 ## [0.25.2a1](https://github.com/TigreGotico/linguonnx/tree/0.25.2a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.1a1...0.25.2a1)
-
-**Merged pull requests:**
-
-- fix: build the edge normaliser with SentencePieceNormalizer [\#145](https://github.com/TigreGotico/linguonnx/pull/145) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.1a1](https://github.com/TigreGotico/linguonnx/tree/0.25.1a1) (2026-11-05)
 
