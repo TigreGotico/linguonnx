@@ -465,26 +465,26 @@ model already on disk costs quality and saves nothing.
 ### What a budget costs in coverage
 
 Over the default selection (int8 and rule-based models that are not
-non-commercial, 212 models), with an empty cache. The figure is for a base
+non-commercial, 213 models), with an empty cache. The figure is for a base
 install. The table also gives the languages with every extra installed:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/budgets-dark.svg">
-  <img alt="On a base install, a 500 MB budget keeps 132 of 212 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
+  <img alt="On a base install, a 500 MB budget keeps 133 of 213 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
 </picture>
 
 `img/plot_budgets.py` makes this figure from `benchmarks/results.json`, which `scripts/benchmark.py` writes.
 
 | `max_model_mb` | models kept | languages, base install | languages, every extra |
 |---|---|---|---|
-| none | 212 | 591 | 606 |
-| 2000 | 192 | 288 | 303 |
-| 1000 | 158 | 237 | 258 |
-| 500 | 132 | 234 | 255 |
-| 300 | 121 | 77 | 79 |
+| none | 213 | 591 | 606 |
+| 2000 | 193 | 288 | 303 |
+| 1000 | 159 | 237 | 258 |
+| 500 | 133 | 234 | 255 |
+| 300 | 122 | 77 | 79 |
 
 The model column and the language column tell different stories, and the second
-one is the one to plan against. A 500 MB budget drops 80 of 212 models, but
+one is the one to plan against. A 500 MB budget drops 80 of 213 models, but
 those 80 include `madlad400-3b-mt-int8` (4945 MB), `m2m100-1.2B-int8` (2344 MB)
 and `m2m100-418M-int8` (1207 MB), and the big multilingual models are where the
 long tail of languages lives. MADLAD is the only model in the registry with

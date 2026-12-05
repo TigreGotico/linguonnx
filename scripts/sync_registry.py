@@ -931,6 +931,21 @@ RULE_BASED_MODELS: Dict[str, Dict] = {
                   "the words that its cited pair table holds and keeps the "
                   "grammar. It has no reverse direction here."),
     },
+    "desacordo-pt-BR": {
+        "model_id": "desacordo-pt-BR",
+        "arch": "rules",
+        "pair": ["pt-PT", "pt-BR"],
+        "callable": "desacordo_ortografico:convert_vocabulary",
+        "callable_args": {"source": "pt-PT", "target": "pt-BR"},
+        "extra": "rules",
+        "license": "Apache-2.0",
+        "license_tier": "permissive",
+        "size_mb": 0,
+        "notes": ("Word converter from European to Brazilian Portuguese "
+                  "(TigreGotico/desacordo_ortografico). It serves only a "
+                  "request from pt-PT to pt-BR, changes the words that its "
+                  "cited pair table holds and keeps the grammar."),
+    },
     "pt2barranquenho": {
         "model_id": "pt2barranquenho",
         "arch": "rules",

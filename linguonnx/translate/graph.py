@@ -766,8 +766,15 @@ class TranslationGraph:
 
         # An unrunnable capability stays for error messages only, so
         # `can_translate` answers for what `translate` will do.
+        runnable = [cap for cap in self.capabilities if cap.is_runnable]
+        #: Rule-based converters between two varieties of one language
+        #: (`pt-PT` -> `pt-BR`). They serve only that exact request, so they
+        #: stay out of the search index.
+        self._variety_converters: Dict[Tuple[str, str], Capability] = {
+            cap.pair: cap for cap in runnable
+            if cap.arch == "rules" and "-" in cap.pair[0]}
         self._runnable: Tuple[Capability, ...] = tuple(
-            cap for cap in self.capabilities if cap.is_runnable)
+            cap for cap in runnable if cap.pair not in self._variety_converters)
         #: Registered but not executable; named in :class:`NoRouteError`.
         self.unrunnable_capabilities: Tuple[Capability, ...] = tuple(
             cap for cap in self.capabilities if not cap.is_runnable)
@@ -979,6 +986,26 @@ class TranslationGraph:
             if cap.arch == "rules":
                 return cap
         return None
+
+    @staticmethod
+    def _same_language(src: str, tgt: str) -> bool:
+        """Whether two graph nodes name one language. A bare target names no
+        variety, so `pt-PT` -> `pt` is the same language."""
+        return src == tgt or (tgt == src.split("-")[0] and _same_script(src, tgt))
+
+    def _variety_converter(self, raw_src: str, raw_tgt: str
+                           ) -> Optional[Capability]:
+        """The runnable converter from the variety ``raw_src`` to ``raw_tgt``."""
+        return self._variety_converters.get(
+            (normalize_tag(raw_src, strict=True),
+             normalize_tag(raw_tgt, strict=True)))
+
+    def _variety_route(self, converter: Capability, prefer: str,
+                       max_hops: int) -> Route:
+        return Route(src=converter.pair[0], tgt=converter.pair[1],
+                     hops=(self._hop(converter, *converter.pair),),
+                     prefer=prefer, max_hops=max_hops,
+                     pivot_basis=self.pivot_ranking)
 
     def _fallback_on(self, oversize_fallback: Optional[bool],
                      max_model_mb: Union[int, None, "_Unset"] = UNSET) -> bool:
@@ -1284,6 +1311,7 @@ class TranslationGraph:
         multi-hop route keeps its best dedicated and best multilingual
         candidate. Returns ``[]`` where :meth:`route` raises.
         """
+        raw_src, raw_tgt = src, tgt
         bare = (_is_bare(src), _is_bare(tgt))
         src, tgt = self._node(src), self._node(tgt)
         prefer = prefer or self.prefer
@@ -1291,8 +1319,10 @@ class TranslationGraph:
             self.max_hops if max_hops is None else max_hops)
         limit = self.max_routes if limit is None else limit
         index = self._resolve(max_model_mb, count_cached_as_free)
-        if src == tgt:
-            return []
+        if self._same_language(src, tgt):
+            converter = self._variety_converter(raw_src, raw_tgt)
+            return [] if converter is None else [
+                self._variety_route(converter, prefer, max_hops)]
         fallback = self._fallback_on(oversize_fallback, max_model_mb)
         found, waived = self._search_endpoints(src, tgt, max_hops, prefer,
                                                short_circuit=False, index=index,
@@ -1328,9 +1358,18 @@ class TranslationGraph:
         prefer = prefer or self.prefer
         max_hops = self._check_max_hops(
             self.max_hops if max_hops is None else max_hops)
-        if src == tgt:
+        if self._same_language(src, tgt):
+            converter = self._variety_converter(raw_src, raw_tgt)
+            if converter is not None:
+                return self._variety_route(converter, prefer, max_hops)
+            exact = (normalize_tag(raw_src, strict=True),
+                     normalize_tag(raw_tgt, strict=True))
+            hint = self._unrunnable_hint(*exact) if "-" in exact[1] else ""
+            if hint:
+                raise NoRouteError(
+                    f"no route from {raw_src!r} to {raw_tgt!r}{hint}")
             raise NoRouteError(
-                f"source and target are the same language ({src!r}); nothing to translate")
+                f"source and target are the same language ({tgt!r}); nothing to translate")
         index = self._resolve(max_model_mb, count_cached_as_free)
         fallback = self._fallback_on(oversize_fallback, max_model_mb)
         found, waived = self._search_endpoints(src, tgt, max_hops, prefer,

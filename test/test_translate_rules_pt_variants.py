@@ -1,0 +1,62 @@
+"""Rule-based conversion between the pt-PT and pt-BR varieties.
+
+Offline against the committed registry. ``desacordo_ortografico`` comes from
+the ``rules`` extra, which the ``test`` extra pulls in.
+"""
+
+import sys
+
+import pytest
+from desacordo_ortografico import convert_vocabulary
+
+from linguonnx.translate import load_translator
+from linguonnx.translate.graph import NoRouteError, _registry_runnability
+
+TEXT = "Perdi o autocarro."
+
+
+@pytest.fixture
+def without_package(monkeypatch):
+    monkeypatch.setitem(sys.modules, "desacordo_ortografico", None)
+    _registry_runnability.cache_clear()
+    yield
+    _registry_runnability.cache_clear()
+
+
+def test_pt_pt_to_pt_br_uses_only_the_reverse_converter():
+    assert load_translator().route("pt-PT", "pt-BR").model_ids == ("desacordo-pt-BR",)
+
+
+def test_pt_br_to_pt_pt_uses_only_the_converter():
+    assert load_translator().route("pt-BR", "pt-PT").model_ids == ("desacordo-pt-PT",)
+
+
+@pytest.mark.parametrize("src", ["pt-PT", "pt-BR"])
+def test_a_bare_pt_target_is_the_same_language(src):
+    with pytest.raises(NoRouteError,
+                       match=r"^source and target are the same language \('pt'\)"):
+        load_translator().route(src, "pt")
+
+
+def test_en_to_pt_br_keeps_the_brazilian_target_token():
+    translator = load_translator()
+    route = translator.route("en", "pt-BR")
+    assert [(h.model_id, h.src, h.tgt) for h in route.hops] \
+        == [("opus-mt-en-pt-int8", "en", "pt")]
+    assert translator.target_token("opus-mt-en-pt-int8", "pt-BR") == ">>pob<<"
+
+
+def test_en_to_pt_pt_appends_only_the_pt_pt_converter():
+    assert load_translator().route("en", "pt-PT").model_ids \
+        == ("opus-mt-en-pt-int8", "desacordo-pt-PT")
+
+
+def test_pt_pt_to_pt_br_translation_equals_the_converter():
+    expected = convert_vocabulary(TEXT, "pt-PT", "pt-BR")
+    assert expected != TEXT
+    assert load_translator().translate(TEXT, "pt-PT", "pt-BR") == expected
+
+
+def test_without_the_package_the_error_names_the_extra(without_package):
+    with pytest.raises(NoRouteError, match=r"linguonnx\[rules\]"):
+        load_translator().route("pt-PT", "pt-BR")

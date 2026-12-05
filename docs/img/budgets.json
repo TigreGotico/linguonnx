@@ -1,27 +1,27 @@
 [
  {
   "budget": "none",
-  "models": 212,
+  "models": 213,
   "languages": 591
  },
  {
   "budget": "2000 MB",
-  "models": 192,
+  "models": 193,
   "languages": 288
  },
  {
   "budget": "1000 MB",
-  "models": 158,
+  "models": 159,
   "languages": 237
  },
  {
   "budget": "500 MB",
-  "models": 132,
+  "models": 133,
   "languages": 234
  },
  {
   "budget": "300 MB",
-  "models": 121,
+  "models": 122,
   "languages": 77
  }
 ]
