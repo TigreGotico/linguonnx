@@ -1,0 +1,22 @@
+{
+  "model": "nos-coda_iacobus-en-pt-int8",
+  "model_revision": null,
+  "linguonnx_version": "0.26.10a2",
+  "onnxruntime": "1.32.0",
+  "target_tokens": {
+    "pt-PT": null,
+    "pt-BR": null
+  },
+  "sentences": 30,
+  "counts": {
+    "pt-PT": {
+      "neither": 14,
+      "BR": 16
+    },
+    "pt-BR": {
+      "neither": 14,
+      "BR": 16
+    }
+  },
+  "seconds": 90.8
+}
