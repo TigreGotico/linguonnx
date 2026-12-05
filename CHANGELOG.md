@@ -1,6 +1,14 @@
 # Changelog
 
-## [0.27.0a2](https://github.com/TigreGotico/linguonnx/tree/0.27.0a2) (2026-12-05)
+## [0.27.0a3](https://github.com/TigreGotico/linguonnx/tree/0.27.0a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a2...0.27.0a3)
+
+**Merged pull requests:**
+
+- docs: the pt-PT converter numbers with desacordo\_ortografico 0.8.0a1 [\#256](https://github.com/TigreGotico/linguonnx/pull/256) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.27.0a2](https://github.com/TigreGotico/linguonnx/tree/0.27.0a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a1...0.27.0a2)
 
