@@ -6,9 +6,9 @@
 # the START/END markers. Nothing may follow that block which reassigns these
 # names - a trailing duplicate silently wins and pins the published version.
 # START_VERSION_BLOCK
-VERSION_MAJOR = 0
-VERSION_MINOR = 27
-VERSION_BUILD = 3
+VERSION_MAJOR = 1
+VERSION_MINOR = 0
+VERSION_BUILD = 0
 VERSION_ALPHA = 1
 # END_VERSION_BLOCK
 
