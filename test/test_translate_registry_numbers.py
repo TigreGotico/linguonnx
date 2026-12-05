@@ -1,33 +1,8 @@
-"""The coverage numbers the docs quote, asserted against the real registry.
+"""The registry counts that the docs quote, recounted from the committed registry.
 
-`docs/routing.md` and `linguonnx/translate/graph.py` both argue from concrete
-counts: how many languages a 500 MB cap deletes, and how many the oversize
-fallback keeps. Those numbers are the whole case for the feature, and they were
-wrong - carried over from a 73-model registry into a 369-entry one, off by
-more than a factor of four. A reader who checks a documented number and finds
-it false stops trusting the paragraph around it, which is the paragraph that
-explains why the knob exists.
-
-So the numbers are pinned here. This test fails when the registry grows, and
-that failure is the intended signal: update the docs and this file together.
-
-No network. Building a graph parses one JSON file. `count_cached_as_free=False`
-throughout, deliberately, and the autouse fixture below clears
-`LINGUONNX_MAX_DOWNLOAD_MB` for the same reason: both make the answer depend on
-what this host happens to have on disk.
-
-That dependence is real, not an artifact of the test. Whenever the download
-budget is below the largest runnable model, routing genuinely differs between a
-warm box and a cold one - the same registry and the same config give `en->tyv` a
-`NoRouteError` cold and `madlad400-3b-mt-int8` warm, because a cached model
-costs no download and the budget never sees it. `docs/routing.md` documents
-that behaviour under "Routing is cache-dependent".
-
-The numbers here are a different thing: they are the *registry's* coverage, the
-figures the docs argue from, and those have to hold on every machine. So this
-file pins them under the one configuration that removes the host from the
-answer. A coverage number that changed per machine could not be documented;
-a per-request route that changes per machine can be, and is.
+No network. `count_cached_as_free=False` and the cleared size variables make
+each count independent of the host cache. When a count changes, update this
+file and every doc that quotes the number.
 """
 
 import re
@@ -93,37 +68,19 @@ class TestTheDocumentedCoverageNumbers:
         assert len(kept.available_languages) == LANGUAGES_UNCAPPED
 
     def test_the_cap_still_costs_something_without_the_fallback(self):
-        """Guards against the numbers being equal for a boring reason."""
-        assert LANGUAGES_UNDER_500 < LANGUAGES_UNCAPPED
+        """A 500 MB cap without the fallback reaches fewer languages."""
+        assert len(capped(500).available_languages) \
+            < len(capped().available_languages)
 
     def test_the_documented_escalation_step_count(self):
-        """`_search`'s docstring quotes this as the bound on the escalation.
-
-        `aina-translator-es-ca-int8` (~1896 MB) was published to HuggingFace
-        but is not yet in the committed registry. When `sync_registry.py`
-        picks it up, it adds a new distinct oversized model size above 500 MB,
-        and this count moves from 34 to 35 for that reason alone - not a bug,
-        the expected next value of this constant.
-        """
+        """The distinct oversized model sizes above 500 MB, which bound the
+        escalation steps of `oversize_fallback`."""
         graph = capped(500, oversize_fallback=True).graph
         got = len(graph._fallback_steps(graph._index))
         assert got == FALLBACK_STEPS_UNDER_500, (
-            f"the registry now has {got} distinct oversized model sizes above "
-            f"500 MB, not {FALLBACK_STEPS_UNDER_500}. This failure is the "
-            f"intended signal that the registry grew, not a bug. If this "
-            f"moved from 34 to 35 and `linguonnx/model_index/translate.json` "
-            f"now has an `aina-translator-es-ca-int8` entry, that is the "
-            f"expected consequence of syncing the registry after that model's "
-            f"HuggingFace publication - not a regression to chase. To update: "
-            f"recount with `load_translator(max_model_mb=500, "
-            f"count_cached_as_free=False).graph`, then "
-            f"`len(graph._fallback_steps(graph._index))`; set "
-            f"FALLBACK_STEPS_UNDER_500 above to that number, and correct the "
-            f"same figure where `docs/routing.md` and the `_search` docstring "
-            f"in `linguonnx/translate/graph.py` quote it as the bound on the "
-            f"escalation. Also update the registry-derived counts in "
-            f"`README.md` and `docs/models.md` (entry/model/language totals) "
-            f"if they changed.")
+            f"{got} distinct oversized model sizes above 500 MB, not "
+            f"{FALLBACK_STEPS_UNDER_500}. Set FALLBACK_STEPS_UNDER_500 to {got}, "
+            f"and update any doc that quotes the number.")
 
 
 class TestTheWorkedExamplesInTheDocs:
