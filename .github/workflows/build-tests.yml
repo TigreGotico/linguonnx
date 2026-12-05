@@ -13,3 +13,22 @@ jobs:
       python_versions: '["3.11", "3.12", "3.13", "3.14"]'
       install_extras: 'test'
       test_path: 'test -m "not network"'
+
+  # The `test` extra pulls the `distance` extra, so the job above always has
+  # orthography2ipa. This job installs every other extra and checks the
+  # routing snapshot and the `pivot_ranking='auto'` fallback without it.
+  no-distance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install without the distance extra
+        run: |
+          pip install uv
+          UV_PRERELEASE=allow uv pip install --system -e ".[indic,opennmt,fast-tokenizers,rules]" "pytest>=7.0"
+      - name: orthography2ipa is not installed
+        run: python -c "import importlib.util,sys; sys.exit(importlib.util.find_spec('orthography2ipa') is not None)"
+      - name: Tests
+        run: python -m pytest test/test_route_snapshot.py test/test_pivot_ranking_fallback_log.py
