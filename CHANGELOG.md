@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.0a2](https://github.com/TigreGotico/linguonnx/tree/0.27.0a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a1...0.27.0a2)
+
+**Merged pull requests:**
+
+- docs: the pt-PT converter limits with desacordo\_ortografico 0.7.4a1 [\#253](https://github.com/TigreGotico/linguonnx/pull/253) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.0a1](https://github.com/TigreGotico/linguonnx/tree/0.27.0a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.15a1...0.27.0a1)
@@ -396,10 +404,6 @@
 ## [0.23.1a1](https://github.com/TigreGotico/linguonnx/tree/0.23.1a1) (2026-11-04)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.23.0a1...0.23.1a1)
-
-**Merged pull requests:**
-
-- fix: read tokenizer.json files with tokenizers 1.0 [\#133](https://github.com/TigreGotico/linguonnx/pull/133) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.23.0a1](https://github.com/TigreGotico/linguonnx/tree/0.23.0a1) (2026-11-04)
 
