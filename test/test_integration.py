@@ -140,5 +140,5 @@ def test_openlid_v2_registry_entry_loads_labels_only():
     from linguonnx import model_manager
 
     entry = model_manager.registry_entry("openlid-v2-int8")
-    assert entry["hf_repo"] == "TigreGotico/openlid-v2-onnx"
+    assert entry["hf_repo"] == "Linguonnx/openlid-v2-onnx"
     assert entry["license"] == "GPL-3.0"
