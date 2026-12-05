@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.0a5](https://github.com/TigreGotico/linguonnx/tree/0.27.0a5) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a4...0.27.0a5)
+
+**Merged pull requests:**
+
+- ci: test the routing without the distance extra [\#264](https://github.com/TigreGotico/linguonnx/pull/264) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.0a4](https://github.com/TigreGotico/linguonnx/tree/0.27.0a4) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a3...0.27.0a4)
@@ -7,7 +15,6 @@
 **Merged pull requests:**
 
 - test: state the registry number checks as they are [\#265](https://github.com/TigreGotico/linguonnx/pull/265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- ci: test the routing without the distance extra [\#264](https://github.com/TigreGotico/linguonnx/pull/264) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.27.0a3](https://github.com/TigreGotico/linguonnx/tree/0.27.0a3) (2026-12-05)
 
@@ -397,10 +404,6 @@
 ## [0.25.0a2](https://github.com/TigreGotico/linguonnx/tree/0.25.0a2) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.0a1...0.25.0a2)
-
-**Merged pull requests:**
-
-- chore: drop the AfroLID licence override [\#139](https://github.com/TigreGotico/linguonnx/pull/139) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.0a1](https://github.com/TigreGotico/linguonnx/tree/0.25.0a1) (2026-11-05)
 
