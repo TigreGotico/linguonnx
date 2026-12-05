@@ -37,8 +37,8 @@ from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
 from linguatag import (LanguageTagError, lang_distance, language_scope,
-                       likely_script, parent, parse_tag, standardize_lang,
-                       with_default_region)
+                       likely_script, maximize, parent, parse_tag,
+                       standardize_lang, with_default_region)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
@@ -544,6 +544,13 @@ class Route:
     #: The ``max_model_mb`` this route was allowed past, or ``None`` when it
     #: fits the budget. Set only by the ``oversize_fallback`` search.
     waived_size_cap: Optional[int] = None
+    #: The standard form of the requested target when its maximized form
+    #: differs from that of ``tgt`` (`es-CO` served as `es`), else ``None``.
+    #: `en-US` on an `en` node is exact, because `en` maximizes to `en-Latn-US`.
+    requested_tgt: Optional[str] = None
+    #: The model that would keep the dropped region and the option that
+    #: admits it, or ``""`` when no such model exists.
+    regional_hint: str = ""
 
     @property
     def used_oversize_fallback(self) -> bool:
@@ -632,6 +639,8 @@ class Route:
         if self.waived_size_cap is not None:
             waived = (f", {self.waived_size_cap} MB size cap waived: "
                       f"nothing under it covers this pair")
+        if self.requested_tgt is not None:
+            waived += f", requested {self.requested_tgt}"
         return (f"[{self.src}->{self.tgt}, {self.n_hops} hop(s), "
                 f"prefer={self.prefer}{waived}] {chain}")
 
@@ -1335,7 +1344,7 @@ class TranslationGraph:
             if sig in seen:
                 continue
             seen.add(sig)
-            out.append(route)
+            out.append(self._note_request(route, raw_tgt, tgt, index))
             if len(out) >= limit:
                 break
         return out
@@ -1384,7 +1393,34 @@ class TranslationGraph:
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
-        return best
+        return self._note_request(best, raw_tgt, tgt, index)
+
+    def _note_request(self, route: Route, raw_tgt: str, node: str,
+                      index: _Index) -> Route:
+        """Set :attr:`Route.requested_tgt` when ``route.tgt`` says less than
+        the caller asked for.
+
+        ``node`` is the graph node of the request;
+        when the route ends elsewhere, the hint names the model for ``node``.
+        """
+        requested = _exact(raw_tgt)
+        if requested == route.tgt or maximize(requested) == maximize(route.tgt):
+            return route
+        hint = ""
+        if node != route.tgt:
+            hint = self._regional_hint(route.src, node, index)
+        return replace(route, requested_tgt=requested, regional_hint=hint)
+
+    def _regional_hint(self, src: str, node: str, index: _Index) -> str:
+        """Name a model that writes ``node`` from ``src`` but that the size
+        cap, a licence filter or the cache rule left out."""
+        oversized = [cap for cap in index.oversized if cap.covers(src, node)]
+        if oversized:
+            cap = min(oversized, key=lambda c: (c.size_mb, c.model_id))
+            return (f"{cap.model_id} ({cap.size_mb} MB) writes {node}, above "
+                    f"the {index.max_model_mb} MB size cap; pass max_model_mb=None")
+        return (self._excluded_hint(src, node)
+                + self._uncached_hint(src, node)).removeprefix(" -- ")
 
     def _why_not(self, src: str, tgt: str, max_hops: int, prefer: str,
                  index: _Index, fallback: bool = False) -> str:

@@ -3,7 +3,8 @@
 
 One row per request and size mode: src, tgt, mode, hop count, then one
 ``src>tgt model target_token size_mb`` field per hop, or ``NoRouteError`` and
-the first line of its message. Only the registry is read; no model downloads.
+the first line of its message, then ``Route.requested_tgt`` (empty when the
+route serves the target exactly). Only the registry is read; no model downloads.
 The token column is what ``translate()`` passes; a template model such as
 MADLAD shows None and writes its own ``<2xx>`` token.
 The size budget variables are cleared, so the snapshot shows the library defaults.
@@ -28,7 +29,7 @@ from linguonnx.translate.graph import NoRouteError
 SNAPSHOT = Path(__file__).resolve().parent.parent / "test" / "data" / "route_snapshot.tsv"
 LEADERS = ["pt-PT", "pt-BR", "es-CO", "es-419", "fr-FR", "it-IT", "de-DE", "nl-NL",
            "da-DK", "kab", "hi-IN", "bn-IN", "mwr", "mwl", "ext-PT-x-barranco"]
-HEADER = "src\ttgt\tmode\thops\troute"
+HEADER = "src\ttgt\tmode\thops\troute\trequested_tgt"
 
 
 def requests():
@@ -46,13 +47,14 @@ def row(translator, src, tgt, mode):
     try:
         route = translator.route(src, tgt, **kwargs)
     except NoRouteError as err:
-        return [src, tgt, mode, "0", "NoRouteError: " + str(err).splitlines()[0]]
+        return [src, tgt, mode, "0", "NoRouteError: " + str(err).splitlines()[0], ""]
     # translate() asks for the last hop's token with the request's own tag.
     hops = [f"{h.src}>{h.tgt} {h.model_id} "
             f"{translator.target_token(h.model_id, tgt if h is route.hops[-1] else h.tgt)} "
             f"{h.size_mb}MB"
             for h in route.hops]
-    return [src, tgt, mode, str(route.n_hops), " ; ".join(hops)]
+    return [src, tgt, mode, str(route.n_hops), " ; ".join(hops),
+            route.requested_tgt or ""]
 
 
 def build():

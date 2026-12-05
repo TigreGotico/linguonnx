@@ -21,7 +21,7 @@ import logging
 import threading
 from collections import OrderedDict
 from contextlib import contextmanager
-from typing import (Dict, Iterable, Iterator, List, Optional, Sequence, Tuple,
+from typing import (Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple,
                     Union)
 
 from linguonnx.limits import operator_budget_is_set
@@ -237,6 +237,8 @@ class Translator:
         self._slots = (threading.Semaphore(max_concurrent_translations)
                        if max_concurrent_translations is not None else None)
         self._loaded: "OrderedDict[str, TranslationModel]" = OrderedDict()
+        #: ``(requested_tgt, tgt)`` pairs already warned about.
+        self._dropped_regions_warned: Set[Tuple[str, str]] = set()
         # `_cache_lock` guards the cache bookkeeping only. The per-model locks
         # in `_load_locks` give every thread the same `TranslationModel`, and
         # that object's own lock covers the download and the session builds.
@@ -629,6 +631,15 @@ class Translator:
                                 max_model_mb=max_model_mb,
                                 count_cached_as_free=count_cached_as_free,
                                 oversize_fallback=oversize_fallback)
+            dropped = (chosen.requested_tgt, chosen.tgt)
+            if chosen.requested_tgt and dropped not in self._dropped_regions_warned:
+                self._dropped_regions_warned.add(dropped)
+                # Without a hint no model writes the region: nothing to act on.
+                if chosen.regional_hint:
+                    LOG.warning("%r is translated as %r: %s", *dropped,
+                                chosen.regional_hint)
+                else:
+                    LOG.debug("%r is translated as %r", *dropped)
 
         # The route is the single thing an operator needs to explain a bad
         # translation: which models ran, in which order, and through which
