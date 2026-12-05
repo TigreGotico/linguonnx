@@ -1187,8 +1187,9 @@ class TranslationGraph:
     def _enumerate(self, src: str, tgt: str, max_hops: int, prefer: str,
                    short_circuit: bool, index: _Index) -> List[Route]:
         routes: List[Route] = []
+        direct = self.capabilities_for(src, tgt, index)
 
-        for cap in self.capabilities_for(src, tgt, index):
+        for cap in direct:
             routes.append(Route(src, tgt, (self._hop(cap, src, tgt),),
                                 prefer=prefer, max_hops=max_hops,
                                 pivot_basis=self.pivot_ranking))
@@ -1200,8 +1201,7 @@ class TranslationGraph:
         if max_hops < 2:
             return routes
 
-        direct_multi = {c.model_id for c in index.multilingual
-                        if c.covers(src, tgt)}
+        direct_ids = {c.model_id for c in direct}
         pivots = self._pivot_candidates(src, tgt, index)
 
         rank_of = {lang: i for i, lang in enumerate(pivots)}
@@ -1217,9 +1217,8 @@ class TranslationGraph:
             if any(not leg for leg in legs):
                 continue
             for combo in itertools.product(*legs):
-                ids = {c.model_id for c in combo}
-                # Pivoting inside one model that does the pair directly is worse.
-                if len(ids) == 1 and ids & direct_multi:
+                # A model that does the pair alone makes any route through it a detour.
+                if any(c.model_id in direct_ids for c in combo):
                     continue
                 hops = tuple(self._hop(cap, a, b)
                              for cap, a, b in zip(combo, nodes, nodes[1:]))
