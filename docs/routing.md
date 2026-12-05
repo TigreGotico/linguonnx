@@ -1024,6 +1024,36 @@ routes as `az`. It never drops a script, variant or private-use subtag.
 `available_languages` lists only the nodes the cap can reach, so a region node
 the cap removes is left out of it, as `pt-BR` is.
 
+A route says when its target is less specific than the request.
+`Route.requested_tgt` holds the standard form of the requested target when
+`Route.tgt` drops a region or a script of it, and `None` when the route
+serves the target exactly.
+
+A target is exact when CLDR rates it equal to the
+node (`es-ES` and `es`), or when the last model writes it through its own
+regional token (`opus-mt-en-pt-int8` writes `pt-BR` with `>>pob<<`).
+
+`Route.regional_hint` names a model that writes the requested region but that
+the size cap, a licence filter or the cache rule leaves out. It is `""` when
+no such model exists.
+
+`translate()` logs one warning for each pair of
+requested target and node, for each `Translator`. `route()` logs nothing.
+
+```python
+r = tx.route("en", "es-CO")
+r.tgt            # 'es'
+r.requested_tgt  # 'es-CO'
+r.regional_hint  # 'madlad400-3b-mt-es_419-int8 (4945 MB) writes es-419, above
+                 #  the 2048 MB size cap; pass max_model_mb=None'
+```
+
+With `max_model_mb=None`, the same request runs on
+`madlad400-3b-mt-es_419-int8` and `r.tgt` is `es-419`. `r.requested_tgt`
+stays `es-CO`, because no model writes Colombian Spanish, and
+`r.regional_hint` is `""`. `route("en", "de-AT")` gives `requested_tgt`
+`de-AT` and an empty hint.
+
 When a bare language has no route, the router tries its default region. The
 default region is where the language first appeared and is still spoken, as
 `linguatag.with_default_region` gives it: `es` is `es-ES`, `pt` is `pt-PT` and
