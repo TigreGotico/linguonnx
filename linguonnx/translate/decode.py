@@ -1,45 +1,13 @@
-"""Encoder-decoder generation on raw ONNX graphs, with numpy only.
+"""Encoder-decoder and decoder-only generation on raw ONNX graphs, numpy only.
 
-`optimum` and `transformers.generate()` would do this, but both import torch,
-and the point of linguonnx is `onnxruntime` + `numpy` + `sentencepiece`. So the
-loop is written out here.
-
-The three graphs
-----------------
-
-``encoder_model.onnx``
-    ``input_ids, attention_mask -> last_hidden_state``. Runs once.
-
-``decoder_model.onnx`` (step 0, no cache)
-    ``input_ids, encoder_hidden_states, encoder_attention_mask -> logits`` plus
-    a full set of ``present.*`` key/value tensors, self-attention *and*
-    cross-attention.
-
-``decoder_with_past_model.onnx`` (every later step)
-    Takes one token, plus every cached key/value as ``past_key_values.*``, and
-    returns ``logits`` plus new ``present.*`` for the self-attention entries
-    only. The cross-attention entries do not change after step 0 - the encoder
-    output they were computed from is fixed - so they are threaded straight
-    through from the step-0 outputs. Some exports also declare
-    ``encoder_hidden_states`` on this graph; it is then fed the encoder output.
-
-Cache wiring is done **by name**, not by position: every
-``past_key_values.<i>.<attn>.<kv>`` input is matched to the graph output of the
-same name with ``past_key_values`` swapped for ``present``. Nothing assumes a
-layer count, an attention-head layout, or that the two decoder graphs order
-their tensors the same way. If a graph ever turns up with a naming scheme this
-does not cover, :class:`Seq2SeqDecoder` raises at load time instead of
-producing silent garbage.
-
-Decoder-only graphs
--------------------
-
-A prompted translator such as Projecte AINA's Plume has no encoder. Its one
-``model.onnx`` takes ``input_ids``, ``attention_mask`` and a self-attention
-``past_key_values.<i>.key``/``.value`` per layer, and returns ``logits`` and
-the matching ``present.*``. :class:`CausalLMDecoder` runs the whole prompt
-through it once with an empty cache, then one token per step. The greedy and
-beam searches are the ones above; only the graph calls differ.
+:class:`Seq2SeqDecoder` runs ``encoder_model.onnx`` once, ``decoder_model.onnx``
+for step 0, and ``decoder_with_past_model.onnx`` for every later step. The
+with-past graph returns only the self-attention entries; the cross-attention
+entries keep their step-0 value. Each ``past_key_values.*`` input is wired by
+name to the ``present.*`` output of the same name, and an unknown scheme raises
+at load time. :class:`CausalLMDecoder` runs a prompt through one ``model.onnx``
+with an empty cache, then one token per step. ``docs/translate.md`` has the
+details.
 """
 
 from __future__ import annotations
@@ -58,34 +26,18 @@ __all__ = ["Seq2SeqDecoder", "CausalLMDecoder", "GenerationConfig"]
 
 @dataclass
 class GenerationConfig:
-    """Decoding knobs. ``num_beams=1`` means greedy.
-
-    The values are validated on construction. They are caller-settable all the
-    way from ``Translator(...)``, several of them cost memory linearly or
-    worse, and two of them have a range where the decoder still returns
-    something - just not a translation. An error at the boundary is the only
-    place the caller can act on it.
-    """
+    """Decoding knobs, validated on construction. ``num_beams=1`` means greedy."""
 
     max_new_tokens: int = 128
     num_beams: int = 4
     length_penalty: float = 1.0
     no_repeat_ngram_size: int = 0
-    #: Stop as soon as ``num_beams`` hypotheses have finished. `transformers`
-    #: defaults this off and so does linguonnx, because the cheaper rule ends
-    #: the search while a better hypothesis is still growing - it costs about
-    #: one sentence in ten against a `transformers` reference. Set it to
-    #: ``True`` when speed matters more than matching.
+    #: Stop as soon as ``num_beams`` hypotheses have finished. Off, as in
+    #: `transformers`: on, about one sentence in ten differs from its output.
     early_stopping: bool = False
-    #: Token ids that must never be generated as content, sourced from the
-    #: model's own ``generation_config.json`` (``bad_words_ids``, single-token
-    #: entries only). Some Marian checkpoints rank their own
-    #: ``decoder_start_token_id``/``pad_token_id`` above every real word at
-    #: generation step 1 - a known degenerate mode the upstream config already
-    #: names by banning that id - but nothing before this field enforced the
-    #: ban. Unenforced, the decoder emits that id for the whole budget, the
-    #: tokenizer strips it as a special token on the way out, and the caller
-    #: gets "" back for a perfectly good input.
+    #: Token ids never generated: the single-token ``bad_words_ids`` of the
+    #: model's ``generation_config.json``. Some Marian checkpoints otherwise
+    #: emit their pad id for the whole budget, which decodes to "".
     banned_token_ids: FrozenSet[int] = field(default_factory=frozenset)
 
     def __post_init__(self) -> None:
@@ -97,9 +49,7 @@ class GenerationConfig:
             raise ValueError(
                 f"num_beams must be a positive int, got {self.num_beams!r}")
         if self.num_beams > MAX_NUM_BEAMS:
-            # Beams past the number of finite candidates are padded with PAD
-            # and contribute nothing, but they are still full rows of the
-            # cross-attention cache, re-gathered on every step.
+            # Every beam is a full row of the attention cache.
             raise ValueError(
                 f"num_beams={self.num_beams} is over the limit of "
                 f"{MAX_NUM_BEAMS}; beam search stops paying for itself long "
@@ -109,11 +59,9 @@ class GenerationConfig:
             raise ValueError(
                 f"length_penalty must be finite, got {self.length_penalty!r}")
         if not 0.0 <= self.length_penalty <= MAX_LENGTH_PENALTY:
-            # Beam scores are log probabilities, so they are negative, and the
-            # score is divided by length**length_penalty. A negative exponent
-            # therefore *multiplies* the penalty term by the length and makes
-            # longer sequences rank higher - including a beam padded out with
-            # PAD tokens, which is the worst hypothesis in the set.
+            # Scores are negative log probabilities divided by
+            # length**length_penalty, so a negative exponent ranks the longest
+            # beam first, a PAD-padded one included.
             raise ValueError(
                 f"length_penalty must be between 0.0 and "
                 f"{MAX_LENGTH_PENALTY}, got {self.length_penalty}; a negative "
@@ -125,18 +73,12 @@ class GenerationConfig:
                 f"no_repeat_ngram_size must be a non-negative int, got "
                 f"{self.no_repeat_ngram_size!r}")
         if self.no_repeat_ngram_size == 1:
-            # Size 1 has no useful reading. Here the n-gram prefix is empty, so
-            # every token ever emitted is banned from recurring and the output
-            # collapses; in transformers the lookup key is the whole sequence,
-            # which never matches, so the setting silently does nothing. Two
-            # opposite wrong answers, neither of them what a caller wants.
+            # Here size 1 bans every emitted token from recurring; in
+            # transformers it does nothing. Neither is useful.
             raise ValueError(
                 "no_repeat_ngram_size=1 would ban every token from appearing "
                 "twice, which no real translation survives; use 0 to disable "
                 "the guard or 2 or more to block repeated phrases")
-        # Accept any iterable (a model passes a plain list); freeze it once
-        # here so every later lookup is a fast set membership test instead of
-        # a per-step scan.
         self.banned_token_ids = frozenset(int(t) for t in self.banned_token_ids)
 
 
@@ -239,11 +181,8 @@ class Seq2SeqDecoder:
     # -- graph calls ------------------------------------------------------
 
     def _encode(self, input_ids: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        # Self-attention is quadratic in the source length, and beam search
-        # then re-gathers the cross-attention cache - which is also linear in
-        # that length - once per generated token. Long inputs are therefore
-        # paid for twice over, and past the model's positional table the
-        # result is not a translation anyway.
+        # Self-attention is quadratic in the source length, and past the
+        # model's positional table the output is not a translation.
         check_length(input_ids.shape[-1], self.max_input_tokens, "tokens",
                      "LINGUONNX_MAX_ENCODER_TOKENS")
         mask = np.ones_like(input_ids, dtype=np.int64)
@@ -270,7 +209,7 @@ class Seq2SeqDecoder:
         feeds[self._past_ids_input] = tokens
         feeds[self._past_mask_input] = mask
         if self._past_hidden_input:
-            feeds[self._past_hidden_input] = self._expand(hidden, len(mask))
+            feeds[self._past_hidden_input] = hidden
         outputs = self.decoder_past.run(self._past_outputs, feeds)
         named = dict(zip(self._past_outputs, outputs))
         new_cache = dict(cache)
@@ -278,20 +217,17 @@ class Seq2SeqDecoder:
             new_cache[name] = named[self._present_for[name]]
         return named[self._logits_name][:, -1, :], new_cache
 
-    @staticmethod
-    def _expand(array: np.ndarray, n: int) -> np.ndarray:
-        return np.repeat(array, n, axis=0)
-
     def _reorder(self, cache: Dict[str, np.ndarray],
                  index: np.ndarray) -> Dict[str, np.ndarray]:
-        """Beam search's one genuinely fiddly step: keep the cache aligned.
+        """Gather each refreshed entry by parent beam.
 
-        After the top-k selection each surviving beam may descend from *any*
-        previous beam, so every cached tensor's batch dimension is gathered by
-        the parent-beam index. Cross-attention entries are reordered too - they
-        are per-beam rows even though their content is constant per input.
+        The other entries are cross-attention, expanded from one row, so all
+        their rows are equal and a gather would copy them unchanged.
         """
-        return {name: value[index] for name, value in cache.items()}
+        reordered = dict(cache)
+        for name in self._refreshed:
+            reordered[name] = cache[name][index]
+        return reordered
 
     # -- generation -------------------------------------------------------
 
@@ -339,9 +275,7 @@ class Seq2SeqDecoder:
             logits, cache = self._step(
                 np.array([[token]], dtype=np.int64), hidden, mask, cache)
         if not generated:
-            # The first sampled token was EOS. Empty input never gets this
-            # far, so an empty generation is a failure, and the caller has to
-            # be able to tell it from the empty string it asks for.
+            # The first token was EOS. "" is the answer for empty input only.
             raise DecodeError(
                 "greedy decoding ended before emitting a single token; "
                 "no output can be produced for this input")
@@ -387,16 +321,15 @@ class Seq2SeqDecoder:
         # Expand the single step-0 result into `beams` identical rows. Only the
         # first beam starts alive: with identical rows, an all-zero score vector
         # would make the top-k pick the same token `beams` times.
-        cache = {name: self._expand(value, beams) for name, value in cache.items()}
-        mask = self._expand(mask, beams)
-        logits = self._expand(logits, beams)
+        cache = {name: np.repeat(value, beams, axis=0) for name, value in cache.items()}
+        mask = np.repeat(mask, beams, axis=0)
+        hidden = np.repeat(hidden, beams, axis=0)
+        logits = np.repeat(logits, beams, axis=0)
 
         scores = np.full(beams, -np.inf, dtype=np.float64)
         scores[0] = 0.0
         sequences: List[List[int]] = [[] for _ in range(beams)]
-        # Best `beams` finished hypotheses, worst first is not maintained; the
-        # list is trimmed instead, which is cheap at these sizes. The flag says
-        # whether the hypothesis reached EOS.
+        # (score, tokens, reached EOS) of the best `beams` finished hypotheses.
         finished: List[Tuple[float, List[int], bool]] = []
 
         def remember(sequence: List[int], total: float, ended: bool) -> None:
@@ -473,9 +406,9 @@ class Seq2SeqDecoder:
 
             scores = np.asarray(next_scores, dtype=np.float64)
             sequences = next_seqs
-            cache = self._reorder(cache, np.asarray(next_parents, dtype=np.int64))
             if step == config.max_new_tokens - 1:
                 break
+            cache = self._reorder(cache, np.asarray(next_parents, dtype=np.int64))
             logits, cache = self._step(
                 np.asarray(next_tokens, dtype=np.int64)[:, None], hidden, mask, cache)
 
@@ -486,10 +419,7 @@ class Seq2SeqDecoder:
                 if sequences[i] and np.isfinite(scores[i]):
                     remember(sequences[i], float(scores[i]), False)
         if not finished:
-            # Every beam was padded to -inf and none reached EOS. Returning []
-            # here would decode to "", which is exactly what the caller layer
-            # returns for empty input - so a real decode failure would arrive
-            # indistinguishable from "you gave me nothing".
+            # [] would decode to "", the answer for empty input.
             raise DecodeError(
                 f"beam search finished no hypothesis and every beam collapsed "
                 f"after {config.max_new_tokens} steps; no output can be "
@@ -542,6 +472,7 @@ class CausalLMDecoder(Seq2SeqDecoder):
                 f"decoder-only graph takes inputs linguonnx does not feed: "
                 f"{sorted(unknown)}")
         self._present_for = {}
+        self._refreshed = set(self._cache_names)
         self._empty_cache: Dict[str, Tuple[Tuple[int, ...], type]] = {}
         for name in self._cache_names:
             present = name.replace("past_key_values.", "present.", 1)
