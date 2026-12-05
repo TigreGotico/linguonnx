@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.27.0a4](https://github.com/TigreGotico/linguonnx/tree/0.27.0a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a3...0.27.0a4)
+
+**Merged pull requests:**
+
+- test: state the registry number checks as they are [\#265](https://github.com/TigreGotico/linguonnx/pull/265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: test the routing without the distance extra [\#264](https://github.com/TigreGotico/linguonnx/pull/264) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.27.0a3](https://github.com/TigreGotico/linguonnx/tree/0.27.0a3) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.27.0a2...0.27.0a3)
@@ -400,10 +409,6 @@
 ## [0.24.1a1](https://github.com/TigreGotico/linguonnx/tree/0.24.1a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.24.0a1...0.24.1a1)
-
-**Merged pull requests:**
-
-- fix: decode Marian models trained with separate vocabularies [\#136](https://github.com/TigreGotico/linguonnx/pull/136) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.24.0a1](https://github.com/TigreGotico/linguonnx/tree/0.24.0a1) (2026-11-04)
 
