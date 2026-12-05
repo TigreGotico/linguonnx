@@ -148,8 +148,6 @@ def capability_from_entry(entry: Dict,
         barred_sources={normalize_tag(lang): language_flag_reason(e, lang, "source")
                         for e in flag_sources
                         for lang in flagged_languages(e, "source")},
-        regional_targets=frozenset(
-            normalize_tag(tag) for tag in entry.get("regional_target_tokens", ())),
     )
 
 

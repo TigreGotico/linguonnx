@@ -1029,16 +1029,18 @@ A route says when its target is less specific than the request.
 `Route.tgt` drops a region or a script of it, and `None` when the route
 serves the target exactly.
 
-A target is exact when CLDR rates it equal to the
-node (`es-ES` and `es`), or when the last model writes it through its own
-regional token (`opus-mt-en-pt-int8` writes `pt-BR` with `>>pob<<`).
+A target is exact when `linguatag.maximize` gives the same tag for the
+request and for the node. `en` maximizes to `en-Latn-US`, so `en-US` on the
+`en` node is exact and `en-GB` is not. `pt` maximizes to `pt-Latn-BR`, so
+`pt-BR` on the `pt` node is exact.
 
 `Route.regional_hint` names a model that writes the requested region but that
 the size cap, a licence filter or the cache rule leaves out. It is `""` when
 no such model exists.
 
-`translate()` logs one warning for each pair of
-requested target and node, for each `Translator`. `route()` logs nothing.
+`translate()` logs the dropped region once for each pair of requested target
+and node, for each `Translator`. The level is WARNING when the hint names a
+model, and DEBUG when the hint is empty. `route()` logs nothing.
 
 ```python
 r = tx.route("en", "es-CO")

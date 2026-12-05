@@ -634,8 +634,12 @@ class Translator:
             dropped = (chosen.requested_tgt, chosen.tgt)
             if chosen.requested_tgt and dropped not in self._dropped_regions_warned:
                 self._dropped_regions_warned.add(dropped)
-                LOG.warning("%r is translated as %r%s", *dropped,
-                            f": {chosen.regional_hint}" if chosen.regional_hint else "")
+                # Without a hint no model writes the region: nothing to act on.
+                if chosen.regional_hint:
+                    LOG.warning("%r is translated as %r: %s", *dropped,
+                                chosen.regional_hint)
+                else:
+                    LOG.debug("%r is translated as %r", *dropped)
 
         # The route is the single thing an operator needs to explain a bad
         # translation: which models ran, in which order, and through which

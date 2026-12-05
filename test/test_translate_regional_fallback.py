@@ -26,22 +26,31 @@ def tx():
     ("fr-CA", "opus-mt-en-fr-int8", "fr",
      "madlad400-3b-mt-int8 (4945 MB) writes fr-CA, above the "
      f"{DEFAULT_MAX_MODEL_MB} MB size cap; pass max_model_mb=None"),
-    # No model writes de-AT, so there is nothing to name.
+    # No model writes de-AT or bn-IN, so there is nothing to name. The likely
+    # regions of de and bn are DE and BD.
     ("de-AT", "opus-mt-en-de-int8", "de", ""),
+    ("bn-IN", None, "bn", ""),
 ])
 def test_dropped_region_is_named(tx, tgt, model, node, hint):
     route = tx.route("en", tgt)
-    assert (route.model_ids, route.tgt, route.requested_tgt, route.regional_hint) \
-        == ((model,), node, tgt, hint)
+    assert (route.tgt, route.requested_tgt, route.regional_hint) == (node, tgt, hint)
+    if model:
+        assert route.model_ids == (model,)
+
+
+def test_en_gb_from_german_keeps_the_region(tx):
+    # en maximizes to en-Latn-US, so en-GB is a dropped region.
+    route = tx.route("de", "en-GB")
+    assert (route.tgt, route.requested_tgt, route.regional_hint) == ("en", "en-GB", "")
 
 
 @pytest.mark.parametrize("src, tgt", [
     ("en", "es"), ("en", "pt"), ("pt-PT", "pt-BR"),
-    # opus-mt-en-pt writes Brazilian through its >>pob<< token.
-    ("en", "pt-BR"),
+    # pt maximizes to pt-Latn-BR, and en to en-Latn-US.
+    ("en", "pt-BR"), ("de", "en-US"),
     # The desacordo converter writes the variety.
     ("en", "pt-PT"),
-    # es is es-ES to CLDR (distance 0).
+    # es maximizes to es-Latn-ES.
     ("en", "es-ES"),
 ])
 def test_exact_request_has_no_requested_tgt(tx, src, tgt):
@@ -98,3 +107,16 @@ def test_translate_warns_once_per_request_and_node(monkeypatch, caplog):
     warnings = [r.getMessage() for r in caplog.records
                 if r.levelno == logging.WARNING]
     assert warnings == [f"'es-CO' is translated as 'es': {ES_419_HINT}"]
+
+
+def test_translate_logs_a_region_no_model_writes_at_debug(monkeypatch, caplog):
+    monkeypatch.setattr("linguonnx.translate.TranslationModel",
+                        lambda *a, **k: _FakeModel())
+    tx = load_translator(max_model_mb=DEFAULT_MAX_MODEL_MB,
+                         oversize_fallback=False, count_cached_as_free=False)
+    with caplog.at_level(logging.DEBUG, logger="linguonnx"):
+        tx.translate("hi", src="en", tgt="de-AT")
+        tx.translate("hi", src="en", tgt="de-AT")
+    messages = [(r.levelno, r.getMessage()) for r in caplog.records
+                if "is translated as" in r.getMessage()]
+    assert messages == [(logging.DEBUG, "'de-AT' is translated as 'de'")]

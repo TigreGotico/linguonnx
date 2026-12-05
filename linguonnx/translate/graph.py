@@ -37,8 +37,8 @@ from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
 from linguatag import (LanguageTagError, lang_distance, language_scope,
-                       likely_script, parent, parse_tag, standardize_lang,
-                       with_default_region)
+                       likely_script, maximize, parent, parse_tag,
+                       standardize_lang, with_default_region)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
@@ -399,8 +399,6 @@ class Capability:
     #: ``lang -> reason`` for languages this model must not read or write.
     barred_targets: Dict[str, str] = field(default_factory=dict)
     barred_sources: Dict[str, str] = field(default_factory=dict)
-    #: Regional targets the model writes through its own token (`pt-BR`).
-    regional_targets: FrozenSet[str] = frozenset()
 
     @property
     def is_specialist(self) -> bool:
@@ -546,8 +544,9 @@ class Route:
     #: The ``max_model_mb`` this route was allowed past, or ``None`` when it
     #: fits the budget. Set only by the ``oversize_fallback`` search.
     waived_size_cap: Optional[int] = None
-    #: The standard form of the target the caller asked for, when ``tgt``
-    #: drops a region or script of it (`es-CO` served as `es`), else ``None``.
+    #: The standard form of the requested target when its maximized form
+    #: differs from that of ``tgt`` (`es-CO` served as `es`), else ``None``.
+    #: `en-US` on an `en` node is exact, because `en` maximizes to `en-Latn-US`.
     requested_tgt: Optional[str] = None
     #: The model that would keep the dropped region and the option that
     #: admits it, or ``""`` when no such model exists.
@@ -1401,15 +1400,11 @@ class TranslationGraph:
         """Set :attr:`Route.requested_tgt` when ``route.tgt`` says less than
         the caller asked for.
 
-        A target is served exactly when CLDR rates it equal to the node
-        (`es-ES` and `es`), or when the last model writes it through its own
-        regional token (`pt-BR`). ``node`` is the graph node of the request;
+        ``node`` is the graph node of the request;
         when the route ends elsewhere, the hint names the model for ``node``.
         """
         requested = _exact(raw_tgt)
-        if requested == route.tgt \
-                or requested in self._by_model[route.hops[-1].model_id].regional_targets \
-                or lang_distance(requested, route.tgt) == 0:
+        if requested == route.tgt or maximize(requested) == maximize(route.tgt):
             return route
         hint = ""
         if node != route.tgt:
