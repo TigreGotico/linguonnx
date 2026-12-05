@@ -689,8 +689,9 @@ LICENSE_TIERS: Dict[str, str] = {
 }
 
 #: Base model of a fine-tune whose card licence does not carry the base
-#: model's terms. The card's ``base_model`` field is used when the table has
-#: no row; the cards of these exports do not declare it.
+#: model's terms. The export cards name only the upstream repo, so the base
+#: is recorded here by hand; the registry test that every ``arch: nllb``
+#: entry is non-commercial catches a fine-tune missing from this table.
 #: Source: https://huggingface.co/dsfsi/nllb_200_distilled_600m-eng-amh ,
 #: https://huggingface.co/Transducens/IbRo-nllb
 FINE_TUNE_BASES: Dict[str, str] = {
@@ -709,16 +710,9 @@ FINE_TUNE_BASES: Dict[str, str] = {
 NON_COMMERCIAL_BASES: Dict[str, str] = {
     "facebook/nllb-200-distilled-600M": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
     "facebook/nllb-200-1.3B": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "facebook/nllb-200-distilled-1.3B": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "facebook/nllb-200-3.3B": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
 }
-
-
-def _fine_tune_base(model_id: str, detail: dict) -> Optional[str]:
-    if model_id in FINE_TUNE_BASES:
-        return FINE_TUNE_BASES[model_id]
-    base = (detail.get("cardData") or {}).get("base_model")
-    if isinstance(base, list):
-        base = base[0] if len(base) == 1 else None
-    return base
 
 
 # ---------------------------------------------------------------------------
@@ -2362,7 +2356,7 @@ def translate_entries(repo_id: str, detail: dict, readme: str) -> Dict[str, dict
     files = _files_of(detail)
     arch = _arch(detail, files, model_id)
     license_id = _license_of(detail, readme, model_id)
-    fine_tune_base = _fine_tune_base(model_id, detail)
+    fine_tune_base = FINE_TUNE_BASES.get(model_id)
 
     shared: Dict[str, object] = {"arch": arch}
     if arch in ARCH_EXTRAS:
