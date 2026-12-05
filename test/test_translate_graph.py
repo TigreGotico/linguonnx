@@ -1106,3 +1106,21 @@ def test_bare_cantonese_does_not_route_to_traditional_script():
     with pytest.raises(NoRouteError):
         graph.route("en", "yue")
     assert graph.route("en", "yue-Hant").hops[-1].tgt == "yue-Hant"
+
+
+# --- detours around a model that serves the pair alone ---------------------
+
+def test_no_route_detours_through_a_model_that_serves_the_pair_alone():
+    multi = Capability(model_id="wide", arch="m2m100", license="MIT",
+                       license_tier="permissive", size_mb=1200,
+                       languages=frozenset({"sw", "ja", "en", "bn"}))
+    graph = TranslationGraph([multi, marian("en", "bn"), marian("bn", "en")])
+    routes = graph.routes("sw", "ja", max_hops=3)
+    assert [r.model_ids for r in routes] == [("wide",)]
+
+
+def test_a_genuine_pivot_route_is_kept():
+    caps = [marian("sw", "en"), marian("en", "ja")]
+    routes = TranslationGraph(caps).routes("sw", "ja", max_hops=3)
+    assert [r.model_ids for r in routes] == [("opus-sw-en", "opus-en-ja")]
+
