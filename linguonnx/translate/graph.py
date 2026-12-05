@@ -372,6 +372,9 @@ class Capability:
     release_date: Optional[str] = None
     #: ``"int8"``/``"fp32"``, for the quality-flag gap check.
     precision: Optional[str] = None
+    #: The variety a rule translator reads (`pt-PT` for `pt2mirandese`). The
+    #: router converts its input to that variety unless the text is in it.
+    source_variety: Optional[str] = None
     #: Measured chrF data in the registry's ``quality`` shape. Introspection only.
     quality: Optional[Dict] = None
     #: True when the registry's quality data flags this model. A flagged model
@@ -973,6 +976,28 @@ class TranslationGraph:
                 return cap
         return None
 
+    def _convert_input(self, route: Route, raw_src: str, index: _Index) -> Route:
+        """Put the converter to the :attr:`Capability.source_variety` of the
+        last hop in front of it, when the text that reaches that hop is not
+        known to be in the variety.
+
+        The hop count does not include the converter, as for
+        :meth:`_variant_converter`. Without the converter the route stays as
+        it is.
+        """
+        last = route.hops[-1]
+        variety = self._by_model[last.model_id].source_variety
+        if variety is None:
+            return route
+        incoming = route.hops[-2].tgt if len(route.hops) > 1 else _exact(raw_src)
+        if maximize(incoming) == maximize(variety):
+            return route
+        converter = self._variant_converter(variety, index)
+        if converter is None:
+            return route
+        return replace(route, hops=route.hops[:-1]
+                       + (self._hop(converter, *converter.pair), last))
+
     def _variety_route(self, converter: Capability, prefer: str,
                        max_hops: int) -> Route:
         return Route(src=converter.pair[0], tgt=converter.pair[1],
@@ -1245,6 +1270,7 @@ class TranslationGraph:
             if sig in seen:
                 continue
             seen.add(sig)
+            route = self._convert_input(route, raw_src, index)
             out.append(self._note_request(route, raw_tgt, tgt, index))
             if len(out) >= limit:
                 break
@@ -1294,6 +1320,7 @@ class TranslationGraph:
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
+        best = self._convert_input(best, raw_src, index)
         return self._note_request(best, raw_tgt, tgt, index)
 
     def _note_request(self, route: Route, raw_tgt: str, node: str,

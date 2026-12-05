@@ -70,9 +70,8 @@ def test_available_languages_list_the_canonical_tag(translator):
     assert BARRANQUENHO.lower() not in translator.available_languages
 
 
-@pytest.mark.parametrize("src", ["pt", "pt-PT"])
-def test_portuguese_routes_to_barranquenho_in_one_hop(translator, src):
-    route = translator.route(src, BARRANQUENHO)
+def test_european_portuguese_routes_to_barranquenho_in_one_hop(translator):
+    route = translator.route("pt-PT", BARRANQUENHO)
     assert route.model_ids == ("pt2barranquenho",)
     assert (route.src, route.tgt) == ("pt", BARRANQUENHO)
 
@@ -85,7 +84,7 @@ def test_translation_is_the_package_output_line_by_line(translator):
                                       return_route=True)
     assert out == expected
     assert out != text
-    assert route.model_ids == ("pt2barranquenho",)
+    assert route.model_ids == ("desacordo-pt-PT", "pt2barranquenho")
 
 
 def test_the_callable_gets_one_line_at_a_time(monkeypatch):
@@ -109,11 +108,10 @@ def test_a_pinned_model_gives_the_same_output():
 
 def test_english_reaches_barranquenho_through_a_portuguese_pivot(translator):
     route = translator.route("en", BARRANQUENHO)
-    assert route.n_hops == 2
-    assert route.pivots == ("pt",)
-    assert route.model_ids[-1] == "pt2barranquenho"
+    assert route.pivots == ("pt", "pt-PT")
+    assert route.model_ids[1:] == ("desacordo-pt-PT", "pt2barranquenho")
     first = list_models(kind="translate")[route.model_ids[0]]
-    assert route.licenses == (first["license"], "Apache-2.0")
+    assert route.licenses == (first["license"], "Apache-2.0", "Apache-2.0")
     assert "pt2barranquenho" in str(route)
 
 

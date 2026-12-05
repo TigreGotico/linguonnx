@@ -24297,7 +24297,8 @@
       "pt",
       "ext-PT-x-barranco"
     ],
-    "size_mb": 0
+    "size_mb": 0,
+    "source_variety": "pt-PT"
   },
   "pt2mirandese": {
     "arch": "rules",
@@ -24315,7 +24316,8 @@
       "pt",
       "mwl"
     ],
-    "size_mb": 0
+    "size_mb": 0,
+    "source_variety": "pt-PT"
   },
   "translate-eus-cat": {
     "arch": "pegasus-fast",

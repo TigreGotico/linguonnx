@@ -44,7 +44,7 @@ def test_translation_is_the_package_output_line_by_line():
     assert out == expected
     assert out != text
     assert "{name}" in out
-    assert route.model_ids == ("pt2mirandese",)
+    assert route.model_ids == ("desacordo-pt-PT", "pt2mirandese")
 
 
 @pytest.mark.parametrize("tgt", ["pt", "en"])

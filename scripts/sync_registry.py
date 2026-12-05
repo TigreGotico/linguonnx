@@ -951,6 +951,7 @@ RULE_BASED_MODELS: Dict[str, Dict] = {
         "arch": "rules",
         "pair": ["pt", "ext-PT-x-barranco"],
         "callable": "pt2barranquenho:translate",
+        "source_variety": "pt-PT",
         "extra": "rules",
         "license": "Apache-2.0",
         "license_tier": "permissive",
@@ -964,6 +965,7 @@ RULE_BASED_MODELS: Dict[str, Dict] = {
         "arch": "rules",
         "pair": ["pt", "mwl"],
         "callable": "pt2mirandese:translate",
+        "source_variety": "pt-PT",
         "extra": "rules",
         "license": "Apache-2.0 AND CC-BY-SA-4.0",
         "license_tier": "share-alike",
@@ -1070,7 +1072,7 @@ GENERATED_KEYS: FrozenSet[str] = frozenset({
     "directions",
     # rule-based translators (`RULE_BASED_MODELS`), and architectures that
     # need an optional extra (`ARCH_EXTRAS`)
-    "callable", "callable_args", "extra",
+    "callable", "callable_args", "extra", "source_variety",
     # LID
     "engine", "loss", "num_labels", "onnx_file",
     # emitted together whenever `arch in UNRUNNABLE_ARCHS`, and consumed as a
