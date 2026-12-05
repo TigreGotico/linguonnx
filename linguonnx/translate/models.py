@@ -140,6 +140,7 @@ def capability_from_entry(entry: Dict,
         provenance_org=entry.get("provenance_org"),
         release_date=entry.get("release_date"),
         precision=entry.get("precision"),
+        source_variety=entry.get("source_variety"),
         quality=entry.get("quality"),
         flagged=bool(quality_flag_reasons(entry, counterpart)),
         barred_targets={normalize_tag(lang): language_flag_reason(e, lang, "target")

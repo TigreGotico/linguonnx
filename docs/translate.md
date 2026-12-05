@@ -223,6 +223,25 @@ numbers. The converter is not a translation hop: the router finds the best
 route to `pt` under `max_hops` and adds the converter after it. Without the
 extra, the request gets that route alone.
 
+The rule translators `pt2mirandese` and `pt2barranquenho` read European
+Portuguese. Their registry entries state this as `"source_variety": "pt-PT"`.
+
+A route that ends in one of them gets `desacordo-pt-PT` in front of it, unless
+the source is `pt-PT`. A bare `pt` source also gets the converter, because the
+converter keeps European text as it is. The converter is not in the hop count:
+
+```python
+t.route("en", "mwl").model_ids     # ('opus-mt-en-pt-int8', 'desacordo-pt-PT', 'pt2mirandese')
+t.route("pt-BR", "mwl").model_ids  # ('desacordo-pt-PT', 'pt2mirandese')
+t.route("pt", "mwl").model_ids     # ('desacordo-pt-PT', 'pt2mirandese')
+t.route("pt-PT", "mwl").model_ids  # ('pt2mirandese',)
+t.translate("Perdi o ônibus e o celular.", "pt-BR", "mwl")
+# 'Perdi la carreira i l telemoble.'
+```
+
+Without the extra, or with `model=` or `models=` that do not name the
+converter, the route has no converter.
+
 The other direction, `pt-PT -> pt-BR`, has its own entry,
 `desacordo-pt-BR`. It runs only for that exact request and never follows
 another model, so `en -> pt-BR` keeps the `>>pob<<` token of
@@ -423,7 +442,7 @@ to Brazilian Portuguese, `pt-BR`.
 from linguonnx import load_translator
 
 tx = load_translator()
-text, route = tx.translate("Eu gosto muito de ti.", src="pt",
+text, route = tx.translate("Eu gosto muito de ti.", src="pt-PT",
                            tgt="ext-PT-x-barranco", return_route=True)
 print(text)              # 'Eu gohtu muntu de ti.'
 print(route.model_ids)   # ('pt2barranquenho',)

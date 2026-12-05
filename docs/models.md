@@ -154,13 +154,18 @@ from linguonnx.translate import load_translator
 
 tx = load_translator()
 print(tx.route("en", "ext-PT-x-barranco").model_ids)
-# ('opus-mt-en-pt-int8', 'pt2barranquenho')
+# ('opus-mt-en-pt-int8', 'desacordo-pt-PT', 'pt2barranquenho')
 ```
+
+The entry states its input variety as `"source_variety": "pt-PT"`. When the
+text is not known to be `pt-PT`, the router puts the word converter
+`desacordo-pt-PT` in front of the translator. See
+[translate.md](translate.md#selecting-the-target-language-per-architecture).
 
 `pt2mirandese` translates European Portuguese into Mirandese (`mwl`), the
 same way: one line at a time, `{slots}` kept, one-way. Its code is Apache-2.0
 and its word lists include CC-BY-SA-4.0 data, so the entry's tier is
-`share-alike`. Mirandese is also covered by MADLAD-400 and the two opus-mt
+`share-alike`. Its entry also states `"source_variety": "pt-PT"`. Mirandese is also covered by MADLAD-400 and the two opus-mt
 Italic group models, `opus-mt-itc-itc` and `opus-mt-tc-big-itc-itc`. When the
 package is not installed, `pt -> mwl` routes through those instead.
 

@@ -582,7 +582,7 @@ def test_pt_to_mwl_resolves_in_one_hop(translator, monkeypatch):
     than `pair: ["itc", "itc"]`, a family no caller can ask for. It wins on
     cost (165 MB int8 against MADLAD's 4945 MB).
     """
-    route = translator.route("pt", "mwl")
+    route = translator.route("pt-PT", "mwl")
     assert route.model_ids == ("pt2mirandese",)
 
     monkeypatch.setitem(sys.modules, "pt2mirandese", None)
