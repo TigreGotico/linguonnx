@@ -249,6 +249,15 @@ def normalize_tag(tag: str, strict: bool = False) -> str:
         return tag.lower()
 
 
+def _exact(tag: str) -> str:
+    """The standard form of a caller tag, or the tag itself for a node that
+    only the registry names."""
+    try:
+        return normalize_tag(tag, strict=True)
+    except MalformedTagError:
+        return tag
+
+
 def _is_bare(tag: str) -> bool:
     """True when *tag* has no region, script or variant: `es`, `por_Latn`."""
     try:
@@ -1307,7 +1316,7 @@ class TranslationGraph:
         limit = self.max_routes if limit is None else limit
         index = self._resolve(max_model_mb, count_cached_as_free)
         converter = self._variety_converters.get(
-            (normalize_tag(raw_src, strict=True), normalize_tag(raw_tgt, strict=True)))
+            (_exact(raw_src), _exact(raw_tgt)))
         if converter is not None:
             return [self._variety_route(converter, prefer, max_hops)]
         if src == tgt:
@@ -1347,7 +1356,7 @@ class TranslationGraph:
         prefer = prefer or self.prefer
         max_hops = self._check_max_hops(
             self.max_hops if max_hops is None else max_hops)
-        exact = (normalize_tag(raw_src, strict=True), normalize_tag(raw_tgt, strict=True))
+        exact = (_exact(raw_src), _exact(raw_tgt))
         converter = self._variety_converters.get(exact)
         if converter is not None:
             return self._variety_route(converter, prefer, max_hops)

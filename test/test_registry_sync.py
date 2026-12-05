@@ -101,7 +101,7 @@ def test_rule_based_entry_is_complete(model_id):
 def test_rule_based_models_are_registered():
     """The list is pinned so an entry cannot drop out of the registry with
     nothing failing: the parametrized test above runs over zero entries then."""
-    assert RULE_TRANSLATE == ["desacordo-pt-PT", "pt2barranquenho", "pt2mirandese"]
+    assert RULE_TRANSLATE == ["desacordo-pt-BR", "desacordo-pt-PT", "pt2barranquenho", "pt2mirandese"]
 
 
 @pytest.mark.parametrize("model_id", sorted(TRANSLATE))
