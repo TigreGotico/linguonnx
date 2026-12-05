@@ -111,7 +111,7 @@ class TestTheDocumentedRegistrySizeNumbers:
     holds, the int8/fp32 split, and how many distinct HuggingFace models that
     is. Those figures drift independently of the routing numbers above:
     someone can add a model (or a precision variant of one) without touching
-    anything `_search` walks over below a size cap.
+    anything `_enumerate` walks over below a size cap.
 
     A wrong count here is the same failure as a wrong reachable-languages
     count: a reader who checks it against `translate.json` and finds it false

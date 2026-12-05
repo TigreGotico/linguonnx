@@ -16,7 +16,7 @@ Each table lists the names in the `__all__` of one module, with the first line o
 
 | Name | Summary |
 | :--- | :--- |
-| `GenerationConfig` | Decoding knobs. ``num_beams=1`` means greedy. |
+| `GenerationConfig` | Decoding knobs, validated on construction. ``num_beams=1`` means greedy. |
 | `Hop` | One model doing one directed language pair. |
 | `NoRouteError` | No chain of models within ``max_hops`` connects the two languages. |
 | `Route` | An ordered chain of hops from ``src`` to ``tgt``, plus the policy that chose it. |
@@ -94,7 +94,7 @@ Each table lists the names in the `__all__` of one module, with the first line o
 | Name | Summary |
 | :--- | :--- |
 | `CausalLMDecoder` | Greedy and beam search over one decoder-only ONNX Runtime session. |
-| `GenerationConfig` | Decoding knobs. ``num_beams=1`` means greedy. |
+| `GenerationConfig` | Decoding knobs, validated on construction. ``num_beams=1`` means greedy. |
 | `Seq2SeqDecoder` | Greedy and beam-search generation over three ONNX Runtime sessions. |
 
 ## `linguonnx.translate.tokenizers`

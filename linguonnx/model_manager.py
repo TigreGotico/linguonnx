@@ -84,24 +84,10 @@ REGISTRY_PATHS = {
     "translate": INDEX_DIR / "translate.json",
 }
 
-#: Cold fetches larger than this fail fast rather than occupying a request
-#: thread for an unbounded time. ``0`` or negative disables the check.
-#:
-#: This does **not** refuse nothing. The registry outgrew that: fp32
-#: ``madlad400-3b-mt`` is ~19.7 GB and fp32 ``m2m100-1.2B`` ~9.3 GB, both over
-#: this budget. The number is kept where it is on purpose - 8 GB is already a
-#: multi-minute fetch on a normal connection, and a library that downloads 20 GB
-#: because a caller passed ``precision="fp32"`` is not a library anyone can
-#: deploy - and the routing graph is made to *agree* with it instead: see
-#: :func:`download_budget_mb` and ``TranslationGraph._check_max_model_mb``,
-#: which default the routing size cap to this budget. Without that, the graph
-#: would happily plan a MADLAD hop for the 270 languages only MADLAD serves,
-#: ``can_translate`` would answer True, and ``translate`` would then raise
-#: :class:`DownloadTooLargeError` - the lying-``can_translate`` failure this
-#: library already fixed once for unrunnable architectures.
-#:
-#: Raise ``LINGUONNX_MAX_DOWNLOAD_MB`` (or pass ``max_model_mb=None``) to route
-#: over the big fp32 exports deliberately.
+#: Cold fetches larger than this, in MB, fail fast. ``0`` or negative disables
+#: the check. The routing size cap defaults to this budget, so a route never
+#: needs a download this refuses; raise ``LINGUONNX_MAX_DOWNLOAD_MB`` to route
+#: over the big fp32 exports.
 DEFAULT_MAX_DOWNLOAD_MB = 8192
 
 #: A download this big is worth a line in the log even on a healthy host: it is
@@ -140,25 +126,11 @@ class MissingExternalDataError(RuntimeError):
 
 # --- ONNX external-data discovery, without an ``onnx`` runtime dependency --
 #
-# `extra_files` in the registry is authored (by `scripts/sync_registry.py`'s
-# own filename-convention guess, or by hand), so it can simply be wrong: it
-# is a *claim* about what a graph needs, not a fact read off the graph. The
-# graph's own initializers already carry that fact - every one stored outside
-# the file has an `external_data` entry naming the sibling blob's `location` -
-# so it is read directly here and used to fetch (and then verify) exactly
-# what each graph actually references, regardless of what `extra_files` says.
-#
-# This deliberately does not import the `onnx` package: pyproject.toml keeps
-# it a *test*-only dependency on purpose (`onnxruntime` + `numpy` +
-# `sentencepiece` is the whole runtime footprint - see
-# `linguonnx/translate/decode.py`), so a hand-rolled reader for the one
-# protobuf shape needed here - ModelProto -> GraphProto.initializer ->
-# TensorProto.external_data -> {key, value} - stands in for it. The field
-# numbers are ONNX's own (confirmed against the `onnx` package's generated
-# descriptors: ModelProto.graph=7, GraphProto.initializer=5,
-# TensorProto.external_data=13, StringStringEntryProto.key=1/value=2) and are
-# read generically enough (skip-unknown-field, by wire type) that unrelated
-# fields never need to be understood, only skipped.
+# `extra_files` in the registry is a claim; the graph's own initializers name
+# each external blob by `location`, so the files to fetch are read from the
+# graph. `onnx` is a test-only dependency, so this reads the one protobuf path
+# needed (ModelProto.graph=7 -> GraphProto.initializer=5 ->
+# TensorProto.external_data=13 -> key=1/value=2) and skips every other field.
 def _read_varint(data: bytes, i: int) -> Tuple[int, int]:
     result = 0
     shift = 0
@@ -393,14 +365,9 @@ def _graph_filenames(entry: Dict[str, Any]) -> List[str]:
 def _derived_blob_names(dest_dir: Path, graph_filenames: List[str]) -> List[str]:
     """Relative blob names every already-downloaded graph's initializers name.
 
-    Reads only graphs already present on disk and performs no network I/O -
-    a graph not yet fetched contributes nothing here, but it is one of
-    `_entry_files`'s own files, so its absence is already caught wherever
-    that is checked alongside this. This is what lets `is_cached` and the
-    download-budget gate agree with what `ensure_model_files` will actually
-    fetch: before this, both only knew about `extra_files`, so an
-    under-listed entry reported `is_cached() == True` on a cache that was
-    still missing a blob, and the budget check never ran for it.
+    Reads only graphs already on disk; a missing graph is one of
+    `_entry_files`'s own files and is caught there. ``is_cached`` and the
+    download budget use this to agree with ``ensure_model_files``.
     """
     names: List[str] = []
     for filename in graph_filenames:
@@ -453,11 +420,7 @@ def ensure_model_files(model_id: str, kind: str = "lid",
     if enforce_budget:
         any_missing = _any_missing(dest_dir, (name for _, name in wanted))
         if not any_missing:
-            # Every registry-listed file is present, but that no longer means
-            # nothing will be fetched: a graph on disk can still name a blob
-            # `extra_files` under-listed. This only reads local files (the
-            # graphs are already here or the check above would have tripped),
-            # so it costs nothing to ask before deciding the budget is moot.
+            # A graph on disk can name a blob that `extra_files` does not list.
             try:
                 any_missing = _any_missing(
                     dest_dir, _derived_blob_names(dest_dir, graph_filenames))
@@ -497,12 +460,8 @@ def ensure_model_files(model_id: str, kind: str = "lid",
                          model_id, filename)
                 locations = []
             else:
-                # Non-empty but unparseable: a truncated or corrupted
-                # download that must not pass silently, because a silently
-                # skipped graph is exactly how an under-listed blob went
-                # unnoticed in the first place. `_fetch_one` will not
-                # re-fetch this file on its own (it only refetches
-                # missing-or-empty), so the caller has to hear about this.
+                # Truncated or corrupted. `_fetch_one` refetches only a
+                # missing or empty file, so the caller has to hear of it.
                 LOG.warning(
                     "%s: could not read external_data locations from %s (%s) - "
                     "likely a truncated or corrupted download; delete "

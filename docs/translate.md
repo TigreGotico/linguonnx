@@ -68,6 +68,37 @@ deployment that ships a fixed set of weights. An unknown id raises `ValueError`
 listing what it did not recognise, at construction time rather than on the
 first translation.
 
+### Loader options
+
+Each keyword of `load_translator` has one row. [routing.md](routing.md) and
+[models.md](models.md) explain the routing and memory options in full.
+
+| Option | Default | Effect |
+|---|---|---|
+| `models` | `None` | Exact registry ids to route over. Overrides every filter and the library size cap. |
+| `model` | `None` | One registry id. Short for `models=[model]`. |
+| `prefer` | `"fewest_hops"` | Route policy: `"fewest_hops"` or `"dedicated"`. |
+| `max_hops` | `2` | Most models on one route. `1` allows direct models only. |
+| `precision` | `"int8"` | `"int8"`, `"fp32"`, or `None` for both. |
+| `include_noncommercial` | `False` | Add the CC-BY-NC models, NLLB-200 among them. |
+| `exclude_flagged` | `False` | Drop each model that the quality data flags. An unmeasured model stays. |
+| `min_chrf` | `None` | Drop each model measured below this chrF. An unmeasured model stays. |
+| `pivot_preference` | `es, en, fr, de, ru, zh, ar` | Pivot languages, in order of preference. |
+| `max_routes` | `10` | Default `limit` of `routes()`. |
+| `pivot_ranking` | `"auto"` | `"phonological"`, `"table"`, or `"auto"`: phonological when `orthography2ipa` is installed. |
+| `max_model_mb` | from `LINGUONNX_MAX_MODEL_MB` | Largest model a route may use, in MB. `None` sets no cap. |
+| `count_cached_as_free` | `not oversize_fallback` | A cached model is exempt from `max_model_mb`. |
+| `oversize_fallback` | on under the library cap | A pair that no model under the cap serves uses the smallest oversized model that does. |
+| `num_beams` | `4` | Beam width. `1` is greedy. |
+| `max_new_tokens` | `128` | Output token cap per hop. |
+| `length_penalty` | `1.0` | Exponent of the beam length normaliser. |
+| `no_repeat_ngram_size` | `0` | Ban a repeat of an n-gram of this size. `0` is off. |
+| `model_cache_size` | `4` | Loaded models kept in memory. A full cache drops the model that has gone unused longest. |
+| `max_loaded_mb` | `None` | Size budget of the loaded-model cache, in MB. |
+| `max_concurrent_translations` | `None` | Translations that run at once. The one bound on peak memory. |
+| `fetch_on_demand` | `True` | `False` routes over cached models only and never downloads. |
+| `providers` | `None` | ONNX Runtime execution providers. `None` reads `LINGUONNX_ONNX_PROVIDERS`, then detects. |
+
 ## Generation
 
 Greedy and beam search are both implemented over the raw graphs.

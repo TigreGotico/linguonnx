@@ -279,22 +279,10 @@ class TranslationModel:
         return self._tokenizer
 
     def _build_tokenizer(self):
-        # An entry that declares languages states them in the *routing*
-        # spelling, so they are translated back into the model's own
-        # before the tokenizer sees them. An entry that declares none
-        # (a bilingual `pair`) passes an empty sequence on purpose:
-        # `load_tokenizer` then reads the codes out of the export itself,
-        # which is the only source NLLB's positional block has.
-        #
-        # A *directional* entry states its languages in
-        # `src_languages`/`tgt_languages` and carries no flat `languages`
-        # list. Reading only `languages` would hand such an entry the
-        # empty sequence and fall back to the export's own order - which
-        # for M2M100/NLLB is the positional block that misrouted 64 of
-        # M2M100's 100 languages. Harmless for the Marian group models
-        # this shape currently describes (their tokenizer ignores the
-        # argument), and that is exactly why it must not be left to be
-        # discovered by the first non-Marian entry reshaped this way.
+        # Declared languages are in routing spelling and go back to the
+        # model's own codes. A directional entry declares them in
+        # `src_languages`/`tgt_languages`. An entry with none passes an empty
+        # sequence, and `load_tokenizer` reads the codes from the export.
         declared = (self.entry.get("languages")
                     or self.entry.get("src_languages")
                     or self.entry.get("tgt_languages"))
@@ -467,23 +455,14 @@ class TranslationModel:
                             config: Optional[GenerationConfig],
                             target_token: Optional[str]) -> str:
         config = config or GenerationConfig()
-        # A multi-target Marian group model (opus-mt-en-sla and friends) picks
-        # its target language from a prefix token, and picks it *wrong* when
-        # the token is absent - fluently, with nothing raised. The registry
-        # records the token the export was verified against; an explicit
-        # caller argument still wins.
+        # Without its prefix token a multi-target model writes another
+        # language with no error. The caller's token wins over the registry's.
         if target_token is None:
             target_token = self.entry.get("target_token")
         if target_token is None and self.arch in ("marian", "madlad") \
                 and not self.capability.pair:
-            # A multilingual model that picks its target with a `<2xx>`
-            # prefix token (MADLAD, liv4ever-mt) rather than a forced
-            # decoder-start id: the token is built per call from `tgt`.
-            # The registry records the template for the Marian group models,
-            # where it is a property of the export. For MADLAD it is a
-            # property of the *architecture* - every MADLAD checkpoint reads
-            # `<2xx>` - so the pipeline supplies it and a registry entry that
-            # forgets it cannot silently disable target selection.
+            # A `<2xx>` prefix built per call. The registry holds the template
+            # of a Marian group export; MADLAD's comes from its pipeline.
             template = (self.entry.get("target_token_template")
                         or self.pipeline.default_target_token_template)
             if template:

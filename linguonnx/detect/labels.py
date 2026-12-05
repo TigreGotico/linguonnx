@@ -39,22 +39,10 @@ LOG = logging.getLogger(__name__)
 
 LABEL_PREFIX = "__label__"
 
-# ISO 639-3 codes that name an *individual* language under a macrolanguage
-# whose two-letter code is what every downstream consumer (translators, TTS
-# voice pickers, ...) actually expects. GlotLID/OpenLID label Standard Arabic
-# as "arb" and never emit a bare "ara", so "arb_Arab" must resolve to "ar".
-#
-# This map is *always* applied (unlike :func:`collapse_variety`, which is
-# opt-in for LID dialect fidelity): a translation model that emits "pes" as
-# its own vocabulary token is claiming to translate Persian, not a dialect a
-# caller would ever ask for by that spelling, because nothing else in the
-# graph offers "pes" as a distinct node. Each entry below is a case where a
-# translation model (mainly NLLB, which spells its whole vocabulary in
-# individual ISO 639-3 codes) uses the individual-language code for what is,
-# for every routing purpose, the macrolanguage every other model in the
-# registry calls by its two-letter code - so leaving it unmapped does not
-# preserve a real distinction, it just makes the language unreachable under
-# the tag every other model, and every caller, uses.
+# Individual-language codes that models (mainly NLLB) use for the
+# macrolanguage every other model and caller names by its two-letter code:
+# "arb_Arab" is "ar". Always applied, unlike the opt-in
+# :func:`collapse_variety`.
 _MACRO_OVERRIDES: Dict[str, str] = {
     "arb": "ar",   # Standard Arabic -> Arabic macrolanguage
     "cmn": "zh",   # Mandarin -> Chinese macrolanguage

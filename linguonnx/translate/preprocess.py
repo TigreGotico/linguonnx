@@ -1,32 +1,15 @@
 """Per-architecture text handling, behind one interface.
 
-Every architecture in the registry answers the same three questions, and gets
-them wrong in the same silent way if the answers are mismatched:
+Each architecture is a :class:`Pipeline`, registered by name, that answers three
+questions: what ids a text becomes, which token is forced as the decoder's first
+output, and what the returned ids mean. :meth:`Pipeline.encode` and
+:meth:`Pipeline.decode` sit side by side, because a mismatch between them gives
+fluent output in the wrong script with no error. A new architecture is a new
+subclass and a ``@register`` line.
 
-1. what ids does this text become,
-2. which token, if any, is forced as the decoder's first output,
-3. what does the id sequence coming back mean.
-
-Before this module those three lived as a chain of ``if arch == ...`` branches
-inside ``TranslationModel.translate``. Two of the architectures - IndicTrans2
-and OpenNMT-BPE - need real work on both ends of the model, not just a
-different prefix token, and bolting that onto the chain would have made the
-mismatch easy to introduce: preprocessing that transliterates with
-postprocessing that does not gives you fluent output in the wrong script and
-nothing raises.
-
-So each architecture is a :class:`Pipeline`, registered by name, and
-:meth:`Pipeline.encode` and :meth:`Pipeline.decode` are written next to each
-other. A new architecture is a new subclass and a ``@register`` line; it never
-touches ``translate()``.
-
-Optional dependencies
----------------------
 ``IndicTrans2Pipeline`` needs ``linguonnx[indic]`` and ``OpenNmtBpePipeline``
-needs ``linguonnx[opennmt]``. Both import lazily, on first use, and both raise
-``ImportError`` naming the extra. Neither ever falls back to a simpler
-tokenisation: a wrong tokenisation does not fail, it translates into the wrong
-words.
+needs ``linguonnx[opennmt]``. Both import on first use and raise ``ImportError``
+naming the extra; neither falls back to a simpler tokenisation.
 """
 
 from __future__ import annotations

@@ -45,25 +45,15 @@ __all__ = ["Translator", "load_translator", "Route", "Hop", "NoRouteError",
            "GenerationConfig", "is_quality_flagged", "quality_flag_reasons_for",
            "is_language_flagged", "language_flag_reason_for"]
 
-#: How many loaded models a Translator keeps alive at once. The full default
-#: graph is 73 models / ~25 GB, so an unbounded cache converges on the whole
-#: registry in a long-lived server and gets the process OOM-killed; it then
-#: restarts cold and pays every download again. Four keeps a two-hop route and
-#: its neighbours warm while staying inside a few GB.
+#: Loaded models a Translator keeps. Four keeps a two-hop route and its
+#: neighbours warm within a few GB; the whole default graph is ~25 GB.
 DEFAULT_MODEL_CACHE_SIZE = 4
 
-#: Byte budget for the *cache*, in MB. ``None`` means no byte budget, so
-#: ``model_cache_size`` alone bounds it, exactly as before this field existed.
-#:
-#: This bounds what the cache RETAINS. It does not bound peak RSS, and no
-#: cache setting can: a model being translated through is resident because a
-#: thread is using it, not because the cache kept it. See
-#: :attr:`Translator.loaded_mb` and ``docs/models.md`` for the real formula.
+#: Size budget of the loaded-model cache, in MB, or ``None``. It bounds what
+#: the cache keeps, not peak RSS: see ``docs/models.md``.
 DEFAULT_MAX_LOADED_MB = None
 
-#: How many translations may run at once, or ``None`` for no limit. This is
-#: the only setting that bounds peak RSS, because the in-flight models are
-#: the dominant term on a threaded server - see ``docs/models.md``.
+#: Translations that run at once, or ``None``. The one bound on peak RSS.
 DEFAULT_MAX_CONCURRENT_TRANSLATIONS = None
 
 
@@ -96,9 +86,7 @@ def _left_out(registry: Dict[str, dict], precision: Optional[str],
         elif exclude_flagged and is_quality_flagged(model_id, registry):
             reasons[model_id] = ("flagged model(s) cover this pair: {}; pass "
                                  "exclude_flagged=False to use them")
-        # Absence means "not measured", never "scored badly" - it must not be
-        # excluded by a quality floor it was never checked against. Only a
-        # model actually measured below the floor is cut.
+        # An unmeasured model is never cut by the floor.
         elif min_chrf is not None and chrf is not None and chrf < min_chrf:
             reasons[model_id] = (f"model(s) below min_chrf={min_chrf} cover "
                                  "this pair: {}; lower min_chrf to use them")
@@ -111,10 +99,6 @@ def _select_entries(precision: Optional[str], include_noncommercial: bool,
                     min_chrf: Optional[float] = None) -> Dict[str, dict]:
     registry = list_models(kind="translate")
     if models is not None:
-        # An explicit `models=` is a caller naming exactly what they want -
-        # it overrides every other filter, quality included, the same way it
-        # already overrode `precision=`/`include_noncommercial=` before this
-        # field existed.
         missing = [m for m in models if m not in registry]
         if missing:
             raise ValueError(f"unknown translation model(s): {', '.join(missing)}")
@@ -150,11 +134,8 @@ class Translator:
                  fetch_on_demand: bool = True,
                  providers: Optional[Sequence[ProviderSpec]] = None,
                  left_out: Optional[Dict[str, str]] = None):
-        # Whether an absent model may be downloaded on the request path.
-        # `False` is the embedded/metered stance: routing sees only what is
-        # already on disk, so latency is bounded by decode instead of by a
-        # download nobody asked for. The absent models are kept - not
-        # forgotten - so a miss can name what to prefetch.
+        # With fetch_on_demand off, uncached models are kept apart so that a
+        # miss can name what to prefetch.
         self.fetch_on_demand = bool(fetch_on_demand)
         absent: Dict[str, dict] = {}
         if not self.fetch_on_demand:
@@ -174,13 +155,7 @@ class Translator:
             entries = cached
         self._entries = entries
         self._providers = providers
-        # Routing and downloading have to agree. `max_model_mb` keeps the
-        # router from proposing a model the download path would refuse; when
-        # the router's budget is waived for models the caller named by hand,
-        # the download budget has to be waived with it, or `route()` answers
-        # with a hop that `translate()` then rejects with
-        # `DownloadTooLargeError` - `can_translate` lying, which this library
-        # already fixed once for unrunnable architectures.
+        # Waived together with the routing cap, so that a routed hop can download.
         self._enforce_download_budget = enforce_download_budget
         registry = list_models(kind="translate")
         self.graph = TranslationGraph(
@@ -191,16 +166,11 @@ class Translator:
             count_cached_as_free=count_cached_as_free,
             oversize_fallback=oversize_fallback)
         if pivot_ranking == "auto" and self.graph.pivot_ranking != "phonological":
-            # The documented meaning of `auto`; the two bases can pick
-            # different pivots, so the log says which one is in force.
             LOG.debug("pivot_ranking='auto' fell back to %r: orthography2ipa "
                       "is not installed (pip install linguonnx[distance])",
                       self.graph.pivot_ranking)
-        # Capabilities left out by ANY selection filter - licence tier,
-        # precision, or an explicit `models=` - so a failed lookup can say
-        # "a non-commercial model covers this" or "an fp32 model covers this"
-        # instead of looking unsupported. Each one keeps the hint of the
-        # filter that dropped it, so the message names the knob that helps.
+        # Models a selection filter dropped, each with the hint that names
+        # the filter, for the no-route message.
         chosen = set(entries)
         left_out = left_out or {}
         self.graph.excluded_capabilities = [
@@ -209,10 +179,6 @@ class Translator:
             for model_id, e in registry.items()
             if model_id not in chosen and model_id not in absent
         ] if entries else []
-        # Left out by `fetch_on_demand=False` specifically, and kept apart
-        # from the filter exclusions above: "a model covers this pair, it is
-        # just not on this disk yet" is a different sentence, with a different
-        # fix, from "a model covers this pair and you filtered it out".
         self.graph.uncached_capabilities = [capability_from_entry(e, registry)
                                             for e in absent.values()]
         self.generation = GenerationConfig(
@@ -230,10 +196,8 @@ class Translator:
             raise ValueError(
                 "max_concurrent_translations must be at least 1, or None")
         self._max_concurrent = max_concurrent_translations
-        # The only bound on peak RSS. A cache limit cannot provide one: an
-        # in-flight model is held by the thread decoding through it, not by
-        # the cache, so evicting it frees nothing. Limiting how many decodes
-        # run at once limits how many models can be resident at once.
+        # An in-flight model is held by its thread, not by the cache, so only
+        # this bounds how many models are resident.
         self._slots = (threading.Semaphore(max_concurrent_translations)
                        if max_concurrent_translations is not None else None)
         self._loaded: "OrderedDict[str, TranslationModel]" = OrderedDict()
@@ -253,25 +217,14 @@ class Translator:
         return self.graph.languages
 
     def quality_flag_reasons(self, model_id: str) -> Tuple[str, ...]:
-        """Why ``model_id`` is quality-flagged, or ``()`` when it is not.
-
-        Looked up against the full registry, not just this ``Translator``'s
-        own selection, so an int8 entry's counterpart is found even when the
-        caller filtered it out with ``precision="int8"`` - the gap check
-        needs fp32's number regardless of whether fp32 itself is in this
-        graph.
-        """
+        """Why ``model_id`` is quality-flagged, or ``()``. Reads the full
+        registry, so a filtered-out precision twin still counts."""
         return quality_flag_reasons_for(model_id)
 
     def language_flag_reason(self, model_id: str, lang: str,
                              side: str = "target") -> Optional[str]:
-        """Why ``model_id`` must not be used for ``lang``, or ``None``.
-
-        Looked up against the full registry for the same reason
-        :meth:`quality_flag_reasons` is: the flag is a fact about the export,
-        so the precision counterpart's flags count even when this
-        ``Translator`` filtered that precision out.
-        """
+        """Why ``model_id`` must not be used for ``lang``, or ``None``. Reads
+        the full registry, as :meth:`quality_flag_reasons` does."""
         return language_flag_reason_for(model_id, lang, side)
 
     @property
@@ -289,13 +242,8 @@ class Translator:
     def unflagged_languages(self) -> frozenset:
         """:attr:`available_languages` minus :attr:`flagged_languages`.
 
-        **Routable is not usable.** ``available_languages`` counts every tag
-        some in-budget model *claims*, and a claim can be wrong: MADLAD
-        advertises Chuvash and answers it in Russian. This is the number to
-        quote as coverage.
-
-        A language reachable only as a *source* is kept: a target-side flag
-        says nothing about reading it.
+        The coverage to quote: a model can claim a language it does not write.
+        A source-only language stays.
         """
         return self.available_languages - frozenset(self.flagged_languages)
 
@@ -451,13 +399,8 @@ class Translator:
                       model_id, self._cache_size)
         if self._max_loaded_mb is None:
             return
-        # The byte budget, applied after the count budget: whichever binds
-        # first evicts. Same LRU order, so the two limits cannot disagree
-        # about *which* model goes - only about how many. One model is always
-        # kept: a model bigger than the whole budget still loads, because
-        # refusing it would delete a language rather than shrink a cache, and
-        # the models covering the long tail are exactly the ones no small
-        # budget admits.
+        # Same LRU order as the count budget. One model always stays, so a
+        # model over the whole budget still loads.
         while len(self._loaded) > 1 and \
                 self._loaded_mb_locked() > self._max_loaded_mb:
             model_id, _ = self._loaded.popitem(last=False)
@@ -582,17 +525,8 @@ class Translator:
                 no_repeat_ngram_size=config.no_repeat_ngram_size,
                 early_stopping=config.early_stopping)
 
-        # The slot is taken before routing, not just before the hops, because
-        # `model=` resolves its route by *loading* the model
-        # (`_pinned_route`). Taking the slot after that would let any number
-        # of `model=` callers load simultaneously and walk straight past the
-        # limit - the one path that would make
-        # "max_concurrent_translations bounds peak RSS" a false claim.
-        #
-        # One slot per translation, not per hop: the hops of a route run in
-        # sequence, so a route holds at most one model in flight at a time,
-        # and taking the slot per hop would let a two-hop route deadlock
-        # against itself at `max_concurrent_translations=1`.
+        # Before routing, because `model=` loads the model to route. One slot
+        # per translation: a slot per hop deadlocks a two-hop route at 1.
         with self._translation_slot():
             return self._translate_locked(
                 text, src, tgt, route=route, model=model,
@@ -610,16 +544,9 @@ class Translator:
         if model is not None:
             chosen = self._pinned_route(model, src, tgt)
         elif route is not None:
-            # A caller-supplied route is the documented escape hatch from the
-            # scoring policy, not from correctness. Without validation a
-            # hand-built hop can run a one-directional model backwards --
-            # IndicTrans2 en->indic, the nos-coda pairs, liv4ever -- and both
-            # tags resolve in the model's code map, so it translates the wrong
-            # way round fluently, with nothing raised.
-            #
-            # Selection is checked first, and deliberately: the graph can only
-            # report an excluded model as unknown, while this layer knows *why*
-            # it is absent and can name the flag that would allow it.
+            # A backwards hop through a one-directional model translates the
+            # wrong way without an error. Selection is checked first, because
+            # only this layer can name the filter that dropped a model.
             for hop in route.hops:
                 if hop.model_id not in self._entries:
                     self._reject_unselected(hop.model_id)
@@ -641,9 +568,6 @@ class Translator:
                 else:
                     LOG.debug("%r is translated as %r", *dropped)
 
-        # The route is the single thing an operator needs to explain a bad
-        # translation: which models ran, in which order, and through which
-        # pivot.
         LOG.info("translating %s -> %s via %s", chosen.src, chosen.tgt,
                  " | ".join(f"{hop.model_id}:{hop.src}->{hop.tgt}"
                             for hop in chosen.hops))
@@ -739,91 +663,37 @@ def load_translator(models: Optional[Sequence[str]] = None,
                     providers: Optional[Sequence[ProviderSpec]] = None) -> Translator:
     """Build a :class:`Translator` over the registry.
 
-    The default graph is **every int8 model that is not non-commercial**:
-    M2M100-418M for general coverage plus the opus-mt bilingual pairs, which
-    also supply Basque - M2M100 has no Basque at all, so ``eu`` is routed
-    through ``opus-mt-*-eu`` instead of being silently dropped.
+    The default graph is every int8 model that is not non-commercial.
+    ``docs/translate.md`` has a table of the options.
 
-    NLLB-200 is in the registry but **out of the default graph**, because it is
-    CC-BY-NC-4.0 and this library will not put a non-commercial licence into a
-    caller's output without being asked. Pass
-    ``include_noncommercial=True`` to add it.
-
-    :param models: exact registry ids to route over; overrides the filters.
-    :param model: pin a single model. Shorthand for ``models=[model]``.
-    :param prefer: ``"fewest_hops"`` (default) or ``"dedicated"``.
-    :param max_hops: 1 = direct models only, 2 = default, 3+ = allowed but see
-        the README on diminishing returns.
-    :param precision: ``"int8"`` (default), ``"fp32"``, or ``None`` for both.
-    :param exclude_flagged: drop any model :func:`~linguonnx.translate.quality.is_quality_flagged`
-        flags - either precision scoring below 40 chrF against the FLORES-200
-        reference, or int8 trailing fp32 by more than 2 chrF. Combine with
-        ``precision=None`` to fall back to fp32 wherever int8 alone is
-        flagged (a pair whose fp32 side is not flagged still routes through
-        it) instead of losing the pair entirely. See ``docs/routing.md`` for
-        what the numbers mean and where they came from. Unmeasured models are
-        never excluded by this - "not measured" is not a flag.
-    :param min_chrf: drop any model whose measured chrF-vs-reference falls
-        below this. Only applies to models actually measured; a model with no
-        ``quality`` data is left alone; a missing measurement must never be
-        read as a bad one.
-    :param pivot_ranking: how to order pivot candidates for a 2-hop route.
-        ``"auto"`` (default) ranks them by phonological distance when the
-        optional ``orthography2ipa`` package is installed - ``pip install
-        linguonnx[distance]`` - and by the curated table otherwise.
-        ``"phonological"`` demands the package and raises without it;
-        ``"table"`` ignores it. ``Route.pivot_basis`` reports which was used.
-    :param max_model_mb: largest single model routing may use, in MB. Unset
-        reads ``LINGUONNX_MAX_MODEL_MB``; ``None`` is no budget. A pair that a
-        big multilingual model served in one hop is then served by a chain of
-        small ones, so coverage survives a budget that latency does not.
-    :param count_cached_as_free: whether a model already in the local cache is
-        exempt from ``max_model_mb``. True reads the budget as "do not
-        **download** more than this", which is the metered-connection reading;
-        False reads it as "do not **use** a model bigger than this", which is
-        the small-disk and the load-latency one. Unset picks False when
-        ``oversize_fallback`` is on and True otherwise, because on a warm
-        cache the exemption waives the budget for every model there is.
-    :param oversize_fallback: whether ``max_model_mb`` is a preference rather
-        than a filter. Unset is True under the library's default cap and False
-        under a cap from ``max_model_mb=`` or ``LINGUONNX_MAX_MODEL_MB``.
-        False drops an oversized model from routing
-        outright. True keeps the cap for every pair a smaller model can serve,
-        and falls back to the *smallest* oversized model that covers a pair
-        nothing under the cap does - so a cap tuned for latency does not also
-        delete the long tail of languages that lives only inside MADLAD, NLLB
-        and M2M100. ``Route.waived_size_cap`` says when the exception was
-        used. See ``linguonnx.translate.graph`` for the full semantics.
-    :param fetch_on_demand: whether a model that is not in the local cache may
-        be downloaded on the request path. ``True`` (default) is today's
-        behaviour: the first request for an uncached pair pays the download,
-        which is the right trade on a well-provisioned server and keeps the
-        full registry reachable. ``False`` is the embedded/metered/small-disk
-        stance: routing sees only what is already on disk, so a pair a cached
-        chain can serve is served by it, and a pair *nothing* cached covers
-        raises :class:`NoRouteError` naming the models to prefetch instead of
-        stalling the request for minutes. Orthogonal to ``max_model_mb``,
-        which bounds a model's *size* rather than its presence: with
-        ``fetch_on_demand=False`` an absent model is unavailable however small
-        it is, and ``count_cached_as_free`` becomes moot for it because the
-        only models left are cached ones. The default is deliberately the
-        permissive one - silently narrowing an existing deployment's coverage
-        on upgrade would be a worse failure than a slow first request.
-    :param num_beams: 4 by default; 1 is greedy and about 4x faster.
-    :param max_loaded_mb: byte budget for the cache, in MB, or ``None``.
-        Bounds what the cache *retains*, not peak RSS - see
-        ``max_concurrent_translations`` and ``docs/models.md``.
-    :param max_concurrent_translations: how many translations may run at
-        once, or ``None`` for no limit. The only setting that bounds peak
-        RSS on a threaded server.
-    :param model_cache_size: how many loaded models to keep alive at once,
-        least-recently-used evicted first. The whole default graph is ~25 GB,
-        so an unbounded cache is an OOM kill in any long-lived server that
-        routes over many language pairs.
-    :param providers: ONNX Runtime execution providers for every model this
-        translator loads; see :mod:`linguonnx.providers`. Left unset, it
-        resolves from ``LINGUONNX_ONNX_PROVIDERS`` and then auto-detection,
-        which is CPU-only on the default ``onnxruntime`` install.
+    :param models: exact registry ids to route over; overrides every filter.
+    :param model: one registry id; short for ``models=[model]``.
+    :param prefer: ``"fewest_hops"`` or ``"dedicated"``.
+    :param max_hops: most models on one route.
+    :param precision: ``"int8"``, ``"fp32"``, or ``None`` for both.
+    :param include_noncommercial: add the non-commercial models.
+    :param exclude_flagged: drop each quality-flagged model.
+    :param min_chrf: drop each model measured below this chrF.
+    :param pivot_preference: pivot languages, in order of preference.
+    :param max_routes: default ``limit`` of :meth:`Translator.routes`.
+    :param pivot_ranking: ``"auto"``, ``"phonological"`` or ``"table"``.
+    :param max_model_mb: largest model a route may use, in MB; ``None`` is no
+        cap; unset reads ``LINGUONNX_MAX_MODEL_MB``.
+    :param count_cached_as_free: whether a cached model is exempt from
+        ``max_model_mb``.
+    :param oversize_fallback: whether a pair no model under the cap serves may
+        use the smallest oversized model that does.
+    :param num_beams: beam width; 1 is greedy.
+    :param max_new_tokens: output token cap per hop.
+    :param length_penalty: exponent of the beam length normaliser.
+    :param no_repeat_ngram_size: ban a repeat of an n-gram of this size; 0 is off.
+    :param model_cache_size: loaded models kept in memory.
+    :param max_loaded_mb: size budget of the loaded-model cache, or ``None``.
+    :param max_concurrent_translations: translations that run at once, or
+        ``None``.
+    :param fetch_on_demand: whether an uncached model may be downloaded.
+    :param providers: ONNX Runtime execution providers; see
+        :mod:`linguonnx.providers`.
     """
     if model is not None:
         models = [model] if models is None else list(models) + [model]
@@ -838,20 +708,8 @@ def load_translator(models: Optional[Sequence[str]] = None,
     waive_budget = models is not None and isinstance(max_model_mb, _Unset) \
         and not operator_budget_is_set()
     if waive_budget:
-        # `models=`/`model=` is a caller naming exactly what they want, and it
-        # already overrides every entry filter. The size budget has to follow,
-        # or a graph built from one named model routes nothing: every fp32
-        # model above the library default (`aina-translator-ca-zh`, 9294 MB)
-        # raised `NoRouteError` for the pair it is the only model for, while
-        # its int8 twin (2345 MB) served the same pair.
-        #
-        # Only the *library's* own defaults are waived. Naming a model
-        # overrides library policy; it does not override the operator's, and
-        # `UNSET` is not "the default" - it reads `LINGUONNX_MAX_MODEL_MB` and
-        # then the download budget. Collapsing it to `None` unconditionally
-        # discarded a budget set on a metered link or a small-disk device:
-        # under `LINGUONNX_MAX_MODEL_MB=500`, a `models=` list of the 21
-        # registry entries over 4 GB routed all 136 GB of them.
+        # A named model waives the library's size cap, not one the operator
+        # set through the environment.
         max_model_mb = None
     return Translator(entries, prefer=prefer, max_hops=max_hops,
                       enforce_download_budget=not waive_budget,
