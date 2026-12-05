@@ -12,6 +12,7 @@ import pytest
 
 from linguonnx.model_manager import list_models
 from linguonnx.translate import load_translator
+from linguonnx.translate._tags import default_region_fallbacks, regional_fallbacks
 from linguonnx.translate.graph import TranslationGraph
 from linguonnx.translate.models import capability_from_entry
 
@@ -197,7 +198,7 @@ def test_a_region_whose_script_differs_never_falls_back():
     """`az-RU` is Cyrillic by default and `az` Latin; opus-mt-en-az writes
     Latin, so serving `az-RU` as `az` would change the script."""
     graph = load_translator(max_model_mb=None).graph
-    assert graph._regional_fallbacks("en", "az-RU") == []
+    assert regional_fallbacks("en", "az-RU", graph._addressable) == []
     tx = load_translator(max_model_mb=500, count_cached_as_free=False)
     assert not tx.can_translate("en", "az-RU")
 
@@ -208,7 +209,7 @@ def test_only_spanish_and_portuguese_reach_a_default_region_node():
     the default region of their language. `pt-PT` is reachable only through
     `pt`, so its fallback pair never finds a route that `pt` did not."""
     graph = load_translator(max_model_mb=None).graph
-    found = {node: graph._default_region_fallbacks("en", node)
+    found = {node: default_region_fallbacks("en", node, graph._addressable)
              for node in sorted(graph._addressable) if node != "en"}
     assert {node: pairs for node, pairs in found.items() if pairs} \
         == {"es": [("en", "es-ES")], "pt": [("en", "pt-PT")]}
@@ -216,9 +217,9 @@ def test_only_spanish_and_portuguese_reach_a_default_region_node():
 
 def test_a_script_or_private_use_subtag_is_never_dropped():
     graph = load_translator(max_model_mb=None).graph
-    assert ("es", "en") in graph._regional_fallbacks("es-ES", "en")
+    assert ("es", "en") in regional_fallbacks("es-ES", "en", graph._addressable)
     for node, base in (("sr-Latn", "sr"), ("zh-Hant", "zh"),
                        ("ext-PT-x-barranco", "ext")):
         assert base in graph._addressable
-        assert graph._regional_fallbacks(node, "en") == []
-        assert graph._regional_fallbacks("en", node) == []
+        assert regional_fallbacks(node, "en", graph._addressable) == []
+        assert regional_fallbacks("en", node, graph._addressable) == []

@@ -6,6 +6,7 @@ import time
 
 import pytest
 
+from linguonnx.translate._tags import default_region_fallbacks, regional_fallbacks
 from linguonnx.translate.graph import (Capability, Hop, InvalidRouteError,
                                        MalformedTagError, NoRouteError, Route,
                                        TranslationGraph, entry_runnability,
@@ -592,7 +593,7 @@ def test_a_bare_language_with_a_route_keeps_it():
     capped = TranslationGraph([marian("en", "es", size=1000),
                                marian("en", "es-ES", size=300)],
                               max_model_mb=500, oversize_fallback=True)
-    assert capped._default_region_fallbacks("en", "es") == [("en", "es-ES")]
+    assert default_region_fallbacks("en", "es", capped._addressable) == [("en", "es-ES")]
     route = capped.route("en", "es")
     assert (route.model_ids, route.hops[-1].tgt, route.waived_size_cap) \
         == (("opus-en-es",), "es", 500)
@@ -604,7 +605,7 @@ def test_a_bare_language_with_a_route_keeps_it():
 def test_a_bare_language_whose_default_region_is_unusable_has_no_route():
     # `pt` defaults to `pt-PT`, which no model here names.
     graph = TranslationGraph([marian("en", "pt-BR")])
-    assert graph._default_region_fallbacks("en", "pt") == []
+    assert default_region_fallbacks("en", "pt", graph._addressable) == []
     with pytest.raises(NoRouteError):
         graph.route("en", "pt")
 
@@ -1021,7 +1022,7 @@ def test_the_real_registry_advertises_only_what_it_can_route_under_a_cap():
     # A dropped region node whose language stays listed routes as that
     # language, as `pt-BR` does where no model names it.
     regional = {lang for lang in dropped
-                if (lang.split("-")[0], "en") in small._regional_fallbacks(lang, "en")
+                if (lang.split("-")[0], "en") in regional_fallbacks(lang, "en", small._addressable)
                 and lang.split("-")[0] in small.languages}
     assert {"es-419", "es-ES", "fr-CA"} <= regional
     assert "az-RU" in dropped - regional, "az-RU is Cyrillic, az is Latin"

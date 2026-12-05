@@ -1,26 +1,11 @@
 """Routing: which model, or chain of models, translates src -> tgt.
 
-Nodes are BCP-47 tags. An edge is a :class:`Capability`: one model's claim
-that it translates some set of directions. A bilingual model is one directed
-edge. A multilingual model is a covering set, stored once and expanded when a
-pair is resolved. :meth:`TranslationGraph.route` returns a :class:`Route`, an
-ordered list of :class:`Hop`. Nothing here loads a model.
-
-Capabilities that this library cannot run (see :func:`entry_runnability`) never
-route. ``max_model_mb`` bounds the download size of one model on a route, and
-every structure the search reads comes from :func:`_build_index`, so the
-budget applies everywhere or nowhere. With ``oversize_fallback`` a pair that
-nothing under the cap serves is retried with the cap raised to each oversized
-model size in turn, smallest first, up to ``LINGUONNX_MAX_DOWNLOAD_MB``.
-
-A candidate route sorts by ``_route_key``, lowest first. ``prefer`` orders only
-the first elements: ``fewest_hops`` is (flagged hops, hops, unproven,
-multilingual hops), ``dedicated`` is (flagged hops, multilingual hops, hops).
-Both end with (non-specialist hops, recency, licence tier, pivot rank, total
-size, model ids). A pivot is a configured preference or an endpoint of a
-dedicated edge, ordered by ``pivot_ranking``. Each leg keeps its best
-dedicated and best multilingual candidate. ``docs/routing.md`` has the full
-behaviour.
+Nodes are BCP-47 tags; an edge is a :class:`Capability`. Nothing here loads a
+model. A candidate route sorts by ``_route_key``, lowest first. ``prefer``
+orders only the first elements: ``fewest_hops`` is (flagged hops, hops,
+unproven, multilingual hops), ``dedicated`` is (flagged hops, multilingual
+hops, hops). Both end with (non-specialist hops, recency, licence tier, pivot
+rank, total size, model ids). ``docs/routing.md`` has the full behaviour.
 """
 
 from __future__ import annotations
@@ -36,12 +21,14 @@ from functools import lru_cache
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import (LanguageTagError, lang_distance, language_scope,
-                       likely_script, parent, parse_tag, standardize_lang,
-                       with_default_region)
+from linguatag import (LanguageTagError, language_scope, likely_script,
+                       parent, parse_tag, standardize_lang)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
+from linguonnx.translate._tags import (closer_region_node,
+                                       default_region_fallbacks, hint_pairs,
+                                       regional_fallbacks, same_script)
 
 LOG = logging.getLogger(__name__)
 
@@ -202,12 +189,6 @@ def _recency_sort_value(release_date: Optional[str]) -> float:
         LOG.warning("unparseable release_date %r; treating as unknown",
                     release_date)
         return float("inf")
-
-
-def _same_script(tag: str, other: str) -> bool:
-    """Whether two tags write in one script. An unknown script matches any."""
-    script, other_script = likely_script(tag), likely_script(other)
-    return script is None or other_script is None or script == other_script
 
 
 def normalize_tag(tag: str, strict: bool = False) -> str:
@@ -894,23 +875,10 @@ class TranslationGraph:
             sizes.add(capability.size_mb)
         return sorted(sizes)
 
-    def _search(self, src: str, tgt: str, max_hops: int, prefer: str,
-                short_circuit: bool, index: _Index,
-                fallback: bool) -> Tuple[List[Route], Optional[int]]:
-        """Enumerate under the cap, then above it only if that found nothing.
-
-        Returns the routes and the waived cap, ``None`` when it held.
-        """
-        found = self._enumerate(src, tgt, max_hops, prefer, short_circuit,
-                                index)
-        if found or not fallback:
-            return found, None
-        return self._escalate(src, tgt, max_hops, prefer, short_circuit, index)
-
     def _escalate(self, src: str, tgt: str, max_hops: int, prefer: str,
                   short_circuit: bool, index: _Index, clean_only: bool = False
                   ) -> Tuple[List[Route], Optional[int]]:
-        """The oversized half of :meth:`_search`.
+        """Routes under the smallest raised cap that finds any, and that cap.
 
         ``clean_only``: a step counts only if it adds a route with no flagged hop.
         """
@@ -937,8 +905,8 @@ class TranslationGraph:
                           short_circuit: bool, index: _Index, fallback: bool,
                           bare: Tuple[bool, bool] = (True, True)
                           ) -> Tuple[List[Route], Optional[int]]:
-        """:meth:`_search` over the pair, its :meth:`_regional_fallbacks`, then
-        its :meth:`_default_region_fallbacks` (only if the first group has no
+        """:meth:`_enumerate` over the pair, its :func:`regional_fallbacks`, then
+        its :func:`default_region_fallbacks` (only if the first group has no
         route, and only for endpoints sent bare).
 
         Every pair is tried within the cap before any is escalated, so `es-ES`
@@ -954,8 +922,8 @@ class TranslationGraph:
             last = self._hop(converter, *converter.pair)
             return [replace(route, tgt=tgt, hops=route.hops + (last,))
                     for route in found], waived
-        for pairs in ([(src, tgt)] + self._regional_fallbacks(src, tgt),
-                      self._default_region_fallbacks(src, tgt, *bare)):
+        for pairs in ([(src, tgt)] + regional_fallbacks(src, tgt, self._addressable),
+                      default_region_fallbacks(src, tgt, self._addressable, *bare)):
             held: List[Route] = []
             for pair_src, pair_tgt in pairs:
                 found = self._enumerate(pair_src, pair_tgt, max_hops, prefer,
@@ -1075,86 +1043,19 @@ class TranslationGraph:
         if node in self._addressable or "-" not in node \
                 or node in NONSTANDARD_TAGS.values():
             return node
-        regional = self._closer_region_node(node)
+        regional = closer_region_node(node, self._addressable)
         if regional:
             LOG.debug("%r is not a graph node; routing it as %r", node, regional)
             return regional
         # The graph is keyed on the language subtag, so serve `pt-BR` as `pt`.
         # A script is never dropped: `zh-TW` is `zh-Hant`, `az-Cyrl` is not `az`.
         base = node.split("-")[0]
-        target = base if _same_script(node, base) \
+        target = base if same_script(node, base) \
             else f"{base}-{likely_script(node)}"
         if target in self._addressable:
             LOG.debug("%r is not a graph node; routing it as %r", node, target)
             return target
         return node
-
-    #: A language subtag followed by a region alone: `es-ES`, `es-419`.
-    _REGION_TAG_RE = re.compile(r"^([a-z]{2,3})-(?:[A-Z]{2}|[0-9]{3})$")
-
-    def _closer_region_node(self, node: str) -> Optional[str]:
-        """The region node CLDR matching rates closer to ``node`` than the bare
-        language, or ``None``: `es-MX` gives `es-419`, `es-GQ` keeps `es`."""
-        match = self._REGION_TAG_RE.match(node)
-        if not match:
-            return None
-        base = match.group(1)
-        best, best_distance = None, lang_distance(node, base)
-        for candidate in self._addressable:
-            found = self._REGION_TAG_RE.match(candidate)
-            if found and found.group(1) == base:
-                distance = lang_distance(node, candidate)
-                if distance < best_distance:
-                    best, best_distance = candidate, distance
-        return best
-
-    def _regional_fallbacks(self, src: str, tgt: str) -> List[Tuple[str, str]]:
-        """Endpoint pairs to try when ``src -> tgt`` has no route.
-
-        Drops a region the models do not distinguish, the source's first, then
-        the target's, then both. Keeps a region whose default script differs
-        from its language's (`az-RU`), and any script, variant or private-use
-        subtag (`sr-Latn`, `ext-PT-x-barranco`).
-        """
-        def base(node: str) -> str:
-            match = self._REGION_TAG_RE.match(node)
-            if match and match.group(1) in self._addressable \
-                    and _same_script(node, match.group(1)):
-                return match.group(1)
-            return node
-
-        out: List[Tuple[str, str]] = []
-        for pair in ((base(src), tgt), (src, base(tgt)), (base(src), base(tgt))):
-            if pair != (src, tgt) and pair[0] != pair[1] and pair not in out:
-                out.append(pair)
-        return out
-
-    def _default_region_fallbacks(self, src: str, tgt: str,
-                                  bare_src: bool = True, bare_tgt: bool = True
-                                  ) -> List[Tuple[str, str]]:
-        """Endpoint pairs to try after :meth:`_regional_fallbacks` found nothing.
-
-        A bare language is tried at its default region (`es` as `es-ES`) when
-        that node exists and keeps the language and its script (`yue-CN` is
-        Simplified, so `yue` never takes it). An endpoint sent with a region
-        keeps its node.
-        """
-        def regional(node: str, bare: bool) -> str:
-            if not bare:
-                return node
-            default = with_default_region(node)
-            match = self._REGION_TAG_RE.match(default)
-            if match and match.group(1) == node and default in self._addressable \
-                    and likely_script(default) == likely_script(node):
-                return default
-            return node
-
-        out: List[Tuple[str, str]] = []
-        for pair in ((regional(src, bare_src), tgt), (src, regional(tgt, bare_tgt)),
-                     (regional(src, bare_src), regional(tgt, bare_tgt))):
-            if pair != (src, tgt) and pair[0] != pair[1] and pair not in out:
-                out.append(pair)
-        return out
 
     def capabilities_for(self, src: str, tgt: str,
                          index: Optional[_Index] = None) -> List[Capability]:
@@ -1487,20 +1388,6 @@ class TranslationGraph:
              if lang in barred})
         return f" -- {'; '.join(flags)}" if flags else ""
 
-    def _hint_pairs(self, src: str, tgt: str) -> List[Tuple[str, str]]:
-        """The pair and its forms without a region subtag, for the failure hints.
-
-        A filtered-out model is not in the graph, so :meth:`_regional_fallbacks`
-        cannot see its language; `kab-DZ` must still find the `kab` model.
-        """
-        def base(tag: str) -> str:
-            match = self._REGION_TAG_RE.match(tag)
-            if match and _same_script(tag, match.group(1)):
-                return match.group(1)
-            return tag
-        return list(dict.fromkeys([(src, tgt), (base(src), tgt),
-                                   (src, base(tgt)), (base(src), base(tgt))]))
-
     def _related_hint(self, src: str, tgt: str) -> str:
         """Name the :data:`RELATED_LANGUAGES` of an endpoint that no model names.
 
@@ -1530,7 +1417,7 @@ class TranslationGraph:
 
     def _excluded_hint(self, src: str, tgt: str) -> str:
         """Say so when a selection filter (non-commercial licence) is the blocker."""
-        pairs = self._hint_pairs(src, tgt)
+        pairs = hint_pairs(src, tgt)
         covering: Dict[str, List[str]] = {}
         for cap, hint in self.excluded_capabilities:
             if any(cap.covers(*pair) for pair in pairs):
@@ -1540,7 +1427,7 @@ class TranslationGraph:
 
     def _uncached_hint(self, src: str, tgt: str) -> str:
         """Say so when only an uncached model covers the pair and ``fetch_on_demand`` is off."""
-        pairs = self._hint_pairs(src, tgt)
+        pairs = hint_pairs(src, tgt)
         covering = sorted({f"{cap.model_id} ({cap.size_mb} MB)"
                            for cap in self.uncached_capabilities
                            if any(cap.covers(*pair) for pair in pairs)})
@@ -1553,7 +1440,7 @@ class TranslationGraph:
 
     def _unrunnable_hint(self, src: str, tgt: str) -> str:
         """Say so when only a model nothing can run covers the pair."""
-        pairs = self._hint_pairs(src, tgt)
+        pairs = hint_pairs(src, tgt)
         blocked = [cap for cap in self.unrunnable_capabilities
                    if any(cap.covers(*pair) for pair in pairs)]
         if not blocked:
