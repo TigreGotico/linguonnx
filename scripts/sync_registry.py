@@ -688,6 +688,33 @@ LICENSE_TIERS: Dict[str, str] = {
     "CC-BY-NC-4.0": "non-commercial",
 }
 
+#: Base model of a fine-tune whose card licence does not carry the base
+#: model's terms. The export cards name only the upstream repo, so the base
+#: is recorded here by hand; the registry test that every ``arch: nllb``
+#: entry is non-commercial catches a fine-tune missing from this table.
+#: Source: https://huggingface.co/dsfsi/nllb_200_distilled_600m-eng-amh ,
+#: https://huggingface.co/Transducens/IbRo-nllb
+FINE_TUNE_BASES: Dict[str, str] = {
+    "nllb_200_distilled_600m-eng-amh": "facebook/nllb-200-distilled-600M",
+    "nllb_200_distilled_600m-amh-eng": "facebook/nllb-200-distilled-600M",
+    "nllb_200_distilled_600m-eng-yor": "facebook/nllb-200-distilled-600M",
+    "nllb_200_distilled_600m-yor-eng": "facebook/nllb-200-distilled-600M",
+    "nllb_200_distilled_600m-eng-zul": "facebook/nllb-200-distilled-600M",
+    "nllb_200_distilled_600m-zul-eng": "facebook/nllb-200-distilled-600M",
+    "IbRo-nllb": "facebook/nllb-200-1.3B",
+}
+
+#: Base models whose licence binds every fine-tune, whatever licence the
+#: fine-tune's card states. Each fine-tune gets ``license_tier:
+#: non-commercial`` and this text as ``license_note``.
+NON_COMMERCIAL_BASES: Dict[str, str] = {
+    "facebook/nllb-200-distilled-600M": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "facebook/nllb-200-1.3B": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "facebook/nllb-200-distilled-1.3B": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "facebook/nllb-200-3.3B": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+}
+
+
 # ---------------------------------------------------------------------------
 # Specialist provenance
 # ---------------------------------------------------------------------------
@@ -1056,7 +1083,7 @@ class GroupModel(Exception):
 GENERATED_KEYS: FrozenSet[str] = frozenset({
     # shared / all architectures
     "arch", "base_model", "extra_files", "graphs", "hf_repo", "license",
-    "license_tier", "model_id", "precision", "provenance_org",
+    "license_tier", "license_note", "model_id", "precision", "provenance_org",
     "release_date", "side_files", "size_mb",
     # language coverage, read out of each export's own tokenizer files
     "languages", "native_codes", "pair", "src_languages", "tgt_languages",
@@ -2329,6 +2356,7 @@ def translate_entries(repo_id: str, detail: dict, readme: str) -> Dict[str, dict
     files = _files_of(detail)
     arch = _arch(detail, files, model_id)
     license_id = _license_of(detail, readme, model_id)
+    fine_tune_base = FINE_TUNE_BASES.get(model_id)
 
     shared: Dict[str, object] = {"arch": arch}
     if arch in ARCH_EXTRAS:
@@ -2557,6 +2585,9 @@ def translate_entries(repo_id: str, detail: dict, readme: str) -> Dict[str, dict
         entry.update({k: v for k, v in shared.items() if k != "arch"})
         entry["license"] = license_id
         entry["license_tier"] = LICENSE_TIERS[license_id]
+        if fine_tune_base in NON_COMMERCIAL_BASES:
+            entry["license_tier"] = "non-commercial"
+            entry["license_note"] = NON_COMMERCIAL_BASES[fine_tune_base]
         entry["size_mb"] = max(1, round(size / 1e6))
         entry["precision"] = "int8" if prefix else "fp32"
         provenance_org, release_date = _provenance_for(entry["model_id"])

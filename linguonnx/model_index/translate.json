@@ -239,7 +239,8 @@
       "oc"
     ],
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "IbRo-nllb",
     "native_codes": {
       "an": "arg_Latn",
@@ -333,7 +334,8 @@
       "oc"
     ],
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "IbRo-nllb-int8",
     "native_codes": {
       "an": "arg_Latn",
@@ -14151,7 +14153,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-amh-eng-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-amh-eng",
     "native_codes": {
       "am": "amh_Ethi",
@@ -14186,7 +14189,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-amh-eng-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-amh-eng-int8",
     "native_codes": {
       "am": "amh_Ethi",
@@ -14220,7 +14224,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-eng-amh-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-eng-amh",
     "native_codes": {
       "am": "amh_Ethi",
@@ -14255,7 +14260,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-eng-amh-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-eng-amh-int8",
     "native_codes": {
       "am": "amh_Ethi",
@@ -14289,7 +14295,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-eng-yor-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-eng-yor",
     "native_codes": {
       "en": "eng_Latn",
@@ -14324,7 +14331,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-eng-yor-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-eng-yor-int8",
     "native_codes": {
       "en": "eng_Latn",
@@ -14358,7 +14366,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-eng-zul-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-eng-zul",
     "native_codes": {
       "en": "eng_Latn",
@@ -14393,7 +14402,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-eng-zul-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-eng-zul-int8",
     "native_codes": {
       "en": "eng_Latn",
@@ -14427,7 +14437,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-yor-eng-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-yor-eng",
     "native_codes": {
       "en": "eng_Latn",
@@ -14462,7 +14473,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-yor-eng-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-yor-eng-int8",
     "native_codes": {
       "en": "eng_Latn",
@@ -14496,7 +14508,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-zul-eng-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-zul-eng",
     "native_codes": {
       "en": "eng_Latn",
@@ -14531,7 +14544,8 @@
     },
     "hf_repo": "Linguonnx/nllb_200_distilled_600m-zul-eng-onnx",
     "license": "Apache-2.0",
-    "license_tier": "permissive",
+    "license_note": "fine-tune of NLLB-200 (CC-BY-NC-4.0)",
+    "license_tier": "non-commercial",
     "model_id": "nllb_200_distilled_600m-zul-eng-int8",
     "native_codes": {
       "en": "eng_Latn",

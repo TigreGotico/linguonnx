@@ -40,14 +40,14 @@ weights and no precision, so the precision filter never removes it.
 | `nos-mt-*` (7) | OpenNMT | one pair each; en↔gl, es↔gl, es → {arg, arn, ast} | 445 MB – 747 MB | MIT |
 | `mt-hitz-*` (6) | Marian | `ca-eu`, `en-eu`, `es-eu`, `eu-en`, `eu-es`, `gl-eu` | 90 MB – 153 MB | Apache-2.0 |
 | `m2m100_418M_*` African fine-tunes (18) | M2M100 | one pair each; fr↔{bam, bbj, ewe, fon, mos}, en↔{hau, ibo, lug, nso} | 1.21 GB – 4.76 GB | Apache-2.0 for the `nso` pair; **AFL-3.0 for the rest** |
-| `nllb_200_distilled_600m-*` (6) | NLLB-200-600M fine-tune (DSFSI) | one pair each; en↔{am, yo, zu} | 1.90 GB – 7.41 GB | Apache-2.0 |
+| `nllb_200_distilled_600m-*` (6) | NLLB-200-600M fine-tune (DSFSI) | one pair each; en↔{am, yo, zu} | 1.90 GB – 7.41 GB | **non-commercial** (fine-tune of NLLB-200), Apache-2.0 card |
 | `translate-eus-cat`, `translate-oci-cat` | Pegasus (fast) | `eu-ca`, `oc-ca` | 590 MB each | MIT |
 | `arat5-arabic-dialects-translation` | T5 (fast), AraT5 fine-tune | 12 Arabic varieties → Modern Standard Arabic (`ar`), **one-way**: acm, aeb, afb, apc, apd, arq, ars, ary, arz, ayl, ayn, ayp | 2.0 GB | Apache-2.0 |
 | `vinai-translate-vi2en-v2` | mBART fine-tune | Vietnamese → English, **one-way**; fp32 only, no int8 | 3.5 GB (fp32) | **AGPL-3.0** |
 | `opus-mt-*` (124) | Marian | one pair each | 78 MB – 2.34 GB | Apache-2.0 or CC-BY-4.0 |
 | `afrigloss-opus-mt-*` (14) | Marian fine-tune | one pair each; en → {ee, ha, ig, sn, sw, tw, yo}, fr → {ee, ha, ig, sn, sw, tw, yo} | 216 MB – 904 MB | **CC-BY-NC-4.0**; fr-ee, fr-ha, fr-ig, fr-sn: Apache-2.0 |
 | `afrigloss-nllb-600m`, `-1.3b` | NLLB-200 fine-tune | {en, fr} → {ee, ha, ig, sn, sw, tw, yo}: 14 directions | 1.9 GB – 11.9 GB | **CC-BY-NC-4.0** |
-| `IbRo-nllb` | NLLB-1.3B fine-tune | es ↔ {an, ast, ca, gl, oc (Aranese)}, ca ↔ oc: 12 directions | 3.04 GB – 11.9 GB | Apache-2.0 |
+| `IbRo-nllb` | NLLB-1.3B fine-tune | es ↔ {an, ast, ca, gl, oc (Aranese)}, ca ↔ oc: 12 directions | 3.04 GB – 11.9 GB | **non-commercial** (fine-tune of NLLB-200), Apache-2.0 card |
 | `Plume32k`, `Plume128k` | Gemma decoder-only (`causal-lm`) | ca ↔ {de, en, es, eu, fr, gl, it, pt}: 16 directions | 2.76 GB – 10.0 GB | Apache-2.0 |
 | `madlad400-3b-mt-oc_aranes`, `-ast-an-oc_aranes` | MADLAD-400-3B fine-tune | {ca, en, es, fr} ↔ oc (Aranese): 8 directions; {ca, en, es, fr} ↔ {an, ast, oc}: 24 directions | 4.95 GB – 19.7 GB | Apache-2.0 |
 | `madlad400-3b-mt-es_ES`, `-es_419` | MADLAD-400-3B fine-tune | every MADLAD language → `es-ES`, or → `es-419` | 4.95 GB – 19.7 GB | Apache-2.0 |
@@ -80,10 +80,14 @@ Together they reach 591 languages over the default graph on a base install,
 and 606 with every extra. MADLAD supplies most
 of the tail: nearly three hundred languages that no other model here has.
 
-Thirty-two entries are non-commercial and out of the default graph:
+Forty-six entries are non-commercial and out of the default graph:
 `nllb-600M`, `aina-es-oc`, `aina-translator-es-an`, `aina-translator-es-ast`,
-`afrigloss-nllb-600m`, `afrigloss-nllb-1.3b` and ten of the
-`afrigloss-opus-mt-*` pairs, in both precisions. See [licences.md](licences.md).
+`afrigloss-nllb-600m`, `afrigloss-nllb-1.3b`, ten of the
+`afrigloss-opus-mt-*` pairs, the six `nllb_200_distilled_600m-*` pairs and
+`IbRo-nllb`, in both precisions.
+
+The last seven models have Apache-2.0 cards, but they are fine-tunes of
+NLLB-200, which is CC-BY-NC-4.0. See [licences.md](licences.md).
 
 The `m2m100_418M_*` African fine-tunes carry Apache-2.0 for the `en-nso` and
 `nso-en` pair, and AFL-3.0 for the other sixteen. AFL-3.0 grants use, modification
@@ -254,8 +258,8 @@ reference, which releases that model's three ONNX sessions once nothing else
 holds it, so a request still decoding through an evicted model keeps working,
 and its sessions go when it finishes.
 
-The bound matters because the whole default graph is 213 models and about
-165 GB. Without it, a long-lived server that routes over many language pairs
+The bound matters because the whole default graph is 206 models and about
+151 GB. Without it, a long-lived server that routes over many language pairs
 converges on loading all of them, gets OOM-killed, restarts cold, and pays
 every download again.
 
