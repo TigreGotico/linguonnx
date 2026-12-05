@@ -1352,7 +1352,8 @@ class TranslationGraph:
         if converter is not None:
             return self._variety_route(converter, prefer, max_hops)
         if src == tgt:
-            blocked = [cap for cap in self.unrunnable_capabilities if cap.pair == exact]
+            blocked = [cap for cap in self.unrunnable_capabilities
+                       if cap.pair == exact and "-" in exact[0]]
             if blocked:
                 raise NoRouteError(
                     f"no route from {raw_src!r} to {raw_tgt!r} -- {blocked[0].model_id} "

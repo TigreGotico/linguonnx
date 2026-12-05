@@ -68,7 +68,7 @@ def test_without_the_package_the_error_names_the_extra(without_package):
         load_translator().route("pt-PT", "pt-BR")
 
 
-@pytest.mark.parametrize("src, tgt", [("pt-PT", "pt-PT"), ("pt-BR", "pt-PT"), ("pt", "pt")])
+@pytest.mark.parametrize("src, tgt", [("pt-PT", "pt-PT"), ("pt-BR", "pt-PT"), ("pt", "pt"), ("pt", "pt-PT")])
 def test_without_the_package_other_same_language_requests_are_as_before(without_package, src, tgt):
     with pytest.raises(NoRouteError, match="^source and target are the same language"):
         load_translator().route(src, tgt)
