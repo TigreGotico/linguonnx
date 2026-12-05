@@ -1,0 +1,72 @@
+"""Each keyword of ``load_translator`` reaches the Translator it builds.
+
+Every option is set to a value that differs from its default. The option table
+in ``docs/translate.md`` lists the same keywords.
+"""
+import inspect
+import re
+from pathlib import Path
+
+import pytest
+
+from linguonnx import model_manager
+from linguonnx.translate import is_quality_flagged, load_translator
+from linguonnx.model_manager import list_models
+
+ROOT = Path(__file__).resolve().parent.parent
+OPUS = "opus-mt-pt-en-int8"
+
+
+def _registry():
+    return list_models(kind="translate")
+
+
+CHECKS = {
+    "models": ([OPUS], lambda tx: set(tx.models) == {OPUS}),
+    "model": (OPUS, lambda tx: set(tx.models) == {OPUS}),
+    "prefer": ("dedicated", lambda tx: tx.prefer == "dedicated"),
+    "max_hops": (3, lambda tx: tx.max_hops == 3),
+    "precision": ("fp32", lambda tx: {e.get("precision") for e in tx.models.values()}
+                  <= {"fp32", None}),
+    "include_noncommercial": (True, lambda tx: any(
+        e["license_tier"] == "non-commercial" for e in tx.models.values())),
+    "exclude_flagged": (True, lambda tx: not any(
+        is_quality_flagged(m, _registry()) for m in tx.models)),
+    "min_chrf": (50.0, lambda tx: all(
+        (e.get("quality") or {}).get("chrf_vs_ref") is None
+        or e["quality"]["chrf_vs_ref"] >= 50.0 for e in tx.models.values())),
+    "pivot_preference": (["fr"], lambda tx: tx.graph.pivot_preference == ("fr",)),
+    "max_routes": (3, lambda tx: tx.graph.max_routes == 3),
+    "pivot_ranking": ("table", lambda tx: tx.pivot_ranking == "table"),
+    "max_model_mb": (321, lambda tx: tx.max_model_mb == 321),
+    "count_cached_as_free": (False, lambda tx: tx.count_cached_as_free is False),
+    "oversize_fallback": (True, lambda tx: tx.oversize_fallback is True),
+    "num_beams": (2, lambda tx: tx.generation.num_beams == 2),
+    "max_new_tokens": (64, lambda tx: tx.generation.max_new_tokens == 64),
+    "length_penalty": (0.5, lambda tx: tx.generation.length_penalty == 0.5),
+    "no_repeat_ngram_size": (3, lambda tx: tx.generation.no_repeat_ngram_size == 3),
+    "model_cache_size": (2, lambda tx: tx._cache_size == 2),
+    "max_loaded_mb": (900, lambda tx: tx._max_loaded_mb == 900),
+    "max_concurrent_translations": (2, lambda tx: tx._max_concurrent == 2),
+    "fetch_on_demand": (False, lambda tx: tx.fetch_on_demand is False),
+    "providers": (["CPUExecutionProvider"],
+                  lambda tx: tx._providers == ["CPUExecutionProvider"]),
+}
+
+
+def test_every_keyword_has_a_check():
+    assert set(CHECKS) == set(inspect.signature(load_translator).parameters)
+
+
+def test_every_keyword_has_a_docs_row():
+    text = (ROOT / "docs" / "translate.md").read_text(encoding="utf-8")
+    rows = set(re.findall(r"^\| `(\w+)` \|", text, flags=re.MULTILINE))
+    assert set(inspect.signature(load_translator).parameters) <= rows
+
+
+@pytest.mark.parametrize("name", sorted(CHECKS))
+def test_keyword_reaches_the_translator(name, monkeypatch):
+    value, check = CHECKS[name]
+    if name == "fetch_on_demand":
+        monkeypatch.setattr(model_manager, "is_cached", lambda *a, **k: True)
+    assert check(load_translator(**{name: value}))
