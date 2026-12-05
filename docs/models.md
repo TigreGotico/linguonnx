@@ -620,23 +620,21 @@ fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt` are not measured.
 With the `rules` extra installed, a `pt-PT` request gets one more hop: the
 entry `desacordo-pt-PT` runs `desacordo_ortografico.convert_vocabulary` on the
 output of the model. It changes the Brazilian words that its cited table holds
-and keeps the grammar. With desacordo_ortografico 0.7.4a1 and tugalex 3.5.0a1
-it changes 7 of the 30 saved `pt-PT` outputs: European markers go from 10 to
-17, and Brazilian markers from 14 to 7
+and keeps the grammar. With desacordo_ortografico 0.8.0a1 and tugalex 3.9.0a1
+it changes 9 of the 30 saved `pt-PT` outputs: European markers go from 10 to
+19, and Brazilian markers from 14 to 5
 ([`converter.json`](../benchmarks/pt_variant/converter.json), written by
 `benchmarks/pt_variant_converter.py`). The pair table is in tugalex, so a newer
 tugalex converts more words. "estou comendo" stays.
 
 The converter keeps `{slots}`, web addresses, e-mail addresses and a
-capitalised name that is not the first word of the sentence. Its known limits, with desacordo_ortografico 0.7.4a1 and tugalex 3.5.0a1:
+capitalised name. Its known limits, with desacordo_ortografico 0.8.0a1 and tugalex 3.9.0a1:
 
 - It chooses the sense of a word from cue words in the sentence: a painter's
   "tela" stays, and the "tela" of a phone becomes "ecrã". A sentence with no
   cue word can get the wrong sense.
 - An adjective after a converted noun keeps the old gender: "A minha tela
   nova" becomes "O meu ecrã nova".
-- A capitalised word at the start of a sentence is converted, also when it is
-  a name: "Tela Silva" becomes "Ecrã Silva".
 - It adds no article: "Tomei café da manhã" becomes "Tomei pequeno-almoço".
 
 A caller who does not want the converter asks for `pt`, or pins the model
