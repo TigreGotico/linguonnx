@@ -117,5 +117,5 @@ pt-BR	pt-PT	default	1	pt>pt-PT desacordo-pt-PT None 0MB
 pt-BR	pt-PT	unlimited	1	pt>pt-PT desacordo-pt-PT None 0MB
 pt-PT	en	default	1	pt>en opus-mt-pt-en-int8 None 172MB
 pt-PT	en	unlimited	1	pt>en opus-mt-pt-en-int8 None 172MB
-pt-PT	pt-BR	default	0	NoRouteError: no route from 'pt-PT' to 'pt-BR' within 2 hop(s)
-pt-PT	pt-BR	unlimited	0	NoRouteError: no route from 'pt-PT' to 'pt-BR' within 2 hop(s)
+pt-PT	pt-BR	default	1	pt-PT>pt-BR desacordo-pt-BR None 0MB
+pt-PT	pt-BR	unlimited	1	pt-PT>pt-BR desacordo-pt-BR None 0MB

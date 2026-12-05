@@ -17,7 +17,7 @@ raw ONNX graphs.
 | Extra | Adds | Use |
 | --- | --- | --- |
 | `distance` | `orthography2ipa` | Pivot ranking by phonological distance |
-| `rules` | `pt2barranquenho`, `pt2mirandese`, `desacordo_ortografico` | The rule-based translators and the European Portuguese word converter |
+| `rules` | `pt2barranquenho`, `pt2mirandese`, `desacordo_ortografico` | The rule-based translators and the `pt-PT` and `pt-BR` word converters |
 | `indic` | `regex`, `sacremoses`, `indic-nlp-library-itt` | IndicTrans2 preprocessing |
 | `opennmt` | `sacremoses`, `subword-nmt` | The Proxecto Nós models |
 | `fast-tokenizers` | `tokenizers`, `regex` | AfroLID, the Softcatalà Pegasus pairs and AraT5 (`tokenizers`), Plume (`regex`) |

@@ -3,7 +3,7 @@
 
 Two JSON files under `linguonnx/model_index/` say what exists: `lid.json` for
 language identification and `translate.json` for translation. They hold 12 and
-454 entries. Every ONNX entry names a HuggingFace repo, the exact files to
+455 entries. Every ONNX entry names a HuggingFace repo, the exact files to
 fetch, the languages covered, the licence and the size. A rule-based entry
 names a Python function instead of files. See
 [Rule-based models](#rule-based-models).
@@ -14,7 +14,7 @@ it sounds.
 
 ## What is in the translation registry
 
-454 entries is 225 int8 and 226 fp32 entries across 226 models, plus 3
+455 entries is 225 int8 and 226 fp32 entries across 226 models, plus 4
 rule-based entries. `load_translator()` defaults to `precision="int8"`. Pass
 `precision="fp32"` or `precision=None` for both. A rule-based entry has no
 weights and no precision, so the precision filter never removes it.
@@ -184,7 +184,7 @@ print(entry["arch"], entry["pair"], entry["license"], entry["size_mb"])
 # marian ['pt', 'en'] Apache-2.0 172
 
 print(len(list_models(kind="translate")), len(list_models(kind="lid")))
-# 454 12
+# 455 12
 ```
 
 ## The download cache
@@ -249,7 +249,7 @@ reference, which releases that model's three ONNX sessions once nothing else
 holds it, so a request still decoding through an evicted model keeps working,
 and its sessions go when it finishes.
 
-The bound matters because the whole default graph is 212 models and about
+The bound matters because the whole default graph is 213 models and about
 165 GB. Without it, a long-lived server that routes over many language pairs
 converges on loading all of them, gets OOM-killed, restarts cold, and pays
 every download again.
@@ -639,6 +639,10 @@ capitalised name. Its known limits, with desacordo_ortografico 0.8.0a1 and tugal
 
 A caller who does not want the converter asks for `pt`, or pins the model
 with `model=`.
+
+The entry `desacordo-pt-BR` runs the same function from `pt-PT` to `pt-BR`.
+It serves only a `pt-PT -> pt-BR` request and never follows another model.
+See [translate.md](translate.md) for its limits.
 
 A repo whose *name* is a family, `opus-mt-itc-itc`, `opus-mt-mul-en`, is not
 a pair at all and is not treated as one. `itc` is the Italic family, so no

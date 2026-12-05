@@ -192,6 +192,29 @@ numbers. The converter is not a translation hop: the router finds the best
 route to `pt` under `max_hops` and adds the converter after it. Without the
 extra, the request gets that route alone.
 
+The other direction, `pt-PT -> pt-BR`, has its own entry,
+`desacordo-pt-BR`. It runs only for that exact request and never follows
+another model, so `en -> pt-BR` keeps the `>>pob<<` token of
+`opus-mt-en-pt-int8` and no converter:
+
+```python
+t.route("pt-PT", "pt-BR").model_ids  # ('desacordo-pt-BR',)
+t.translate("Perdi o autocarro.", "pt-PT", "pt-BR")  # 'Perdi o ônibus.'
+```
+
+Without the extra, `pt-PT -> pt-BR` raises `NoRouteError` and the message
+names `linguonnx[rules]`. Known limits
+of `desacordo-pt-BR`:
+
+- It is not the inverse of `desacordo-pt-PT`. Some pairs convert in one
+  direction only: "sorvete" becomes "gelado" for `pt-PT`, but "gelado" stays
+  for `pt-BR`.
+- A word with two senses takes its default sense when no cue word is in the
+  sentence: "O rato fugiu." stays, and "Clica no rato do computador." becomes
+  "Clica no mouse do computador.".
+- An adjective after a converted noun keeps the old gender: "Um ecrã gelado."
+  becomes "Uma tela gelado.".
+
 The mirror case is harmless: `opus-mt-pt-en-onnx` is an export of
 `opus-mt-ROMANCE-en`, multi-*source*. The source language is inferred from the
 text, so `pt -> en` still holds without any token.
@@ -358,11 +381,12 @@ when it is the only cover for a pair. See
 
 A `rules` entry has no ONNX graph. `TranslationModel.translate` imports the
 function that the entry's `callable` names and gives it each line of the input
-in turn. The line breaks stay as they are. Three such models come from the
+in turn. The line breaks stay as they are. Four such models come from the
 `rules` extra: `pt2barranquenho` translates Portuguese into Barranquenho,
 `ext-PT-x-barranco`, `pt2mirandese` translates Portuguese into Mirandese,
-`mwl`, and `desacordo-pt-PT` converts the words of Portuguese text to European
-Portuguese, `pt-PT`.
+`mwl`, `desacordo-pt-PT` converts the words of Portuguese text to European
+Portuguese, `pt-PT`, and `desacordo-pt-BR` converts the words of `pt-PT` text
+to Brazilian Portuguese, `pt-BR`.
 
 ```python
 from linguonnx import load_translator

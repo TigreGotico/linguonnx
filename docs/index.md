@@ -6,7 +6,7 @@ ONNX Runtime and no torch.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/budgets-dark.svg">
-  <img alt="On a base install, a 500 MB budget keeps 132 of 212 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
+  <img alt="On a base install, a 500 MB budget keeps 133 of 213 models but only 234 of 591 languages; 300 MB keeps 77 languages." src="img/budgets.svg">
 </picture>
 
 `img/plot_budgets.py` makes this figure from `benchmarks/results.json`, which
@@ -40,7 +40,7 @@ print(tx.translate("bom dia, como estás?", src="pt", tgt="en"))
 
 | | |
 | --- | --- |
-| Translation registry | 454 entries: 225 int8 and 226 fp32, from 226 models, and 3 rule-based translators |
+| Translation registry | 455 entries: 225 int8 and 226 fp32, from 226 models, and 4 rule-based translators |
 | Language identification registry | 12 entries |
 | Reachable languages | 591 on a base install, 606 with every extra, over the default graph |
 | Default LID model | `glotlid-int8`: Apache-2.0, the widest coverage |
