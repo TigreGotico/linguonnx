@@ -1352,9 +1352,11 @@ class TranslationGraph:
         if converter is not None:
             return self._variety_route(converter, prefer, max_hops)
         if src == tgt:
-            hint = self._unrunnable_hint(*exact) if exact != (src, tgt) else ""
-            if hint:
-                raise NoRouteError(f"no route from {raw_src!r} to {raw_tgt!r}{hint}")
+            blocked = [cap for cap in self.unrunnable_capabilities if cap.pair == exact]
+            if blocked:
+                raise NoRouteError(
+                    f"no route from {raw_src!r} to {raw_tgt!r} -- {blocked[0].model_id} "
+                    f"cannot be run: {blocked[0].unrunnable_because}")
             raise NoRouteError(
                 f"source and target are the same language ({src!r}); nothing to translate")
         index = self._resolve(max_model_mb, count_cached_as_free)
@@ -1368,8 +1370,7 @@ class TranslationGraph:
                 f"{max_hops} hop(s)"
                 f"{self._why_not(src, tgt, max_hops, prefer, index, fallback=fallback)}"
                 f"{self._barred_hint(src, tgt)}"
-                f"{self._related_hint(src, tgt)}"
-                f"{self._unrunnable_hint(*exact) if exact != (src, tgt) else ''}")
+                f"{self._related_hint(src, tgt)}")
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
