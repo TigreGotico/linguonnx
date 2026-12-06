@@ -72,3 +72,37 @@ def test_without_the_package_the_error_names_the_extra(without_package):
 def test_without_the_package_other_same_language_requests_are_as_before(without_package, src, tgt):
     with pytest.raises(NoRouteError, match="^source and target are the same language"):
         load_translator().route(src, tgt)
+
+
+BARE_PT_MESSAGE = "source and target are the same language ('pt'); nothing to translate"
+
+
+@pytest.mark.parametrize("src", ["pt-PT", "pt-BR"])
+def test_regional_portuguese_to_bare_pt_is_one_same_language_error(src):
+    with pytest.raises(NoRouteError) as raised:
+        load_translator().route(src, "pt")
+    assert str(raised.value) == BARE_PT_MESSAGE
+
+
+def test_pt_to_pt_br_message_is_unchanged():
+    with pytest.raises(NoRouteError) as raised:
+        load_translator().route("pt", "pt-BR")
+    assert str(raised.value) == BARE_PT_MESSAGE
+
+
+def test_pt_to_pt_pt_still_routes():
+    assert load_translator().route("pt", "pt-PT").model_ids == ("desacordo-pt-PT",)
+
+
+@pytest.mark.parametrize("src, tgt, models", [
+    ("fr-CA", "fr", ("madlad400-3b-mt-int8",)),
+    ("pt-PT", "pt-BR", ("desacordo-pt-BR",)),
+    ("pt-BR", "pt-PT", ("desacordo-pt-PT",)),
+])
+def test_neighbouring_requests_keep_their_routes(src, tgt, models):
+    assert load_translator().route(src, tgt).model_ids == models
+
+
+def test_other_regional_to_bare_without_route_keeps_its_message():
+    with pytest.raises(NoRouteError, match=r"^no route from 'es-CO' to 'es' within 2 hop\(s\)"):
+        load_translator().route("es-CO", "es")
