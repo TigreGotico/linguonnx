@@ -1309,7 +1309,8 @@ class TranslationGraph:
                                                short_circuit=True, index=index,
                                                fallback=fallback, bare=bare)
         if not found:
-            if bare[1] and self._is_variety_of(raw_src, tgt):
+            if bare[1] and _exact(raw_src) in {t for pair in self._variety_converters
+                                               for t in pair if t.split("-")[0] == tgt}:
                 raise NoRouteError(self._same_language_message(tgt))
             raise NoRouteError(
                 f"no route from {raw_src!r} to {raw_tgt!r} within "
@@ -1322,14 +1323,6 @@ class TranslationGraph:
             best = replace(best, waived_size_cap=waived)
         best = self._convert_input(best, raw_src, index)
         return self._note_request(best, raw_tgt, tgt, index)
-
-    def _variety_nodes(self, lang: str) -> List[str]:
-        """The varieties of *lang* that a variety converter serves."""
-        nodes = {tag for pair in self._variety_converters for tag in pair}
-        return sorted(tag for tag in nodes if tag.split("-")[0] == lang and "-" in tag)
-
-    def _is_variety_of(self, tag: str, lang: str) -> bool:
-        return _exact(tag) in self._variety_nodes(lang)
 
     def _same_language_message(self, lang: str) -> str:
         return f"source and target are the same language ({lang!r}); nothing to translate"
