@@ -106,7 +106,7 @@ from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple)
 
 HF_API = "/api/models"
-HF_RAW = "/{repo}/raw/main/{path}"
+HF_RAW = "/{repo}/raw/{rev}/{path}"
 AUTHOR = "Linguonnx"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -1084,7 +1084,7 @@ GENERATED_KEYS: FrozenSet[str] = frozenset({
     # shared / all architectures
     "arch", "base_model", "extra_files", "graphs", "hf_repo", "license",
     "license_tier", "license_note", "model_id", "precision", "provenance_org",
-    "release_date", "side_files", "size_mb",
+    "release_date", "revision", "side_files", "size_mb",
     # language coverage, read out of each export's own tokenizer files
     "languages", "native_codes", "pair", "src_languages", "tgt_languages",
     "target_token", "target_token_template", "regional_target_tokens",
@@ -1216,12 +1216,21 @@ def list_repos() -> List[dict]:
     return _get_json(f"{HF_API}?author={AUTHOR}&limit=1000")
 
 
+#: repo id -> commit sha to read it at. Filled by ``--check`` from the
+#: committed registry, so a check compares against the commit each entry
+#: pins and a later push to the repo is not drift.
+_PINS: Dict[str, str] = {}
+
+
 def repo_detail(repo_id: str) -> dict:
-    return _get_json(f"{HF_API}/{repo_id}?blobs=true")
+    pin = _PINS.get(repo_id)
+    at = f"/revision/{pin}" if pin else ""
+    return _get_json(f"{HF_API}/{repo_id}{at}?blobs=true")
 
 
 def raw_file(repo_id: str, path: str) -> str:
-    return _get(HF_RAW.format(repo=repo_id, path=path)).decode("utf-8")
+    return _get(HF_RAW.format(repo=repo_id, rev=_PINS.get(repo_id, "main"),
+                              path=path)).decode("utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -2931,6 +2940,38 @@ def _sorted_json(registry: Dict[str, dict]) -> str:
 #: tests skip exactly the entry they exist to catch.
 CARD_LANGUAGES_PATH = REPO_ROOT / "test" / "data" / "hub_card_languages.json"
 
+#: Cached listing of repo id -> pinned commit sha, written by this script. It
+#: lets ``--check --offline`` verify the registry without the Hub.
+REVISIONS_PATH = REPO_ROOT / "test" / "data" / "hub_revisions.json"
+
+_SHA_RE = re.compile(r"[0-9a-f]{40}")
+
+
+def _hub_revisions(registries: Iterable[Dict[str, dict]]) -> Dict[str, str]:
+    return {entry["hf_repo"]: entry["revision"]
+            for registry in registries for entry in registry.values()
+            if "hf_repo" in entry and "revision" in entry}
+
+
+def check_offline() -> int:
+    """Verify the committed registry against the cached revision listing."""
+    registries = [json.loads((INDEX_DIR / f"{kind}.json").read_text(
+        encoding="utf-8")) for kind in ("translate", "lid")]
+    hub = [(model_id, entry) for registry in registries
+           for model_id, entry in registry.items() if "hf_repo" in entry]
+    bad = [model_id for model_id, entry in hub
+           if not _SHA_RE.fullmatch(entry.get("revision", ""))]
+    for model_id in bad:
+        print(f"  ! {model_id}: no 40-hex revision", file=sys.stderr)
+    cached = json.loads(REVISIONS_PATH.read_text(encoding="utf-8")) \
+        if REVISIONS_PATH.exists() else {}
+    stale = cached != _hub_revisions(registries)
+    if stale:
+        print("hub_revisions.json: DRIFT - the cached listing differs from "
+              "the registry", file=sys.stderr)
+    print(f"hub entries: {len(hub)}, with revision: {len(hub) - len(bad)}")
+    return 1 if bad or stale else 0
+
 
 def build() -> Tuple[Dict[str, dict], Dict[str, dict], List[Tuple[str, str]],
                      Dict[str, List[str]]]:
@@ -2971,9 +3012,13 @@ def build() -> Tuple[Dict[str, dict], Dict[str, dict], List[Tuple[str, str]],
         try:
             readme = raw_file(repo_id, "README.md") if "README.md" in files else ""
             if kind == "translate":
-                translate.update(translate_entries(repo_id, detail, readme))
+                entries = translate_entries(repo_id, detail, readme)
+                translate.update(entries)
             else:
-                lid.update(lid_entries(repo_id, detail, readme))
+                entries = lid_entries(repo_id, detail, readme)
+                lid.update(entries)
+            for entry in entries.values():
+                entry["revision"] = detail["sha"]
         except SkipRepo as err:
             skipped.append((repo_id, str(err)))
         except Exception as err:
@@ -2986,7 +3031,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--check", action="store_true",
                         help="do not write; exit 1 if the committed registry "
                              "differs from what the Hub now says")
+    parser.add_argument("--offline", action="store_true",
+                        help="with --check: verify revisions against the "
+                             "cached listing, without the Hub")
     args = parser.parse_args(argv)
+    if args.offline:
+        if not args.check:
+            parser.error("--offline needs --check")
+        return check_offline()
+    if args.check:
+        for kind in ("translate", "lid"):
+            _PINS.update(_hub_revisions([json.loads(
+                (INDEX_DIR / f"{kind}.json").read_text(encoding="utf-8"))]))
 
     translate, lid, skipped, card_languages = build()
     if not translate or not lid:
@@ -3042,6 +3098,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             CARD_LANGUAGES_PATH.write_text(card_text, encoding="utf-8")
             print(f"hub_card_languages.json: wrote {len(card_languages)} entries")
+
+    revisions_text = json.dumps(
+        dict(sorted(_hub_revisions((translate, lid)).items())), indent=2) + "\n"
+    revisions_current = REVISIONS_PATH.read_text(encoding="utf-8") \
+        if REVISIONS_PATH.exists() else ""
+    if revisions_current != revisions_text:
+        drift = True
+        if args.check:
+            print("hub_revisions.json: DRIFT - the cached listing changed",
+                  file=sys.stderr)
+        else:
+            REVISIONS_PATH.write_text(revisions_text, encoding="utf-8")
+            print(f"hub_revisions.json: wrote "
+                  f"{len(_hub_revisions((translate, lid)))} entries")
 
     for kind, generated in (("translate", translate), ("lid", lid)):
         path = INDEX_DIR / f"{kind}.json"

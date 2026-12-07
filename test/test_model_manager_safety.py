@@ -175,13 +175,16 @@ def test_revision_is_passed_through_when_the_entry_pins_one(tmp_path, monkeypatc
 
 
 def test_no_revision_still_works_and_asks_for_none(tmp_path, monkeypatch):
-    """Registry entries do not carry `revision` yet; absence must be fine."""
+    """A hand-written entry may lack `revision`; absence must be fine."""
     monkeypatch.setattr(model_manager, "MODELS_DIR", tmp_path)
     blob = tmp_path / "blob"
     blob.write_bytes(FAKE_ONNX_BYTES)
+    entry = {"model_id": "m", "hf_repo": "x/m", "size_mb": 1,
+             "onnx_file": "m.onnx", "graphs": {}, "side_files": {}}
+    monkeypatch.setattr(model_manager, "_load_registry", lambda kind="lid": {"m": entry})
     with patch("linguonnx.model_manager.hf_hub_download",
                return_value=str(blob)) as mock_dl:
-        model_manager.ensure_model_files("glotlid-int8")
+        model_manager.ensure_model_files("m")
     assert mock_dl.call_args.kwargs["revision"] is None
 
 
