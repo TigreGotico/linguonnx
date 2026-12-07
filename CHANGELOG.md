@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0a2](https://github.com/TigreGotico/linguonnx/tree/1.1.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a1...1.1.0a2)
+
+**Merged pull requests:**
+
+- refactor: move tag resolution from translate.graph to translate.\_tags [\#285](https://github.com/TigreGotico/linguonnx/pull/285) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.0a1](https://github.com/TigreGotico/linguonnx/tree/1.1.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.0.2a1...1.1.0a1)
@@ -396,10 +404,6 @@
 ## [0.25.9a1](https://github.com/TigreGotico/linguonnx/tree/0.25.9a1) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.8a1...0.25.9a1)
-
-**Merged pull requests:**
-
-- fix: name the filter that dropped a model in NoRouteError [\#157](https://github.com/TigreGotico/linguonnx/pull/157) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.8a1](https://github.com/TigreGotico/linguonnx/tree/0.25.8a1) (2026-11-06)
 
