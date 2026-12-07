@@ -21,14 +21,17 @@ from functools import lru_cache
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import (LanguageTagError, language_scope, likely_script,
-                       maximize, parent, parse_tag, standardize_lang)
+from linguatag import (LanguageTagError, language_scope,  # noqa: F401
+                       likely_script, maximize, parent, parse_tag,
+                       standardize_lang)
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
-from linguonnx.translate._tags import (closer_region_node,
+from linguonnx.translate._tags import (NONSTANDARD_TAGS, MalformedTagError,
+                                       _exact, _is_bare, closer_region_node,
                                        default_region_fallbacks, hint_pairs,
-                                       regional_fallbacks, same_script)
+                                       normalize_tag, regional_fallbacks,
+                                       same_script)
 
 LOG = logging.getLogger(__name__)
 
@@ -54,13 +57,6 @@ __all__ = [
 
 class NoRouteError(LookupError):
     """No chain of models within ``max_hops`` connects the two languages."""
-
-
-class MalformedTagError(ValueError):
-    """A caller passed something that is not a language tag at all.
-
-    Not a :class:`NoRouteError`: ``"kea"`` has no model, ``"!!!"`` is junk.
-    """
 
 
 class InvalidRouteError(ValueError):
@@ -107,16 +103,6 @@ RELATED_LANGUAGES: Dict[str, Tuple[str, ...]] = {"mwr": ("raj",)}
 #: Accepted values for ``pivot_ranking``. ``"auto"`` is phonological when
 #: orthography2ipa is installed, else table.
 PIVOT_RANKINGS: Tuple[str, ...] = ("auto", "phonological", "table")
-
-
-#: Private-use nodes, keyed by lowercase spelling, kept in canonical spelling.
-#: Without them the region fallback in :meth:`TranslationGraph._node` maps the
-#: Barranquenho key to ``ext`` (Extremaduran). ``ext-PT-x-barrancos`` is nine
-#: letters, over the BCP-47 limit of eight, and is accepted for the same node.
-NONSTANDARD_TAGS: Dict[str, str] = {
-    "ext-pt-x-barranco": "ext-PT-x-barranco",
-    "ext-pt-x-barrancos": "ext-PT-x-barranco",
-}
 
 
 #: Institution that owns a language, for the specialist tie-break. Keyed on
@@ -189,62 +175,6 @@ def _recency_sort_value(release_date: Optional[str]) -> float:
         LOG.warning("unparseable release_date %r; treating as unknown",
                     release_date)
         return float("inf")
-
-
-def normalize_tag(tag: str, strict: bool = False) -> str:
-    """Normalise any language tag shape to the graph's BCP-47 node name.
-
-    ``por_Latn``, ``POR`` and ``pt`` give one node.
-
-    ``strict=False`` is the registry path: unparseable input is lowercased with
-    a warning, so one exotic model code cannot break graph construction.
-    ``strict=True`` is the caller path: it raises :class:`MalformedTagError`,
-    because a lowercased pseudo-node would surface as "unsupported language".
-    """
-    from linguonnx.detect.labels import to_bcp47
-
-    tag = tag.strip()
-    if not tag:
-        raise MalformedTagError("empty language tag")
-    if tag.lower() in NONSTANDARD_TAGS:
-        return NONSTANDARD_TAGS[tag.lower()]
-    # Only `to_bcp47` drops a redundant script, so turn the hyphenated script
-    # suffix ("ace-Arab") into FLORES' underscore. A region ("fr-CA") stays.
-    if "-" in tag:
-        base, _, suffix = tag.rpartition("-")
-        if base and len(suffix) == 4 and suffix[0].isupper() and suffix[1:].islower():
-            tag = f"{base}_{suffix}"
-    try:
-        if "_" in tag:
-            return to_bcp47(tag)
-        if len(tag) <= 3 and tag.isalpha():
-            return to_bcp47(tag)
-        parse_tag(tag)
-        return standardize_lang(tag)
-    except (LanguageTagError, ValueError) as err:
-        if strict:
-            raise MalformedTagError(
-                f"{tag!r} is not a usable language tag: {err}") from err
-        LOG.warning("%r is not a parseable language tag; using %r as a graph "
-                    "node as-is", tag, tag.lower())
-        return tag.lower()
-
-
-def _exact(tag: str) -> str:
-    """The standard form of a caller tag, or the tag itself for a node that
-    only the registry names."""
-    try:
-        return normalize_tag(tag, strict=True)
-    except MalformedTagError:
-        return tag
-
-
-def _is_bare(tag: str) -> bool:
-    """True when *tag* has no region, script or variant: `es`, `por_Latn`."""
-    try:
-        return "-" not in normalize_tag(tag, strict=True)
-    except MalformedTagError:
-        return "-" not in tag.strip()
 
 
 def _normalize_name(name: str) -> str:
