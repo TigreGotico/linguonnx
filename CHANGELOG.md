@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2a1](https://github.com/TigreGotico/linguonnx/tree/1.0.2a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.0.1a1...1.0.2a1)
+
+**Merged pull requests:**
+
+- fix: route from pt-PT to bare pt raises the same-language error [\#281](https://github.com/TigreGotico/linguonnx/pull/281) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.1a1](https://github.com/TigreGotico/linguonnx/tree/1.0.1a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.0.0a1...1.0.1a1)
@@ -396,10 +404,6 @@
 ## [0.25.7a1](https://github.com/TigreGotico/linguonnx/tree/0.25.7a1) (2026-11-05)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.6a1...0.25.7a1)
-
-**Merged pull requests:**
-
-- fix: rank flagged models last and remove flagged language edges [\#153](https://github.com/TigreGotico/linguonnx/pull/153) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.6a1](https://github.com/TigreGotico/linguonnx/tree/0.25.6a1) (2026-11-05)
 
