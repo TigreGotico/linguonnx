@@ -1,9 +1,9 @@
 """Every Hub-hosted registry entry pins the Hub commit it was crawled at."""
 
-import importlib.util
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,20 +12,12 @@ import pytest
 from linguonnx import model_manager
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SYNC_SCRIPT = REPO_ROOT / "scripts" / "sync_registry.py"
 REVISIONS_PATH = REPO_ROOT / "test" / "data" / "hub_revisions.json"
 SHA = re.compile(r"[0-9a-f]{40}")
 FAKE_ONNX_BYTES = b"\x9a\x06\x00"
 
-
-def _load_sync_registry():
-    spec = importlib.util.spec_from_file_location("sync_registry", SYNC_SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-sync_registry = _load_sync_registry()
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+from registry import card_parse, hub, tables, write  # noqa: E402
 
 HUB_ENTRIES = {
     (kind, model_id): entry
@@ -56,25 +48,25 @@ def test_loading_a_registry_entry_downloads_at_its_revision(tmp_path, monkeypatc
 
 def test_build_stamps_the_hub_sha_on_each_entry(monkeypatch):
     sha = "ab" * 20
-    monkeypatch.setattr(sync_registry, "list_repos",
+    monkeypatch.setattr(hub, "list_repos",
                         lambda: [{"id": "Linguonnx/x-onnx"}])
-    monkeypatch.setattr(sync_registry, "repo_detail",
+    monkeypatch.setattr(hub, "repo_detail",
                         lambda repo_id: {"sha": sha, "siblings": []})
-    monkeypatch.setattr(sync_registry, "classify", lambda files, config: "translate")
-    monkeypatch.setattr(sync_registry, "translate_entries",
+    monkeypatch.setattr(card_parse, "classify", lambda files, config: "translate")
+    monkeypatch.setattr(card_parse, "translate_entries",
                         lambda repo_id, detail, readme:
                         {"x": {"hf_repo": repo_id}})
-    translate, _, _, _ = sync_registry.build()
+    translate, _, _, _ = write.build()
     assert translate["x"]["revision"] == sha
 
 
 def test_pinned_crawl_reads_the_listing_and_files_at_the_sha(monkeypatch):
     paths = []
-    monkeypatch.setattr(sync_registry, "_get",
+    monkeypatch.setattr(hub, "_get",
                         lambda path, retries=4: paths.append(path) or b"{}")
-    monkeypatch.setattr(sync_registry, "_PINS", {"Linguonnx/x-onnx": "cd" * 20})
-    sync_registry.repo_detail("Linguonnx/x-onnx")
-    sync_registry.raw_file("Linguonnx/x-onnx", "vocab.json")
+    monkeypatch.setattr(hub, "_PINS", {"Linguonnx/x-onnx": "cd" * 20})
+    hub.repo_detail("Linguonnx/x-onnx")
+    hub.raw_file("Linguonnx/x-onnx", "vocab.json")
     assert paths == [
         "/api/models/Linguonnx/x-onnx/revision/" + "cd" * 20 + "?blobs=true",
         "/Linguonnx/x-onnx/raw/" + "cd" * 20 + "/vocab.json"]
@@ -88,15 +80,15 @@ def test_cached_listing_matches_the_registry():
 
 
 def test_offline_check_passes_on_the_committed_registry():
-    assert sync_registry.main(["--check", "--offline"]) == 0
+    assert write.main(["--check", "--offline"]) == 0
 
 
 def test_offline_check_fails_when_a_revision_is_missing(tmp_path, monkeypatch):
     index = tmp_path / "model_index"
-    shutil.copytree(sync_registry.INDEX_DIR, index)
+    shutil.copytree(tables.INDEX_DIR, index)
     path = index / "translate.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     del data[next(k for k, e in data.items() if "hf_repo" in e)]["revision"]
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    monkeypatch.setattr(sync_registry, "INDEX_DIR", index)
-    assert sync_registry.main(["--check", "--offline"]) == 1
+    monkeypatch.setattr(tables, "INDEX_DIR", index)
+    assert write.main(["--check", "--offline"]) == 1

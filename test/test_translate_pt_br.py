@@ -5,8 +5,8 @@
 `target_token` and `>>pob<<` under `regional_target_tokens["pt-BR"]`.
 Nothing here loads a model.
 """
-import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,7 +16,9 @@ from linguonnx.translate import NoRouteError, load_translator
 from linguonnx.translate.graph import normalize_tag
 from linguonnx.translate.models import capability_from_entry
 
-SYNC_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_registry.py"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from registry import card_parse, hub  # noqa: E402
+
 EN_PT = ("opus-mt-en-pt", "opus-mt-en-pt-int8")
 
 
@@ -137,17 +139,14 @@ def test_regional_tokens_are_well_formed():
 
 
 def test_the_generator_records_pob_from_the_vocab(monkeypatch):
-    spec = importlib.util.spec_from_file_location("sync_registry", SYNC_SCRIPT)
-    sync = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sync)
     vocab = {"<pad>": 0, ">>pob<<": 1, ">>por<<": 2}
-    monkeypatch.setattr(sync, "raw_file", lambda repo, path: json.dumps(vocab))
-    assert sync._pair_regional_target_tokens(
+    monkeypatch.setattr(hub, "raw_file", lambda repo, path: json.dumps(vocab))
+    assert card_parse._pair_regional_target_tokens(
         "x/y", ["vocab.json"], "pt") == {"pt-BR": ">>pob<<"}
-    assert sync._pair_regional_target_tokens("x/y", ["vocab.json"], "es") == {}
-    monkeypatch.setattr(sync, "raw_file",
+    assert card_parse._pair_regional_target_tokens("x/y", ["vocab.json"], "es") == {}
+    monkeypatch.setattr(hub, "raw_file",
                         lambda repo, path: json.dumps({">>por<<": 1}))
-    assert sync._pair_regional_target_tokens("x/y", ["vocab.json"], "pt") == {}
+    assert card_parse._pair_regional_target_tokens("x/y", ["vocab.json"], "pt") == {}
 
 
 ITC = "opus-mt-tc-big-itc-itc-int8"

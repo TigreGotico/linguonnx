@@ -22,7 +22,7 @@ from linguonnx.translate.preprocess import pipeline_for
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import sync_registry  # noqa: E402
+from registry import card_parse, tables  # noqa: E402
 
 TRANSLATE = list_models(kind="translate")
 
@@ -320,22 +320,22 @@ PLUME_FILES = {"model.onnx": 1, "model.onnx_data": 1, "config.json": 1,
 
 
 def test_a_causal_lm_export_is_a_translation_candidate():
-    assert sync_registry.classify(
+    assert card_parse.classify(
         PLUME_FILES, {"architectures": ["GemmaForCausalLM"],
                       "model_type": "gemma"}) == "translate"
 
 
 def test_a_sequence_classifier_export_is_still_a_lid_candidate():
     files = {"model.onnx": 1, "config.json": 1, "tokenizer.json": 1}
-    assert sync_registry.classify(
+    assert card_parse.classify(
         files, {"architectures": ["XLMRobertaForSequenceClassification"]}) == "lid"
 
 
 def test_an_unlisted_causal_lm_is_skipped_with_the_reason():
     detail = {"config": {"architectures": ["LlamaForCausalLM"],
                          "model_type": "llama"}}
-    with pytest.raises(sync_registry.SkipRepo, match="CAUSAL_LM_MODELS"):
-        sync_registry._arch(detail, PLUME_FILES, "some-chat-model")
+    with pytest.raises(tables.SkipRepo, match="CAUSAL_LM_MODELS"):
+        card_parse._arch(detail, PLUME_FILES, "some-chat-model")
 
 
 SUPERVISED = {(src, tgt) for other in ("de", "en", "es", "eu", "fr", "gl", "it", "pt")

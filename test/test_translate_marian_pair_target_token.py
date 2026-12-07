@@ -18,8 +18,8 @@ generator picks it from the export's own vocabulary; the vocabularies below are
 the `>>xxx<<` keys of the real exports, and the expected tokens were measured,
 not derived from the rule.
 """
-import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -27,7 +27,8 @@ import pytest
 from linguonnx import model_manager
 from linguonnx.detect.labels import to_bcp47
 
-SYNC_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_registry.py"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from registry import card_parse, hub  # noqa: E402
 
 #: The `>>xxx<<` keys of each real export's vocab.json, and the token that
 #: measured correct for the pair. `None` means the model is correct with no
@@ -46,26 +47,18 @@ VOCABS = {
 }
 
 
-@pytest.fixture(scope="module")
-def sync_registry():
-    spec = importlib.util.spec_from_file_location("sync_registry", SYNC_SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 @pytest.mark.parametrize("repo,tgt", list(VOCABS))
-def test_the_generator_picks_the_measured_token(sync_registry, monkeypatch, repo, tgt):
+def test_the_generator_picks_the_measured_token(monkeypatch, repo, tgt):
     keys, expected = VOCABS[(repo, tgt)]
     vocab = {key: index for index, key in enumerate(["<pad>", "▁the", *keys])}
-    monkeypatch.setattr(sync_registry, "raw_file",
+    monkeypatch.setattr(hub, "raw_file",
                         lambda repo_id, path: json.dumps(vocab))
-    assert sync_registry._pair_target_token(
+    assert card_parse._pair_target_token(
         f"Linguonnx/{repo}-onnx", ["vocab.json"], tgt) == expected
 
 
-def test_an_export_without_a_vocab_gets_no_token(sync_registry):
-    assert sync_registry._pair_target_token("x/y", ["config.json"], "ar") is None
+def test_an_export_without_a_vocab_gets_no_token():
+    assert card_parse._pair_target_token("x/y", ["config.json"], "ar") is None
 
 
 @pytest.mark.parametrize("repo,tgt", list(VOCABS))

@@ -53,7 +53,7 @@ gets a `license_note` that gives the reason. These entries have Apache-2.0
 cards and the note `fine-tune of NLLB-200 (CC-BY-NC-4.0)`: the six DSFSI pairs
 `nllb_200_distilled_600m-{eng-amh, amh-eng, eng-yor, yor-eng, eng-zul,
 zul-eng}` and the Transducens model `IbRo-nllb`, in both precisions.
-`scripts/sync_registry.py` keeps the base model of each one in
+`scripts/registry/tables.py` keeps the base model of each one in
 `FINE_TUNE_BASES`, and the non-commercial base models in
 `NON_COMMERCIAL_BASES`. All the other excluded entries are CC-BY-NC-4.0 on
 their own cards.

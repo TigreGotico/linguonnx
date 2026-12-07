@@ -427,7 +427,7 @@ checked offline against the committed registry is a test in
 `test/test_registry_sync.py`, and those do run in CI.
 
 A sync never destroys hand-verified work. The script owns the fields it
-derives from the Hub (`GENERATED_KEYS` in `scripts/sync_registry.py`: the file
+derives from the Hub (`GENERATED_KEYS` in `scripts/registry/tables.py`: the file
 listing, the licence, the size, the `>>xxx<<` coverage read out of each
 export's own `vocab.json`), and may overwrite or remove those. Every other
 field in an entry is carried across untouched, whether or not anyone declared
@@ -555,7 +555,7 @@ Valencian request uses the Catalan models, small ones included.
 **MADLAD fine-tunes.** Ugiat's MADLAD-400-3B fine-tunes keep every `<2xx>`
 piece of the base vocabulary. Registered by vocabulary, each would cover all
 447 MADLAD languages and, as the more recent upload, win every tie against
-`madlad400-3b-mt`. `MADLAD_FINETUNES` in `scripts/sync_registry.py` holds the
+`madlad400-3b-mt`. `MADLAD_FINETUNES` in `scripts/registry/tables.py` holds the
 coverage each card states, and the crawler checks that every new piece it
 names is in the export's `spiece.model`. Aranese is `oc`, selected with
 `<2oc_aranes>`. The regional Spanish models translate into `es-ES` or `es-419`

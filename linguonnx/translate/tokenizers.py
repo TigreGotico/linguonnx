@@ -845,7 +845,7 @@ class T5SpmTokenizer:
     a `<2xx>` piece **prepended to the input text**, exactly like any other
     piece, because MADLAD was trained on ``"<2pt> hello"`` style examples. The
     piece is already in the SentencePiece model (see
-    :func:`scripts.sync_registry._madlad_languages`), so encoding it is just
+    :func:`scripts.registry.labels._madlad_languages`), so encoding it is just
     string concatenation before the normal `sp.encode`.
     """
 
