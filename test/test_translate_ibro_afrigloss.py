@@ -14,7 +14,7 @@ from linguonnx.translate.models import capability_from_entry
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import sync_registry  # noqa: E402
+from registry import tables  # noqa: E402
 
 TRANSLATE = list_models(kind="translate")
 IBRO_EDGES = {("es", other) for other in ("an", "ast", "ca", "gl", "oc")}
@@ -90,4 +90,4 @@ def test_ibro_notes_are_the_override_text(model_id):
     """`notes` is human-owned, so a committed note outlives a changed
     override; this keeps the published note in step with the coverage."""
     assert TRANSLATE[model_id]["notes"] \
-        == sync_registry.MULTILINGUAL_LANGUAGE_OVERRIDES["IbRo-nllb"]["notes"]
+        == tables.MULTILINGUAL_LANGUAGE_OVERRIDES["IbRo-nllb"]["notes"]

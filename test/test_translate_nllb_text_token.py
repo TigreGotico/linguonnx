@@ -174,10 +174,10 @@ def test_afrigloss_nllb_covers_english_and_french_into_seven(model_id):
 @pytest.mark.parametrize("model_id", AFRIGLOSS)
 def test_afrigloss_nllb_notes_are_the_override_text(model_id):
     sys.path.insert(0, str(ROOT / "scripts"))
-    import sync_registry
+    from registry import tables
     base = model_id.removesuffix("-int8")
     assert TRANSLATE[model_id]["notes"] \
-        == sync_registry.MULTILINGUAL_LANGUAGE_OVERRIDES[base]["notes"]
+        == tables.MULTILINGUAL_LANGUAGE_OVERRIDES[base]["notes"]
 
 
 def test_afrigloss_nllb_is_not_skipped():

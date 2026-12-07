@@ -12,11 +12,11 @@ returns fluent text in a language nobody asked for, so the claims are checked
 against what each architecture can actually serve.
 """
 
-import importlib.util
 import json
 import re
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -29,20 +29,14 @@ from linguonnx.translate.graph import (LICENSE_TIERS, NoRouteError,
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SYNC_SCRIPT = REPO_ROOT / "scripts" / "sync_registry.py"
 
+REGISTRY_DIR = REPO_ROOT / "scripts" / "registry"
+#: Every generator module, for tests that read the source of the generator.
+GENERATOR_SOURCE = "".join(path.read_text(encoding="utf-8")
+                           for path in sorted(REGISTRY_DIR.glob("*.py")))
+CARD_PARSE_SOURCE = (REGISTRY_DIR / "card_parse.py").read_text(encoding="utf-8")
 
-def _load_sync_registry():
-    """Import ``scripts/sync_registry.py`` as a module, for unit-testing its
-    pure functions (``_arch``, ``_marian_group_target_tokens``, ...) without
-    a network call. It is a script, not a package, so it is not importable
-    the normal way.
-    """
-    spec = importlib.util.spec_from_file_location("sync_registry", SYNC_SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-sync_registry = _load_sync_registry()
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+from registry import card_parse, hub, labels, tables, write  # noqa: E402
 
 TRANSLATE = model_manager.list_models(kind="translate")
 #: Entries that run through ONNX graphs, as opposed to a rule-based Python
@@ -438,7 +432,7 @@ def test_arch_prefers_dual_spm_over_model_type():
     `config.model_type` claims - the exact `aina-translator-ca-*` mismatch."""
     detail = {"config": {"model_type": "m2m_100"}}
     files = {"source.spm": 1, "target.spm": 1, "vocab.json": 1}
-    assert sync_registry._arch(detail, files) == "marian"
+    assert card_parse._arch(detail, files) == "marian"
 
 
 def test_arch_still_reads_m2m100_without_dual_spm():
@@ -446,31 +440,31 @@ def test_arch_still_reads_m2m100_without_dual_spm():
     source.spm/target.spm) must not be reclassified as Marian."""
     detail = {"config": {"model_type": "m2m_100"}}
     files = {"sentencepiece.bpe.model": 1, "vocab.json": 1}
-    assert sync_registry._arch(detail, files) == "m2m100"
+    assert card_parse._arch(detail, files) == "m2m100"
 
 
 def test_arch_still_reads_nllb_without_vocab_json():
     detail = {"config": {"model_type": "m2m_100"}}
     files = {"sentencepiece.bpe.model": 1}
-    assert sync_registry._arch(detail, files) == "nllb"
+    assert card_parse._arch(detail, files) == "nllb"
 
 
 def test_arch_reads_mbart_rather_than_nllb():
     """mBART ships NLLB's file shape; only `model_type` tells them apart."""
     detail = {"config": {"model_type": "mbart"}}
     files = {"sentencepiece.bpe.model": 1, "special_tokens_map.json": 1}
-    assert sync_registry._arch(detail, files) == "mbart"
+    assert card_parse._arch(detail, files) == "mbart"
 
 
 def test_mbart_native_codes_match_the_language_subtag(monkeypatch):
     tokens = ["ar_AR", "en_XX", "es_XX", "vi_VN", "zh_CN"]
-    monkeypatch.setattr(sync_registry, "raw_file", lambda repo, path: json.dumps(
+    monkeypatch.setattr(hub, "raw_file", lambda repo, path: json.dumps(
         {"additional_special_tokens": tokens}))
     files = {"special_tokens_map.json": 1}
-    assert sync_registry._mbart_native_codes("x/y", files, ["vi", "en"]) == \
+    assert labels._mbart_native_codes("x/y", files, ["vi", "en"]) == \
         {"en": "en_XX", "vi": "vi_VN"}
-    with pytest.raises(sync_registry.SkipRepo):
-        sync_registry._mbart_native_codes("x/y", files, ["vi", "pt"])
+    with pytest.raises(tables.SkipRepo):
+        labels._mbart_native_codes("x/y", files, ["vi", "pt"])
 
 
 def test_arch_reads_pegasus_fast_from_tokenizer_json():
@@ -478,19 +472,19 @@ def test_arch_reads_pegasus_fast_from_tokenizer_json():
     OpenNMT BPE vocab file) is Softcatalà's shape, not ProxectoNos'."""
     detail = {"config": {"model_type": "pegasus"}}
     files = {"tokenizer.json": 1}
-    assert sync_registry._arch(detail, files) == "pegasus-fast"
+    assert card_parse._arch(detail, files) == "pegasus-fast"
 
 
 def test_arch_still_reads_opennmt_bpe_variants():
     detail = {"config": {"model_type": "pegasus"}}
-    assert sync_registry._arch(detail, {"onmt_vocab.json": 1}) == "opennmt-bpe"
-    assert sync_registry._arch(detail, {"nos_vocab.json": 1}) == "opennmt-bpe"
+    assert card_parse._arch(detail, {"onmt_vocab.json": 1}) == "opennmt-bpe"
+    assert card_parse._arch(detail, {"nos_vocab.json": 1}) == "opennmt-bpe"
 
 
 def test_arch_refuses_unrecognised_pegasus_tokenizer_shape():
     detail = {"config": {"model_type": "pegasus"}}
-    with pytest.raises(sync_registry.SkipRepo):
-        sync_registry._arch(detail, {})
+    with pytest.raises(tables.SkipRepo):
+        card_parse._arch(detail, {})
 
 
 def test_marian_special_tokens_reads_both_json_shapes(tmp_path):
@@ -502,7 +496,6 @@ def test_marian_special_tokens_reads_both_json_shapes(tmp_path):
     flat = tmp_path / "flat.json"
     flat.write_text(json.dumps({"eos_token": "</s>", "pad_token": "<pad>",
                                 "unk_token": "<unk>"}))
-    assert sync_registry  # keep the module import used (silence linters)
     assert _marian_special_tokens(flat) == {
         "eos_token": "</s>", "pad_token": "<pad>", "unk_token": "<unk>"}
 
@@ -858,16 +851,13 @@ class TestTheSourceCoverageFloorIsEnforced:
 
     @pytest.fixture
     def sync(self):
-        """One module instance per test: `SkipRepo` from two separate
-        `exec_module` calls are two different classes, and `pytest.raises`
-        would never match."""
-        return _load_sync_registry()
+        return card_parse
 
     def _run(self, sync, monkeypatch, vocab_pieces, blob):
-        monkeypatch.setattr(sync, "raw_file",
+        monkeypatch.setattr(hub, "raw_file",
                             lambda repo_id, path: json.dumps(
                                 {piece: i for i, piece in enumerate(vocab_pieces)}))
-        sync._marian_source_coverage("Some/repo", self.FILES,
+        card_parse._marian_source_coverage("Some/repo", self.FILES,
                                      fetch=lambda repo_id: blob)
 
     def test_a_matched_export_is_accepted(self, sync, monkeypatch, tmp_path):
@@ -885,7 +875,7 @@ class TestTheSourceCoverageFloorIsEnforced:
         vocab = _pieces_of(other)
         coverage = len(set(pieces) & set(vocab)) / len(set(pieces))
         assert coverage < 0.5, f"the synthetic mismatch is not one: {coverage}"
-        with pytest.raises(sync.SkipRepo) as err:
+        with pytest.raises(tables.SkipRepo) as err:
             self._run(sync, monkeypatch, vocab, blob)
         assert "source.spm" in str(err.value)
 
@@ -899,31 +889,31 @@ class TestTheSourceCoverageFloorIsEnforced:
         blob = _tiny_spm_blob(tmp_path, ["hello", "world", "doctor", "patient"],
                               "floor")
         pieces = sorted(set(_pieces_of(blob)))
-        floor = sync._MARIAN_SOURCE_COVERAGE_FLOOR
+        floor = card_parse._MARIAN_SOURCE_COVERAGE_FLOOR
         over = pieces[:len(pieces) - int(len(pieces) * (1 - floor) / 2)]
         assert len(over) / len(pieces) > floor
         self._run(sync, monkeypatch, over, blob)
         under = pieces[:int(len(pieces) * (floor - 0.05))]
         assert len(under) / len(pieces) < floor
-        with pytest.raises(sync.SkipRepo):
+        with pytest.raises(tables.SkipRepo):
             self._run(sync, monkeypatch, under, blob)
 
     def test_a_network_failure_is_a_skip_not_a_crashed_sync(
             self, sync, monkeypatch):
         """Every other failure mode here takes the SkipRepo path; so does this."""
-        monkeypatch.setattr(sync, "raw_file",
+        monkeypatch.setattr(hub, "raw_file",
                             lambda repo_id, path: json.dumps({"a": 0}))
 
         def _boom(repo_id):
             raise OSError("connection reset by peer")
 
-        with pytest.raises(sync.SkipRepo) as err:
-            sync._marian_source_coverage("Some/repo", self.FILES, fetch=_boom)
+        with pytest.raises(tables.SkipRepo) as err:
+            card_parse._marian_source_coverage("Some/repo", self.FILES, fetch=_boom)
         assert "connection reset by peer" in str(err.value)
 
     def test_an_export_missing_a_side_file_is_left_to_the_other_checks(self, sync):
         """No `source.spm` in the listing is not this check's business."""
-        sync._marian_source_coverage("Some/repo", {"vocab.json": 1},
+        card_parse._marian_source_coverage("Some/repo", {"vocab.json": 1},
                                      fetch=lambda repo_id: b"")
 
 
@@ -931,7 +921,7 @@ class TestTheEnKoCheckIsWiredIn:
 
     def test_the_generator_runs_the_check_for_every_marian_repo(self):
         """The mutation that stayed green: the call site itself."""
-        source = SYNC_SCRIPT.read_text(encoding="utf-8")
+        source = CARD_PARSE_SOURCE
         body = source[source.index("def translate_entries("):]
         assert "_marian_source_coverage(repo_id, files)" in body
 
@@ -1012,7 +1002,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
     def sync(self, tmp_path, monkeypatch):
         """A sync module pointed at a throwaway registry, with the crawl
         replaced by :attr:`GENERATED` so nothing touches the network."""
-        module = _load_sync_registry()
+        module = types.SimpleNamespace()
         index = tmp_path / "model_index"
         index.mkdir()
         (index / "translate.json").write_text(
@@ -1020,19 +1010,19 @@ class TestASyncCannotDestroyCuratedRegistryData:
             encoding="utf-8")
         (index / "lid.json").write_text(json.dumps(self.LID, indent=2) + "\n",
                                         encoding="utf-8")
-        monkeypatch.setattr(module, "INDEX_DIR", index)
-        monkeypatch.setattr(module, "CARD_LANGUAGES_PATH",
+        monkeypatch.setattr(tables, "INDEX_DIR", index)
+        monkeypatch.setattr(tables, "CARD_LANGUAGES_PATH",
                             tmp_path / "hub_card_languages.json")
-        monkeypatch.setattr(module, "REVISIONS_PATH",
+        monkeypatch.setattr(tables, "REVISIONS_PATH",
                             tmp_path / "hub_revisions.json")
-        monkeypatch.setattr(module, "build",
+        monkeypatch.setattr(write, "build",
                             lambda: ({"demo-mt": dict(self.GENERATED)},
                                      dict(self.LID), [], {}))
         module._index = index
         return module
 
     def _resynced(self, sync):
-        assert sync.main([]) == 0
+        assert write.main([]) == 0
         return json.loads((sync._index / "translate.json")
                           .read_text(encoding="utf-8"))["demo-mt"]
 
@@ -1072,11 +1062,11 @@ class TestASyncCannotDestroyCuratedRegistryData:
         reported. Fails unless `language_flags` is in `HUMAN_OWNED_KEYS`.
         """
         monkeypatch.setattr(
-            sync, "GENERATED_KEYS",
-            sync.GENERATED_KEYS | {"language_flags"})
+            tables, "GENERATED_KEYS",
+            tables.GENERATED_KEYS | {"language_flags"})
         guess = {"fo": {"reason": "guessed by a crawl", "side": "target"}}
         monkeypatch.setattr(
-            sync, "build",
+            write, "build",
             lambda: ({"demo-mt": dict(self.GENERATED, language_flags=guess)},
                      dict(self.LID), [], {}))
         assert self._resynced(sync)["language_flags"] == \
@@ -1111,7 +1101,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
         assert self._resynced(sync) == expected
 
     def test_check_refuses_a_merge_that_would_destroy_curated_content(
-            self, sync, capsys):
+            self, sync, capsys, monkeypatch):
         """`--check` used to compare the *merged* text with the committed
         file, so a clobbered note read as ordinary "content differs" drift.
         Restoring the old merge has to fail loudly, naming entry and field.
@@ -1121,14 +1111,14 @@ class TestASyncCannotDestroyCuratedRegistryData:
             for model_id, entry in generated.items():
                 previous = existing.get(model_id, {})
                 kept = {k: v for k, v in previous.items()
-                        if k in sync.HUMAN_OWNED_KEYS and k not in entry}
+                        if k in tables.HUMAN_OWNED_KEYS and k not in entry}
                 combined = dict(entry)
                 combined.update(kept)
                 merged[model_id] = combined
             return merged, {}
 
-        sync.merge_preserving = _old_merge
-        assert sync.main(["--check"]) == 1
+        monkeypatch.setattr(write, "merge_preserving", _old_merge)
+        assert write.main(["--check"]) == 1
         err = capsys.readouterr().err
         assert "DESTROY" in err
         assert "demo-mt: notes" in err
@@ -1162,11 +1152,11 @@ class TestASyncCannotDestroyCuratedRegistryData:
         behaviour instead of catching it - see
         :meth:`test_repopulating_unrunnable_archs_does_not_abort_the_sync`.
         """
-        sync.build = lambda: (
+        write.build = lambda: (
             {"demo-mt": dict(self.GENERATED, sprocket_count=3)},
             dict(self.LID), [], {})
         with pytest.raises(RuntimeError) as err:
-            sync.main([])
+            write.main([])
         assert "sprocket_count" in str(err.value)
         assert "GENERATED_KEYS" in str(err.value)
 
@@ -1182,10 +1172,10 @@ class TestASyncCannotDestroyCuratedRegistryData:
         source, so a new `entry[...] = ` in the generator cannot be added
         without either declaring the key or failing here.
         """
-        source = SYNC_SCRIPT.read_text(encoding="utf-8")
+        source = GENERATOR_SOURCE
         assigned = set(re.findall(r"""entry\[["'](\w+)["']\]\s*=""", source))
         assigned |= set(re.findall(r"""shared\[["'](\w+)["']\]\s*=""", source))
-        undeclared = assigned - sync_registry.GENERATED_KEYS
+        undeclared = assigned - tables.GENERATED_KEYS
         assert not undeclared, (
             f"the generator assigns {sorted(undeclared)} but GENERATED_KEYS "
             f"does not list them; the next sync would abort mid-run")
@@ -1194,7 +1184,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
         """The documented maintenance act, end to end."""
         generated = dict(self.GENERATED, runnable=False,
                          unrunnable_reason="no pipeline yet")
-        sync.build = lambda: ({"demo-mt": generated}, dict(self.LID), [], {})
+        write.build = lambda: ({"demo-mt": generated}, dict(self.LID), [], {})
         after = self._resynced(sync)
         assert after["runnable"] is False
         assert after["unrunnable_reason"] == "no pipeline yet"
@@ -1203,7 +1193,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
         """The removal half: emptying `UNRUNNABLE_ARCHS` has to clear both
         keys from every committed entry, or a shipped architecture stays
         marked unrunnable forever."""
-        index = sync.INDEX_DIR
+        index = tables.INDEX_DIR
         entry = dict(self.CURATED, runnable=False,
                      unrunnable_reason="no pipeline yet")
         (index / "translate.json").write_text(
@@ -1233,35 +1223,35 @@ class TestAGroupModelNoteNamesTheRealDirection:
     MANY_TO_ONE = {"src_languages": ["be", "ru", "uk"], "tgt_languages": ["en"]}
 
     def test_an_english_source_group_model_names_english_as_the_source(self):
-        note = sync_registry._marian_group_note("gmq", self.ONE_TO_FAMILY)
+        note = card_parse._marian_group_note("gmq", self.ONE_TO_FAMILY)
         assert "en -> the 6 languages" in note
         assert "Many sources" not in note
 
     def test_it_does_not_advertise_a_target_as_the_fixed_one(self):
         """The exact defect: `tgt_languages[0]` read out as "the fixed
         target" when it is one of six selectable targets."""
-        note = sync_registry._marian_group_note("gmq", self.ONE_TO_FAMILY)
+        note = card_parse._marian_group_note("gmq", self.ONE_TO_FAMILY)
         assert "one fixed target" not in note
         assert "'da'" not in note
 
     def test_it_says_the_token_set_is_the_target_side(self):
         """Publishing the token set as a flat source list is what made the
         router offer `ru -> uk` on an English-only encoder."""
-        note = sync_registry._marian_group_note("gmq", self.ONE_TO_FAMILY)
+        note = card_parse._marian_group_note("gmq", self.ONE_TO_FAMILY)
         assert "target* side only" in note
 
     def test_a_family_to_family_model_is_still_any_to_any(self):
-        note = sync_registry._marian_group_note("itc", self.ANY_TO_ANY)
+        note = card_parse._marian_group_note("itc", self.ANY_TO_ANY)
         assert "Any-to-any across the 3 languages" in note
 
     def test_a_tokenless_group_model_is_still_many_sources_one_target(self):
         """The third shape has to keep working: no `>>xxx<<` token at all
         means nothing needs disambiguating."""
-        note = sync_registry._marian_group_note("zle", self.MANY_TO_ONE)
+        note = card_parse._marian_group_note("zle", self.MANY_TO_ONE)
         assert "Many sources, one fixed target ('en')" in note
 
     def test_the_three_shapes_produce_three_different_notes(self):
-        notes = {sync_registry._marian_group_note("x", shape)
+        notes = {card_parse._marian_group_note("x", shape)
                  for shape in (self.ANY_TO_ANY, self.ONE_TO_FAMILY,
                                self.MANY_TO_ONE)}
         assert len(notes) == 3
@@ -1269,7 +1259,7 @@ class TestAGroupModelNoteNamesTheRealDirection:
     def test_the_generator_actually_calls_it(self):
         """The mutation that stayed green until this class existed: deleting
         the whole branch left the suite byte-identical at 3341 passed."""
-        source = SYNC_SCRIPT.read_text(encoding="utf-8")
+        source = CARD_PARSE_SOURCE
         body = source[source.index("def translate_entries("):]
         assert "_marian_group_note(str(err), shared)" in body
 
@@ -1310,7 +1300,7 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
 
     @pytest.fixture
     def sync(self, tmp_path, monkeypatch):
-        module = _load_sync_registry()
+        module = types.SimpleNamespace()
         index = tmp_path / "model_index"
         index.mkdir()
         (index / "translate.json").write_text(
@@ -1318,12 +1308,12 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
             encoding="utf-8")
         (index / "lid.json").write_text(json.dumps(self.LID, indent=2) + "\n",
                                         encoding="utf-8")
-        monkeypatch.setattr(module, "INDEX_DIR", index)
-        monkeypatch.setattr(module, "CARD_LANGUAGES_PATH",
+        monkeypatch.setattr(tables, "INDEX_DIR", index)
+        monkeypatch.setattr(tables, "CARD_LANGUAGES_PATH",
                             tmp_path / "hub_card_languages.json")
-        monkeypatch.setattr(module, "REVISIONS_PATH",
+        monkeypatch.setattr(tables, "REVISIONS_PATH",
                             tmp_path / "hub_revisions.json")
-        monkeypatch.setattr(module, "build",
+        monkeypatch.setattr(write, "build",
                             lambda: ({"demo-mt": dict(self.GENERATED)},
                                      dict(self.LID), [], {}))
         module._index = index
@@ -1331,14 +1321,14 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
 
     def _settle(self, sync):
         """One full run, so every side file matches the crawl it just saw."""
-        assert sync.main([]) == 0
-        assert sync.main(["--check"]) == 0, "a settled tree is not in sync"
+        assert write.main([]) == 0
+        assert write.main(["--check"]) == 0, "a settled tree is not in sync"
 
     def test_a_settled_tree_checks_clean(self, sync):
         self._settle(sync)
 
     def test_the_generators_losing_value_is_committed(self, sync):
-        sync.main([])
+        write.main([])
         overruled = json.loads(
             (sync._index / "translate_overruled.json").read_text())
         assert overruled == {"demo-mt": {"notes": self.GENERATED["notes"]}}
@@ -1349,9 +1339,9 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
         self._settle(sync)
         rewritten = dict(self.GENERATED,
                          notes="UPSTREAM CARD REWRITTEN: deprecated, do not use.")
-        sync.build = lambda: ({"demo-mt": rewritten}, dict(self.LID), [], {})
+        write.build = lambda: ({"demo-mt": rewritten}, dict(self.LID), [], {})
 
-        assert sync.main(["--check"]) == 1
+        assert write.main(["--check"]) == 1
         assert "OVERRULED-DRIFT translate.json" in capsys.readouterr().err
 
     def test_the_curated_note_still_wins_while_the_rewrite_is_recorded(
@@ -1359,8 +1349,8 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
         self._settle(sync)
         rewritten = dict(self.GENERATED,
                          notes="UPSTREAM CARD REWRITTEN: deprecated, do not use.")
-        sync.build = lambda: ({"demo-mt": rewritten}, dict(self.LID), [], {})
-        sync.main([])
+        write.build = lambda: ({"demo-mt": rewritten}, dict(self.LID), [], {})
+        write.main([])
 
         registry = json.loads(
             (sync._index / "translate.json").read_text())["demo-mt"]
@@ -1375,15 +1365,15 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
         is cleared the normal way: run the sync, review, commit."""
         self._settle(sync)
         rewritten = dict(self.GENERATED, notes="UPSTREAM CARD REWRITTEN.")
-        sync.build = lambda: ({"demo-mt": rewritten}, dict(self.LID), [], {})
-        assert sync.main(["--check"]) == 1
-        sync.main([])
-        assert sync.main(["--check"]) == 0
+        write.build = lambda: ({"demo-mt": rewritten}, dict(self.LID), [], {})
+        assert write.main(["--check"]) == 1
+        write.main([])
+        assert write.main(["--check"]) == 0
 
     def test_an_unchanged_hub_does_not_churn_the_file(self, sync):
         self._settle(sync)
         before = (sync._index / "translate_overruled.json").read_text()
-        sync.main([])
+        write.main([])
         assert (sync._index / "translate_overruled.json").read_text() == before
 
 
@@ -1399,7 +1389,7 @@ def test_arch_reads_t5_prefix_for_a_known_instruct_model():
     """
     detail = {"config": {"model_type": "t5"}}
     files = {"spiece.model": 1}
-    assert sync_registry._arch(detail, files, "AKK-60m") == "t5-prefix"
+    assert card_parse._arch(detail, files, "AKK-60m") == "t5-prefix"
 
 
 def test_arch_reads_t5_prefix_for_umt5():
@@ -1407,15 +1397,15 @@ def test_arch_reads_t5_prefix_for_umt5():
     relative bias is internal to the graph, so it tokenizes and decodes
     exactly like the `t5` checkpoints and shares their arch name."""
     detail = {"config": {"model_type": "umt5"}}
-    assert sync_registry._arch(detail, {"spiece.model": 1}, "AKK_300m") == "t5-prefix"
+    assert card_parse._arch(detail, {"spiece.model": 1}, "AKK_300m") == "t5-prefix"
 
 
 def test_arch_still_reads_madlad_for_an_unknown_t5():
     """The t5 fan-out must not strand MADLAD: a `t5` repo that is not a known
     instruct model keeps its existing classification."""
     detail = {"config": {"model_type": "t5"}}
-    assert sync_registry._arch(detail, {"spiece.model": 1}, "madlad400-3b-mt") == "madlad"
-    assert sync_registry._arch(detail, {"spiece.model": 1}) == "madlad"
+    assert card_parse._arch(detail, {"spiece.model": 1}, "madlad400-3b-mt") == "madlad"
+    assert card_parse._arch(detail, {"spiece.model": 1}) == "madlad"
 
 
 class TestARuleBasedEntrySurvivesAResync:
@@ -1439,7 +1429,7 @@ class TestARuleBasedEntrySurvivesAResync:
 
     @pytest.fixture
     def sync(self, tmp_path, monkeypatch):
-        module = _load_sync_registry()
+        module = types.SimpleNamespace()
         index = tmp_path / "model_index"
         index.mkdir()
         (index / "translate.json").write_text(
@@ -1447,13 +1437,13 @@ class TestARuleBasedEntrySurvivesAResync:
         lid = TestASyncCannotDestroyCuratedRegistryData.LID
         (index / "lid.json").write_text(json.dumps(lid, indent=2) + "\n",
                                         encoding="utf-8")
-        monkeypatch.setattr(module, "INDEX_DIR", index)
-        monkeypatch.setattr(module, "CARD_LANGUAGES_PATH",
+        monkeypatch.setattr(tables, "INDEX_DIR", index)
+        monkeypatch.setattr(tables, "CARD_LANGUAGES_PATH",
                             tmp_path / "hub_card_languages.json")
-        monkeypatch.setattr(module, "REVISIONS_PATH",
+        monkeypatch.setattr(tables, "REVISIONS_PATH",
                             tmp_path / "hub_revisions.json")
         monkeypatch.setattr(
-            module, "build",
+            write, "build",
             lambda: ({k: dict(v) for k, v in self.CRAWLED.items()},
                      dict(lid), [], {}))
         module._index = index
@@ -1464,15 +1454,15 @@ class TestARuleBasedEntrySurvivesAResync:
                           .read_text(encoding="utf-8"))
 
     def test_the_sync_writes_the_committed_barranquenho_entry(self, sync):
-        assert sync.main([]) == 0
+        assert write.main([]) == 0
         assert self._registry(sync)["pt2barranquenho"] == \
             TRANSLATE["pt2barranquenho"]
 
     def test_a_second_sync_finds_no_drift(self, sync):
-        assert sync.main([]) == 0
+        assert write.main([]) == 0
         first = (sync._index / "translate.json").read_text(encoding="utf-8")
         assert "pt2barranquenho" in json.loads(first)
-        assert sync.main(["--check"]) == 0
+        assert write.main(["--check"]) == 0
         assert (sync._index / "translate.json").read_text(
             encoding="utf-8") == first
 
@@ -1482,7 +1472,7 @@ class TestARuleBasedEntrySurvivesAResync:
                                            quality={"chrf_vs_ref": 50.0})
         (sync._index / "translate.json").write_text(
             json.dumps(registry, indent=2) + "\n", encoding="utf-8")
-        assert sync.main([]) == 0
+        assert write.main([]) == 0
         assert self._registry(sync)["pt2barranquenho"]["quality"] == \
             {"chrf_vs_ref": 50.0}
 
@@ -1496,14 +1486,13 @@ class TestFastTextLidExternalData:
              "vocab.txt": 1_370_564, "labels.json": 4_578, "config.json": 123}
 
     def test_size_and_extra_files_count_the_external_weights(self, monkeypatch):
-        sync = _load_sync_registry()
-        monkeypatch.setattr(sync, "raw_file", lambda repo_id, path: json.dumps(
+        monkeypatch.setattr(hub, "raw_file", lambda repo_id, path: json.dumps(
             ["eng_Latn", "por_Latn"] if path == "labels.json"
             else {"loss": "softmax"}))
         detail = {"cardData": {"license": "cc-by-nc-4.0"},
                   "siblings": [{"rfilename": f, "size": n}
                                for f, n in self.FILES.items()]}
-        entries = sync.lid_entries("Linguonnx/lid218e-onnx", detail, "")
+        entries = card_parse.lid_entries("Linguonnx/lid218e-onnx", detail, "")
         fp32, int8 = entries["lid218e"], entries["lid218e-int8"]
         # (474 + 1173665792 + 1370564 + 4578 + 123) / 1e6 = 1175.04
         assert fp32["size_mb"] == 1175
@@ -1525,16 +1514,16 @@ class TestTransformerLidEntries:
 
     @pytest.fixture
     def sync(self):
-        return _load_sync_registry()
+        return card_parse
 
     def _entries(self, sync, monkeypatch, name, config, license="apache-2.0"):
-        monkeypatch.setattr(sync, "raw_file",
+        monkeypatch.setattr(hub, "raw_file",
                             lambda repo_id, path: json.dumps(config))
         detail = {"cardData": {"license": license},
                   "siblings": [{"rfilename": f, "size": n}
                                for f, n in self.FILES.items()]}
-        assert sync.classify(sync._files_of(detail)) == "lid"
-        return sync.lid_entries(f"Linguonnx/{name}-onnx", detail, "")
+        assert card_parse.classify(card_parse._files_of(detail)) == "lid"
+        return card_parse.lid_entries(f"Linguonnx/{name}-onnx", detail, "")
 
     def test_both_precisions_are_registered_for_the_transformer_engine(
             self, sync, monkeypatch):
@@ -1554,17 +1543,17 @@ class TestTransformerLidEntries:
     def test_a_classifier_whose_labels_are_not_languages_is_refused(
             self, sync, monkeypatch):
         config = dict(self.CONFIG, id2label={"0": "Cairo", "1": "Doha"})
-        with pytest.raises(sync.SkipRepo, match="not language codes"):
+        with pytest.raises(tables.SkipRepo, match="not language codes"):
             self._entries(sync, monkeypatch, "some-lid", config)
 
     def test_a_causal_lm_is_refused(self, sync, monkeypatch):
         config = {"architectures": ["GemmaForCausalLM"], "model_type": "gemma"}
-        with pytest.raises(sync.SkipRepo, match="not a sequence classifier"):
+        with pytest.raises(tables.SkipRepo, match="not a sequence classifier"):
             self._entries(sync, monkeypatch, "some-lm", config)
 
     def test_a_multi_label_head_is_refused(self, sync, monkeypatch):
         config = dict(self.CONFIG, problem_type="multi_label_classification")
-        with pytest.raises(sync.SkipRepo, match="softmax"):
+        with pytest.raises(tables.SkipRepo, match="softmax"):
             self._entries(sync, monkeypatch, "some-lid", config)
 
     def test_afrolid_reads_its_licence_from_its_card(self, sync, monkeypatch):
@@ -1574,7 +1563,7 @@ class TestTransformerLidEntries:
         assert all("Yoruba" in e["notes"] for e in entries.values())
 
     def test_marbert_is_refused_for_its_terms(self, sync, monkeypatch):
-        with pytest.raises(sync.SkipRepo, match="exclusively for research"):
+        with pytest.raises(tables.SkipRepo, match="exclusively for research"):
             self._entries(sync, monkeypatch,
                           "arabic-MARBERT-dialect-identification-city",
                           self.CONFIG, license="other")
@@ -1585,52 +1574,52 @@ class TestCompleteNativeCodes:
 
     def test_a_model_spelling_moves_into_the_table(self):
         entry = {"pair": ["spa_Latn", "arg_Latn"]}
-        out = sync_registry.complete_native_codes("x", entry)
+        out = labels.complete_native_codes("x", entry)
         assert out["pair"] == ["es", "an"]
         assert out["native_codes"] == {"an": "arg_Latn", "es": "spa_Latn"}
 
     def test_a_bcp47_code_maps_to_itself(self):
-        out = sync_registry.complete_native_codes(
+        out = labels.complete_native_codes(
             "x", {"languages": ["en", "ns"]})
         assert out["languages"] == ["en", "nso"]
         assert out["native_codes"] == {"en": "en", "nso": "ns"}
 
     @pytest.mark.parametrize("code, tag", [("arn_Latn", "oc"), ("ns", "nso")])
     def test_a_model_spelling_becomes_the_language_it_means(self, code, tag):
-        out = sync_registry.complete_native_codes(
+        out = labels.complete_native_codes(
             "x", {"languages": ["en", code]})
         assert out["languages"] == ["en", tag]
         assert out["native_codes"] == {"en": "en", tag: code}
 
     def test_a_curated_override_wins_over_the_extracted_spelling(self):
         entry = {"pair": ["bam", "fr"], "native_codes": {"bm": "sw"}}
-        out = sync_registry.complete_native_codes("x", entry)
+        out = labels.complete_native_codes("x", entry)
         assert out["pair"] == ["bm", "fr"]
         assert out["native_codes"] == {"bm": "sw", "fr": "fr"}
 
     def test_transcribed_directions_get_rows(self):
         entry = {"languages": ["en"], "directions": [["en", "tw"]],
                  "native_codes": {"tw": "twi_Latn"}}
-        out = sync_registry.complete_native_codes("x", entry)
+        out = labels.complete_native_codes("x", entry)
         assert out["native_codes"] == {"en": "en", "tw": "twi_Latn"}
 
     def test_two_spellings_of_one_tag_are_refused(self):
         with pytest.raises(ValueError, match="spelled both"):
-            sync_registry.complete_native_codes(
+            labels.complete_native_codes(
                 "x", {"languages": ["tl", "fil"]})
 
     def test_a_row_for_an_unrouted_tag_is_refused(self):
         with pytest.raises(ValueError, match="does not route"):
-            sync_registry.complete_native_codes(
+            labels.complete_native_codes(
                 "x", {"pair": ["en", "fr"], "native_codes": {"de": "deu"}})
 
     def test_a_transcribed_model_spelling_is_refused(self):
         with pytest.raises(ValueError, match="not BCP-47"):
-            sync_registry.complete_native_codes(
+            labels.complete_native_codes(
                 "x", {"languages": ["en"], "directions": [["en", "twi_Latn"]]})
 
     def test_the_committed_registry_is_already_complete(self):
         for model_id, entry in model_manager.list_models(
                 kind="translate").items():
-            assert sync_registry.complete_native_codes(model_id, entry) \
+            assert labels.complete_native_codes(model_id, entry) \
                 == entry, model_id

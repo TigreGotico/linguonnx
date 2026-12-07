@@ -18,7 +18,7 @@ from linguonnx.translate.tokenizers import T5SpmTokenizer
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import sync_registry  # noqa: E402
+from registry import labels  # noqa: E402
 
 TRANSLATE = list_models(kind="translate")
 MADLAD = sorted(k for k, e in TRANSLATE.items() if e["arch"] == "madlad")
@@ -70,7 +70,7 @@ def test_every_kmz_writer_sends_the_latin_piece(model_id):
 def test_the_tag_mapping_keeps_the_piece_spelled_as_the_tag():
     """`crh` and `crh_Latn` both normalise to `crh`; `<2crh>` is the piece
     sent. A renamed code records its piece, a family code is dropped."""
-    tags, native = sync_registry._madlad_tags(
+    tags, native = labels._madlad_tags(
         ["crh_Latn", "crh", "fr_CA", "sh", "prs", "kmz_Latn", "pt", "ber"])
     assert tags == ["crh", "fa-AF", "fr-CA", "kmz-Latn", "pt", "sr-Latn"]
     assert native == {"fa-AF": "prs", "fr-CA": "fr_CA", "kmz-Latn": "kmz_Latn",

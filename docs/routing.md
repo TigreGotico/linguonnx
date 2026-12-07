@@ -374,7 +374,7 @@ licence tag, adding an int8 variant, nothing to do with quality - would
 silently promote it over everything else on recency alone. The registry
 field is deliberately populated from the upstream repo's `createdAt`, once,
 by hand, and the sync script documents exactly where each date came from
-(`PROVENANCE_BY_PREFIX` in `scripts/sync_registry.py`).
+(`PROVENANCE_BY_PREFIX` in `scripts/registry/tables.py`).
 
 Some dates are not verified: Proxecto Nós's `proxectonos` org repos and
 TartuNLP's `smugri` model have no date, rather than a guessed one. An undated
@@ -943,7 +943,7 @@ A flag does not rewrite the coverage claim: `cv` stays in MADLAD's
 instead of reporting it as unsupported. Every flag names an observation
 somebody made; there is no heuristic that mints them.
 
-`language_flags` is hand-curated. `scripts/sync_registry.py` lists it in
+`language_flags` is hand-curated. `scripts/registry/tables.py` lists it in
 `HUMAN_OWNED_KEYS`, next to `notes` and `quality`, so a re-crawl of the Hub
 cannot overwrite it.
 

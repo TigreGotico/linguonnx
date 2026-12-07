@@ -3,7 +3,7 @@
 NLLB-200 is CC-BY-NC-4.0, so a fine-tune of it is non-commercial even when
 its Hub card states Apache-2.0 (linguonnx#262).
 """
-import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,20 +11,18 @@ import pytest
 from linguonnx import model_manager
 from linguonnx.translate import _select_entries
 
-SYNC_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_registry.py"
-_spec = importlib.util.spec_from_file_location("sync_registry", SYNC_SCRIPT)
-sync_registry = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(sync_registry)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from registry import tables  # noqa: E402
 
 TRANSLATE = model_manager.list_models(kind="translate")
 FINE_TUNES = sorted(
     model_id for model_id in TRANSLATE
-    if sync_registry.FINE_TUNE_BASES.get(model_id.removesuffix("-int8"))
-    in sync_registry.NON_COMMERCIAL_BASES)
+    if tables.FINE_TUNE_BASES.get(model_id.removesuffix("-int8"))
+    in tables.NON_COMMERCIAL_BASES)
 
 
 def test_every_listed_fine_tune_is_registered():
-    assert len(FINE_TUNES) == 2 * len(sync_registry.FINE_TUNE_BASES) == 14
+    assert len(FINE_TUNES) == 2 * len(tables.FINE_TUNE_BASES) == 14
 
 
 @pytest.mark.parametrize("model_id", FINE_TUNES)

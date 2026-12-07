@@ -16,11 +16,17 @@ architecture, it has to reach the tokenizer, and it has to survive
 tokenisation as its own piece. Only the end-to-end differential needs weights.
 """
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from linguonnx.translate.models import TranslationModel
 from linguonnx.translate.preprocess import pipeline_for
 from linguonnx.translate.tokenizers import T5SpmTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from registry import card_parse  # noqa: E402
 
 SENTENCE = "Ola, o meu nome e Joao e vivo em Lisboa, Portugal."
 
@@ -353,14 +359,6 @@ def test_no_group_model_publishes_its_target_tokens_as_a_flat_language_set():
     The source side of the name is read with the generator's own helper, so a
     newly synced export is held to the rule the generator applies.
     """
-    import importlib.util
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parent.parent
-    spec = importlib.util.spec_from_file_location(
-        "sync_registry_flat_check", root / "scripts" / "sync_registry.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
 
     offenders = []
     for model_id, entry in sorted(_registry().items()):
@@ -368,7 +366,7 @@ def test_no_group_model_publishes_its_target_tokens_as_a_flat_language_set():
             continue
         if entry.get("languages") is None:
             continue
-        source = module._marian_group_source(model_id)
+        source = card_parse._marian_group_source(model_id)
         if source is not None and source not in entry["languages"]:
             offenders.append((model_id, source, entry["languages"]))
     assert not offenders, (
@@ -379,21 +377,13 @@ def test_no_group_model_publishes_its_target_tokens_as_a_flat_language_set():
 
 def test_the_generator_reads_direction_off_the_export_name():
     """`scripts/sync_registry.py` must not regenerate the broken shape."""
-    import importlib.util
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parent.parent
-    spec = importlib.util.spec_from_file_location(
-        "sync_registry_direction", root / "scripts" / "sync_registry.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    assert module._marian_group_source("opus-mt-tc-big-en-zle-onnx") == "en"
-    assert module._marian_group_source("opus-mt-en-gmq-onnx") == "en"
-    assert module._marian_group_source("opus-mt-tc-big-en-cat_oci_spa-onnx") == "en"
+    assert card_parse._marian_group_source("opus-mt-tc-big-en-zle-onnx") == "en"
+    assert card_parse._marian_group_source("opus-mt-en-gmq-onnx") == "en"
+    assert card_parse._marian_group_source("opus-mt-tc-big-en-cat_oci_spa-onnx") == "en"
     # A family on both sides stays any-to-any.
-    assert module._marian_group_source("opus-mt-tc-big-itc-itc-onnx") is None
-    assert module._marian_group_source("opus-mt-tc-big-gmw-gmw-onnx") is None
-    assert module._marian_group_source("opus-mt-itc-itc-onnx") is None
+    assert card_parse._marian_group_source("opus-mt-tc-big-itc-itc-onnx") is None
+    assert card_parse._marian_group_source("opus-mt-tc-big-gmw-gmw-onnx") is None
+    assert card_parse._marian_group_source("opus-mt-itc-itc-onnx") is None
 
 
 def test_a_token_that_does_not_produce_its_language_is_not_claimed():
@@ -415,15 +405,7 @@ def test_a_token_that_does_not_produce_its_language_is_not_claimed():
 
 def test_the_generator_excludes_the_same_tokens():
     """The registry and the script that regenerates it have to agree."""
-    import importlib.util
-    from pathlib import Path as _Path
-
-    root = _Path(__file__).resolve().parent.parent
-    spec = importlib.util.spec_from_file_location(
-        "sync_registry_exclusions", root / "scripts" / "sync_registry.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    assert module._MARIAN_GROUP_EXCLUSIONS["opus-mt-tc-big-en-zle"] == \
+    assert card_parse._MARIAN_GROUP_EXCLUSIONS["opus-mt-tc-big-en-zle"] == \
         ("orv", "orv_Cyrl")
 
 

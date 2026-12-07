@@ -4,8 +4,8 @@ Each one must also leave a route behind: withdrawal is allowed only when
 another model serves the pair.
 """
 
-import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,15 +14,8 @@ from linguonnx.model_manager import list_models
 from linguonnx.translate import load_translator
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-@pytest.fixture(scope="module")
-def sync():
-    spec = importlib.util.spec_from_file_location(
-        "sync_registry_withdrawn", ROOT / "scripts" / "sync_registry.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+sys.path.insert(0, str(ROOT / "scripts"))
+from registry import card_parse, tables  # noqa: E402
 
 
 def test_opus_mt_en_jap_is_withdrawn_in_both_precisions():
@@ -35,14 +28,14 @@ def test_english_to_japanese_goes_to_a_model_that_translates():
     assert [hop.model_id for hop in route.hops] == ["m2m100-418M-int8"]
 
 
-def test_the_sync_refuses_a_withdrawn_repo(sync):
-    with pytest.raises(sync.SkipRepo) as refused:
-        sync.translate_entries("Linguonnx/opus-mt-en-jap-onnx", {}, "")
-    assert str(refused.value) == sync.WITHDRAWN["opus-mt-en-jap"]
+def test_the_sync_refuses_a_withdrawn_repo():
+    with pytest.raises(tables.SkipRepo) as refused:
+        card_parse.translate_entries("Linguonnx/opus-mt-en-jap-onnx", {}, "")
+    assert str(refused.value) == tables.WITHDRAWN["opus-mt-en-jap"]
 
 
-def test_every_withdrawn_repo_is_recorded_with_its_reason(sync):
+def test_every_withdrawn_repo_is_recorded_with_its_reason():
     skipped = json.loads(
         (ROOT / "linguonnx" / "model_index" / "skipped.json").read_text("utf-8"))
-    for model_id, reason in sync.WITHDRAWN.items():
+    for model_id, reason in tables.WITHDRAWN.items():
         assert skipped[f"Linguonnx/{model_id}-onnx"] == reason

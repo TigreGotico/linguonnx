@@ -18,7 +18,7 @@ from linguonnx.translate.models import capability_from_entry
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import sync_registry  # noqa: E402
+from registry import labels, tables  # noqa: E402
 
 TRANSLATE = list_models(kind="translate")
 ARANESE_SOURCES = ("ca", "en", "es", "fr")
@@ -73,13 +73,13 @@ def test_the_base_madlad_entry_is_unchanged():
 
 
 def test_the_registry_notes_are_the_override_text():
-    for model_id, spec in sync_registry.MADLAD_FINETUNES.items():
+    for model_id, spec in tables.MADLAD_FINETUNES.items():
         for suffix in ("", "-int8"):
             assert TRANSLATE[model_id + suffix]["notes"] == spec["notes"]
 
 
 def test_the_target_token_pattern_reads_a_numeric_region():
-    pattern = sync_registry._PREFIX_TARGET_TOKEN_RE
+    pattern = labels._PREFIX_TARGET_TOKEN_RE
     assert pattern.match("<2es_419>").group(1) == "es_419"
     assert pattern.match("<2oc_aranes>").group(1) == "oc_aranes"
     assert pattern.match("<2es-419>") is None
@@ -88,17 +88,17 @@ def test_the_target_token_pattern_reads_a_numeric_region():
 def test_a_fine_tune_whose_vocabulary_lacks_the_piece_is_skipped():
     """`<2oc_aranes>` normalises to `oc-aranes`; a vocabulary without it is
     the base vocabulary, and the entry would send a piece the model lacks."""
-    with pytest.raises(sync_registry.SkipRepo, match="oc-aranes"):
-        sync_registry._madlad_coverage("madlad400-3b-mt-oc_aranes",
+    with pytest.raises(tables.SkipRepo, match="oc-aranes"):
+        labels._madlad_coverage("madlad400-3b-mt-oc_aranes",
                                        ["ca", "en", "es", "fr", "oc"], {})
-    coverage = sync_registry._madlad_coverage(
+    coverage = labels._madlad_coverage(
         "madlad400-3b-mt-oc_aranes", ["ca", "en", "es", "fr", "oc", "oc-aranes"],
         {"oc-aranes": "oc_aranes"})
     assert coverage["native_codes"] == {"oc": "oc_aranes"}
 
 
 def test_a_regional_model_reads_every_language_but_its_target():
-    coverage = sync_registry._madlad_coverage("madlad400-3b-mt-es_419",
+    coverage = labels._madlad_coverage("madlad400-3b-mt-es_419",
                                               ["de", "en", "es", "es-419"],
                                               {"es-419": "es_419"})
     assert coverage["src_languages"] == ["de", "en", "es"]
@@ -106,9 +106,9 @@ def test_a_regional_model_reads_every_language_but_its_target():
 
 
 def test_the_base_model_keeps_its_vocabulary():
-    assert sync_registry._madlad_coverage("madlad400-3b-mt", ["de", "en"], {}) \
+    assert labels._madlad_coverage("madlad400-3b-mt", ["de", "en"], {}) \
         == {"languages": ["de", "en"]}
-    assert sync_registry._madlad_coverage(
+    assert labels._madlad_coverage(
         "madlad400-3b-mt", ["de", "fr-CA"], {"fr-CA": "fr_CA"}) \
         == {"languages": ["de", "fr-CA"], "native_codes": {"fr-CA": "fr_CA"}}
 

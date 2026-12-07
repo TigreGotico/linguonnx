@@ -223,7 +223,7 @@ def counterpart_model_id(model_id: str) -> str:
 
     Precision variants are published as two registry entries sharing a model
     id except for a literal ``-int8`` suffix - see
-    ``scripts/sync_registry.py``'s ``translate_entries``, which is the only
+    ``scripts/registry/card_parse.py``'s ``translate_entries``, which is the only
     place that suffix is minted. Always returns an id to *look up*; whether
     that id exists in a given registry is for the caller to check.
     """

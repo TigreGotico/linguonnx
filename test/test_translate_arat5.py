@@ -20,7 +20,7 @@ from linguonnx.translate.tokenizers import FastUnigramTokenizer, load_tokenizer
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import sync_registry  # noqa: E402
+from registry import card_parse, tables  # noqa: E402
 
 MODEL_ID = "arat5-arabic-dialects-translation"
 SOURCES = {"acm", "aeb", "afb", "apc", "apd", "arq", "ars", "ary", "arz",
@@ -59,17 +59,17 @@ def test_not_skipped_any_more():
     skipped = json.loads((ROOT / "linguonnx" / "model_index" / "skipped.json")
                          .read_text(encoding="utf-8"))
     assert "Linguonnx/arat5-arabic-dialects-translation-onnx" not in skipped
-    assert MODEL_ID not in sync_registry._KNOWN_ARCH_MISMATCH
+    assert MODEL_ID not in tables._KNOWN_ARCH_MISMATCH
 
 
 def test_arch_reads_t5_fast_only_for_a_curated_tokenizer_json_export():
     detail = {"config": {"model_type": "t5"}}
     files = {"tokenizer.json": 1, "config.json": 1}
-    assert sync_registry._arch(detail, files, MODEL_ID) == "t5-fast"
-    with pytest.raises(sync_registry.SkipRepo, match="names no languages"):
-        sync_registry._arch(detail, files, "some-other-t5")
+    assert card_parse._arch(detail, files, MODEL_ID) == "t5-fast"
+    with pytest.raises(tables.SkipRepo, match="names no languages"):
+        card_parse._arch(detail, files, "some-other-t5")
     madlad = {"spiece.model": 1, "config.json": 1}
-    assert sync_registry._arch(detail, madlad, "madlad400-3b-mt") == "madlad"
+    assert card_parse._arch(detail, madlad, "madlad400-3b-mt") == "madlad"
 
 
 def _word_level(tmp_path, truncate_at=None):
