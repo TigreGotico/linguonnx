@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0a4](https://github.com/TigreGotico/linguonnx/tree/1.1.0a4) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a3...1.1.0a4)
+
+**Merged pull requests:**
+
+- test: remove history text from the registry number checks [\#289](https://github.com/TigreGotico/linguonnx/pull/289) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.0a3](https://github.com/TigreGotico/linguonnx/tree/1.1.0a3) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a2...1.1.0a3)
@@ -396,10 +404,6 @@
 ## [0.25.11a1](https://github.com/TigreGotico/linguonnx/tree/0.25.11a1) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.10a1...0.25.11a1)
-
-**Merged pull requests:**
-
-- fix: let an unmeasured precision take its counterpart's floor failure [\#161](https://github.com/TigreGotico/linguonnx/pull/161) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.10a1](https://github.com/TigreGotico/linguonnx/tree/0.25.10a1) (2026-11-06)
 
