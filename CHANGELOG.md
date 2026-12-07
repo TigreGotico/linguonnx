@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0a1](https://github.com/TigreGotico/linguonnx/tree/1.1.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.0.2a1...1.1.0a1)
+
+**Merged pull requests:**
+
+- feat: pin each Hub registry entry to a commit revision [\#283](https://github.com/TigreGotico/linguonnx/pull/283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a1](https://github.com/TigreGotico/linguonnx/tree/1.0.2a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.0.1a1...1.0.2a1)
@@ -396,10 +404,6 @@
 ## [0.25.8a1](https://github.com/TigreGotico/linguonnx/tree/0.25.8a1) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.7a1...0.25.8a1)
-
-**Merged pull requests:**
-
-- fix: keep the script when a caller's tag falls back [\#155](https://github.com/TigreGotico/linguonnx/pull/155) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.7a1](https://github.com/TigreGotico/linguonnx/tree/0.25.7a1) (2026-11-05)
 
