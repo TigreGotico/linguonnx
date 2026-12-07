@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import warnings
 from collections import OrderedDict
 from contextlib import contextmanager
 from typing import (Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple,
@@ -126,6 +127,7 @@ class Translator:
                  oversize_fallback: Union[bool, _Unset] = UNSET,
                  num_beams: int = 4, max_new_tokens: int = 128,
                  length_penalty: float = 1.0, no_repeat_ngram_size: int = 0,
+                 generation: Optional[GenerationConfig] = None,
                  model_cache_size: int = DEFAULT_MODEL_CACHE_SIZE,
                  max_loaded_mb: Optional[int] = DEFAULT_MAX_LOADED_MB,
                  max_concurrent_translations: Optional[int] =
@@ -181,7 +183,7 @@ class Translator:
         ] if entries else []
         self.graph.uncached_capabilities = [capability_from_entry(e, registry)
                                             for e in absent.values()]
-        self.generation = GenerationConfig(
+        self.generation = generation or GenerationConfig(
             max_new_tokens=max_new_tokens, num_beams=num_beams,
             length_penalty=length_penalty,
             no_repeat_ngram_size=no_repeat_ngram_size)
@@ -637,6 +639,38 @@ class Translator:
         return Route(hop_src, hop_tgt, (hop,), prefer="pinned", max_hops=1)
 
 
+_DECODE_KEYWORDS = ("num_beams", "max_new_tokens", "length_penalty",
+                    "no_repeat_ngram_size")
+
+
+def _deprecated_loader_keywords(generation: Optional[GenerationConfig],
+                                deprecated: dict):
+    """Map the deprecated keywords of ``load_translator``.
+
+    :return: the generation config and ``max_routes``.
+    """
+    unknown = set(deprecated) - set(_DECODE_KEYWORDS) - {"max_routes"}
+    if unknown:
+        raise TypeError("load_translator() got unexpected keyword argument(s): "
+                        + ", ".join(sorted(unknown)))
+    max_routes = 10
+    if "max_routes" in deprecated:
+        warnings.warn("load_translator(max_routes=...) is deprecated; pass "
+                      "limit= to Translator.routes()",
+                      DeprecationWarning, stacklevel=3)
+        max_routes = deprecated.pop("max_routes")
+    if deprecated:
+        if generation is not None:
+            raise TypeError("pass the decode settings in generation=, not "
+                            "also as " + ", ".join(sorted(deprecated)))
+        names = ", ".join(f"{k}=" for k in sorted(deprecated))
+        warnings.warn(f"load_translator({names}...) is deprecated; pass "
+                      f"generation=GenerationConfig({names}...)",
+                      DeprecationWarning, stacklevel=3)
+        generation = GenerationConfig(**deprecated)
+    return generation, max_routes
+
+
 def load_translator(models: Optional[Sequence[str]] = None,
                     model: Optional[str] = None,
                     prefer: str = "fewest_hops",
@@ -646,21 +680,18 @@ def load_translator(models: Optional[Sequence[str]] = None,
                     exclude_flagged: bool = False,
                     min_chrf: Optional[float] = None,
                     pivot_preference: Sequence[str] = DEFAULT_PIVOT_PREFERENCE,
-                    max_routes: int = 10,
                     pivot_ranking: str = "auto",
                     max_model_mb: Union[int, None, _Unset] = UNSET,
                     count_cached_as_free: Union[bool, _Unset] = UNSET,
                     oversize_fallback: Union[bool, _Unset] = UNSET,
-                    num_beams: int = 4,
-                    max_new_tokens: int = 128,
-                    length_penalty: float = 1.0,
-                    no_repeat_ngram_size: int = 0,
+                    generation: Optional[GenerationConfig] = None,
                     model_cache_size: int = DEFAULT_MODEL_CACHE_SIZE,
                     max_loaded_mb: Optional[int] = DEFAULT_MAX_LOADED_MB,
                     max_concurrent_translations: Optional[int] =
                     DEFAULT_MAX_CONCURRENT_TRANSLATIONS,
                     fetch_on_demand: bool = True,
-                    providers: Optional[Sequence[ProviderSpec]] = None) -> Translator:
+                    providers: Optional[Sequence[ProviderSpec]] = None,
+                    **deprecated) -> Translator:
     """Build a :class:`Translator` over the registry.
 
     The default graph is every int8 model that is not non-commercial.
@@ -675,7 +706,6 @@ def load_translator(models: Optional[Sequence[str]] = None,
     :param exclude_flagged: drop each quality-flagged model.
     :param min_chrf: drop each model measured below this chrF.
     :param pivot_preference: pivot languages, in order of preference.
-    :param max_routes: default ``limit`` of :meth:`Translator.routes`.
     :param pivot_ranking: ``"auto"``, ``"phonological"`` or ``"table"``.
     :param max_model_mb: largest model a route may use, in MB; ``None`` is no
         cap; unset reads ``LINGUONNX_MAX_MODEL_MB``.
@@ -683,10 +713,8 @@ def load_translator(models: Optional[Sequence[str]] = None,
         ``max_model_mb``.
     :param oversize_fallback: whether a pair no model under the cap serves may
         use the smallest oversized model that does.
-    :param num_beams: beam width; 1 is greedy.
-    :param max_new_tokens: output token cap per hop.
-    :param length_penalty: exponent of the beam length normaliser.
-    :param no_repeat_ngram_size: ban a repeat of an n-gram of this size; 0 is off.
+    :param generation: decoding settings of every hop; ``None`` is
+        ``GenerationConfig()``.
     :param model_cache_size: loaded models kept in memory.
     :param max_loaded_mb: size budget of the loaded-model cache, or ``None``.
     :param max_concurrent_translations: translations that run at once, or
@@ -694,7 +722,12 @@ def load_translator(models: Optional[Sequence[str]] = None,
     :param fetch_on_demand: whether an uncached model may be downloaded.
     :param providers: ONNX Runtime execution providers; see
         :mod:`linguonnx.providers`.
+
+    The keywords ``num_beams``, ``max_new_tokens``, ``length_penalty``,
+    ``no_repeat_ngram_size`` and ``max_routes`` are deprecated. They still
+    work and emit a :class:`DeprecationWarning`.
     """
+    generation, max_routes = _deprecated_loader_keywords(generation, deprecated)
     if model is not None:
         models = [model] if models is None else list(models) + [model]
     entries = _select_entries(precision, include_noncommercial, models,
@@ -717,9 +750,7 @@ def load_translator(models: Optional[Sequence[str]] = None,
                       pivot_ranking=pivot_ranking, max_model_mb=max_model_mb,
                       count_cached_as_free=count_cached_as_free,
                       oversize_fallback=oversize_fallback,
-                      num_beams=num_beams, max_new_tokens=max_new_tokens,
-                      length_penalty=length_penalty,
-                      no_repeat_ngram_size=no_repeat_ngram_size,
+                      generation=generation,
                       model_cache_size=model_cache_size,
                       max_loaded_mb=max_loaded_mb,
                       max_concurrent_translations=max_concurrent_translations,
