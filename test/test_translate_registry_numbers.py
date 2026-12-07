@@ -37,13 +37,10 @@ LID_MODELS = 6
 
 @pytest.fixture(autouse=True)
 def _no_inherited_limits(monkeypatch):
-    """These read the *registry*, not the operator's environment.
+    """The counts read the registry, not the operator's environment.
 
     `LINGUONNX_MAX_DOWNLOAD_MB` caps which oversized models the fallback may
-    escalate to, so a sibling test that sets it - one in
-    `test_translate_oversize_fallback.py` does - would change every number
-    below. `os.environ` leaking between test modules has already produced a
-    false pass in this repo.
+    escalate to, so a value set by another test changes every count below.
     """
     monkeypatch.delenv("LINGUONNX_MAX_DOWNLOAD_MB", raising=False)
     monkeypatch.delenv("LINGUONNX_MAX_MODEL_MB", raising=False)
@@ -106,32 +103,24 @@ class TestTheWorkedExamplesInTheDocs:
 
 
 class TestTheDocumentedRegistrySizeNumbers:
-    """`README.md`'s "What ships" table and `docs/models.md`'s opening
-    paragraph both state the raw size of the registry - how many entries it
-    holds, the int8/fp32 split, and how many distinct HuggingFace models that
-    is. Those figures drift independently of the routing numbers above:
-    someone can add a model (or a precision variant of one) without touching
-    anything `_enumerate` walks over below a size cap.
-
-    A wrong count here is the same failure as a wrong reachable-languages
-    count: a reader who checks it against `translate.json` and finds it false
-    stops trusting the paragraph. So it is pinned the same way.
+    """The registry size that `README.md`'s "What ships" table and
+    `docs/models.md`'s opening paragraph state: the entry count, the
+    int8/fp32 split and the count of distinct HuggingFace models. These
+    counts are independent of the routing counts above.
     """
 
     def test_the_translate_registry_entry_count(self):
         got = len(list_models(kind="translate"))
         assert got == TRANSLATE_ENTRIES, (
-            f"translate.json now holds {got} entries, not "
-            f"{TRANSLATE_ENTRIES}. This is the intended signal that the "
-            f"registry grew, not a bug. Update TRANSLATE_ENTRIES above, and "
+            f"translate.json holds {got} entries, not "
+            f"{TRANSLATE_ENTRIES}. Update TRANSLATE_ENTRIES above, and "
             f"correct the same count in README.md's \"What ships\" table and "
             f"the opening paragraphs of docs/models.md.")
 
     def test_the_lid_registry_entry_count(self):
         got = len(list_models(kind="lid"))
         assert got == LID_ENTRIES, (
-            f"lid.json now holds {got} entries, not {LID_ENTRIES}. This is "
-            f"the intended signal that the registry grew, not a bug. Update "
+            f"lid.json holds {got} entries, not {LID_ENTRIES}. Update "
             f"LID_ENTRIES above, and correct the same count in README.md's "
             f"\"What ships\" table and docs/models.md's \"What is in the LID "
             f"registry\" section (including the Python example at the end of "
@@ -145,11 +134,10 @@ class TestTheDocumentedRegistrySizeNumbers:
         assert (got["int8"], got["fp32"], got[None]) == (
             TRANSLATE_INT8_ENTRIES, TRANSLATE_FP32_ENTRIES,
             TRANSLATE_RULE_ENTRIES), (
-            f"translate.json now has {got['int8']} int8, {got['fp32']} fp32 "
+            f"translate.json has {got['int8']} int8, {got['fp32']} fp32 "
             f"and {got[None]} rule-based entries, not "
             f"{TRANSLATE_INT8_ENTRIES} int8, {TRANSLATE_FP32_ENTRIES} fp32 "
-            f"and {TRANSLATE_RULE_ENTRIES} rule-based. This is the intended "
-            f"signal that the registry grew, not a bug. Update "
+            f"and {TRANSLATE_RULE_ENTRIES} rule-based. Update "
             f"TRANSLATE_INT8_ENTRIES, TRANSLATE_FP32_ENTRIES and "
             f"TRANSLATE_RULE_ENTRIES above, and "
             f"correct the same split in README.md's \"What ships\" table and "
@@ -159,9 +147,8 @@ class TestTheDocumentedRegistrySizeNumbers:
         entries = list_models(kind="translate")
         got = len({v["hf_repo"] for v in entries.values() if "hf_repo" in v})
         assert got == TRANSLATE_MODELS, (
-            f"translate.json now spans {got} distinct HuggingFace repos, not "
-            f"{TRANSLATE_MODELS}. This is the intended signal that the "
-            f"registry grew, not a bug. Update TRANSLATE_MODELS above, and "
+            f"translate.json spans {got} distinct HuggingFace repos, not "
+            f"{TRANSLATE_MODELS}. Update TRANSLATE_MODELS above, and "
             f"correct the same count in README.md's \"What ships\" table and "
             f"docs/models.md's opening paragraph (\"N entries is ... across N "
             f"models\").")
@@ -170,9 +157,8 @@ class TestTheDocumentedRegistrySizeNumbers:
         entries = list_models(kind="lid")
         got = len({v["hf_repo"] for v in entries.values()})
         assert got == LID_MODELS, (
-            f"lid.json now spans {got} distinct HuggingFace repos, not "
-            f"{LID_MODELS}. This is the intended signal that the registry "
-            f"grew, not a bug - most likely a new LID model, which also "
+            f"lid.json spans {got} distinct HuggingFace repos, not "
+            f"{LID_MODELS}. A new LID model also "
             f"needs a row in docs/models.md's \"What is in the LID registry\" "
             f"table. Update LID_MODELS above, and correct the model count in "
             f"README.md's \"What ships\" table (\"N models, ... labels, ... "
@@ -182,13 +168,7 @@ class TestTheDocumentedRegistrySizeNumbers:
 # Every family documented in the `docs/models.md` translation table, as the
 # `hf_repo` prefix pattern that identifies it. This is not a list of model
 # ids: a family like `aina-translator-*` is one documented row that covers
-# many repos, and a repo that has not shipped yet (an int8 export still
-# missing from the committed registry, say) is already covered the moment its
-# fp32 sibling's prefix matches - no per-model_id maintenance needed here.
-#
-# A `hf_repo` that matches none of these is a model family nobody can
-# discover from the docs, and worse, whose licence nobody can see without
-# reading this JSON file by hand.
+# many repos.
 DOCUMENTED_TRANSLATE_FAMILIES = [
     r"^Linguonnx/madlad400-3b-mt-onnx$",
     r"^Linguonnx/nllb-200-distilled-600M-onnx$",
@@ -222,22 +202,11 @@ DOCUMENTED_TRANSLATE_FAMILIES = [
 
 
 class TestTheCatalogueIsComplete:
-    """Every family in `translate.json` has to show up in `docs/models.md`.
+    """Every family in `translate.json` has a row in `docs/models.md`.
 
-    A registry entry with no documented row is invisible to a user browsing
-    the docs, and - the sharper failure - its licence is invisible too. This
-    caught `aina-translator-*`, `nos-mt-*`, the `m2m100_418M_*` African
-    fine-tunes and `translate-eus-cat`/`translate-oci-cat` sitting in the
-    registry with no row in the table, one of them (`aina-translator-es-an`
-    and `-es-ast`) carrying CC-BY-NC-4.0 the docs never mentioned.
-
-    Matching is by `hf_repo` prefix, not by exact `model_id`: a documented
-    family covers every repo under it, published today or tomorrow. That is
-    what lets this test stay green when `aina-translator-es-ca-int8` lands in
-    a future registry sync - it is the same repo family as the already
-    -documented `aina-translator-es-ca`, so no doc edit is required for that
-    day. A genuinely new family, one whose `hf_repo` matches none of the
-    patterns below, is exactly the failure this test exists to catch.
+    A registry entry with no documented row hides its model and its licence
+    from a user who reads the docs. Matching is by `hf_repo` pattern, not by
+    exact `model_id`, so one documented family covers every repo in it.
     """
 
     def test_every_translate_hf_repo_belongs_to_a_documented_family(self):
@@ -249,8 +218,7 @@ class TestTheCatalogueIsComplete:
                         if not any(p.match(r) for p in patterns)]
         assert not undocumented, (
             f"{len(undocumented)} hf_repo(s) in translate.json belong to no "
-            f"family documented in docs/models.md: {undocumented}. This means "
-            f"the registry grew a new model family. Add a row for it to the "
+            f"family documented in docs/models.md: {undocumented}. Add a row for it to the "
             f"per-model table in docs/models.md (arch, coverage, size range, "
             f"licence - taken from translate.json, never from a model card or "
             f"memory), then add a matching prefix pattern to "
