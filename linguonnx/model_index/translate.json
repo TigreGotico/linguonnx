@@ -30,6 +30,7 @@
       "en>akk-Latn": "Translate English to simple Akkadian transliteration",
       "akk>akk-Latn": "Transliterate Akkadian cuneiform to simple Latin Characters"
     },
+    "revision": "98c1eedd3b8a907c81520896a144710bda2bc11c",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -72,6 +73,7 @@
       "en>akk-Latn": "Translate English to simple Akkadian transliteration",
       "akk>akk-Latn": "Transliterate Akkadian cuneiform to simple Latin Characters"
     },
+    "revision": "98c1eedd3b8a907c81520896a144710bda2bc11c",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -114,6 +116,7 @@
       "en>akk-Latn": "Translate English to simple Akkadian transliteration",
       "akk>akk-Latn": "Transliterate Akkadian cuneiform to simple Latin Characters"
     },
+    "revision": "f26142d50523f597f3fd6d611e26872718bdbdb3",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -156,6 +159,7 @@
       "en>akk-Latn": "Translate English to simple Akkadian transliteration",
       "akk>akk-Latn": "Transliterate Akkadian cuneiform to simple Latin Characters"
     },
+    "revision": "f26142d50523f597f3fd6d611e26872718bdbdb3",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -252,6 +256,7 @@
     },
     "notes": "Transducens NLLB-1.3B fine-tune for the languages of Spain. Trained directions: Spanish <-> Asturian, Aragonese, Aranese, Galician, Catalan, and Catalan <-> Aranese. Coverage is these 12 edges, not the 202 tokens the base tokenizer still carries. The Valencian token val_Latn is not registered; ca-valencia routes as ca.",
     "precision": "fp32",
+    "revision": "fde33dffe7eefef9d6da79b913a1d62ea36208b1",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -347,6 +352,7 @@
     },
     "notes": "Transducens NLLB-1.3B fine-tune for the languages of Spain. Trained directions: Spanish <-> Asturian, Aragonese, Aranese, Galician, Catalan, and Catalan <-> Aranese. Coverage is these 12 edges, not the 202 tokens the base tokenizer still carries. The Valencian token val_Latn is not registered; ca-valencia routes as ca.",
     "precision": "int8",
+    "revision": "fde33dffe7eefef9d6da79b913a1d62ea36208b1",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -461,6 +467,7 @@
     "notes": "Projecte AINA Plume, 2B Gemma-architecture decoder-only translator with a 128k vocabulary, trained only on Catalan-centric parallel data. Registered directions: Catalan <-> German, English, Spanish, Basque, French, Galician, Italian and Portuguese, the 16 supervised ones.",
     "precision": "fp32",
     "prompt_template": "<s> [{src}] {text} \n[{tgt}]",
+    "revision": "f43ab6b13d51211c8a1f1ea30918f11eba692680",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json",
@@ -573,6 +580,7 @@
     "notes": "Projecte AINA Plume, 2B Gemma-architecture decoder-only translator with a 128k vocabulary, trained only on Catalan-centric parallel data. Registered directions: Catalan <-> German, English, Spanish, Basque, French, Galician, Italian and Portuguese, the 16 supervised ones.",
     "precision": "int8",
     "prompt_template": "<s> [{src}] {text} \n[{tgt}]",
+    "revision": "f43ab6b13d51211c8a1f1ea30918f11eba692680",
     "side_files": {
       "tokenizer_json": "int8/tokenizer.json",
       "config": "int8/config.json",
@@ -685,6 +693,7 @@
     "notes": "Projecte AINA Plume, 2B Gemma-architecture decoder-only translator with a 32k vocabulary, trained only on Catalan-centric parallel data. Registered directions: Catalan <-> German, English, Spanish, Basque, French, Galician, Italian and Portuguese, the 16 supervised ones.",
     "precision": "fp32",
     "prompt_template": "<s> [{src}] {text} \n[{tgt}]",
+    "revision": "886483f3c10fad4d80be7c8f689bd944aa169e04",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json",
@@ -797,6 +806,7 @@
     "notes": "Projecte AINA Plume, 2B Gemma-architecture decoder-only translator with a 32k vocabulary, trained only on Catalan-centric parallel data. Registered directions: Catalan <-> German, English, Spanish, Basque, French, Galician, Italian and Portuguese, the 16 supervised ones.",
     "precision": "int8",
     "prompt_template": "<s> [{src}] {text} \n[{tgt}]",
+    "revision": "886483f3c10fad4d80be7c8f689bd944aa169e04",
     "side_files": {
       "tokenizer_json": "int8/tokenizer.json",
       "config": "int8/config.json",
@@ -903,6 +913,7 @@
     },
     "notes": "AfriSpeech glossary-constrained NLLB-200 fine-tune. Trained directions: English and French into Twi, Swahili, Yoruba, Hausa, Igbo, Ewe and Shona. Coverage is these 14 edges, not the 202 tokens the base tokenizer still carries. A target-language term in angle brackets in the source, <term>, is carried into the output with its brackets.",
     "precision": "fp32",
+    "revision": "ac197b45b7cf71fba2208805db4320577329195d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -1010,6 +1021,7 @@
     },
     "notes": "AfriSpeech glossary-constrained NLLB-200 fine-tune. Trained directions: English and French into Twi, Swahili, Yoruba, Hausa, Igbo, Ewe and Shona. Coverage is these 14 edges, not the 202 tokens the base tokenizer still carries. A target-language term in angle brackets in the source, <term>, is carried into the output with its brackets.",
     "precision": "int8",
+    "revision": "ac197b45b7cf71fba2208805db4320577329195d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -1116,6 +1128,7 @@
     },
     "notes": "AfriSpeech glossary-constrained NLLB-200 fine-tune. Trained directions: English and French into Twi, Swahili, Yoruba, Hausa, Igbo, Ewe and Shona. Coverage is these 14 edges, not the 202 tokens the base tokenizer still carries. A target-language term in angle brackets in the source, <term>, is carried into the output with its brackets.",
     "precision": "fp32",
+    "revision": "0e820c379790b198b1f698927dd576a58c950bbd",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -1222,6 +1235,7 @@
     },
     "notes": "AfriSpeech glossary-constrained NLLB-200 fine-tune. Trained directions: English and French into Twi, Swahili, Yoruba, Hausa, Igbo, Ewe and Shona. Coverage is these 14 edges, not the 202 tokens the base tokenizer still carries. A target-language term in angle brackets in the source, <term>, is carried into the output with its brackets.",
     "precision": "int8",
+    "revision": "0e820c379790b198b1f698927dd576a58c950bbd",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -1254,6 +1268,7 @@
       "ee"
     ],
     "precision": "fp32",
+    "revision": "d33d6229f276f4c1b8077d73fc067e51d6a1ec34",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1287,6 +1302,7 @@
       "ee"
     ],
     "precision": "int8",
+    "revision": "d33d6229f276f4c1b8077d73fc067e51d6a1ec34",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1320,6 +1336,7 @@
       "ha"
     ],
     "precision": "fp32",
+    "revision": "9fb89648e77e16a213b192d29fb9f21702e36852",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1353,6 +1370,7 @@
       "ha"
     ],
     "precision": "int8",
+    "revision": "9fb89648e77e16a213b192d29fb9f21702e36852",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1386,6 +1404,7 @@
       "ig"
     ],
     "precision": "fp32",
+    "revision": "f850325e005020d2f766c8edf2c6c72c7ac465dd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1419,6 +1438,7 @@
       "ig"
     ],
     "precision": "int8",
+    "revision": "f850325e005020d2f766c8edf2c6c72c7ac465dd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1452,6 +1472,7 @@
       "sn"
     ],
     "precision": "fp32",
+    "revision": "d09bd34aaba582467fb89ba987420f90d9be4eac",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1485,6 +1506,7 @@
       "sn"
     ],
     "precision": "int8",
+    "revision": "d09bd34aaba582467fb89ba987420f90d9be4eac",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1518,6 +1540,7 @@
       "sw"
     ],
     "precision": "fp32",
+    "revision": "a82caa56acdb178f05b577cedc427cf7a9de2694",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1551,6 +1574,7 @@
       "sw"
     ],
     "precision": "int8",
+    "revision": "a82caa56acdb178f05b577cedc427cf7a9de2694",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1584,6 +1608,7 @@
       "tw"
     ],
     "precision": "fp32",
+    "revision": "a38382ec10ff48a00b59ec3f4520b3875fb3a6bd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1617,6 +1642,7 @@
       "tw"
     ],
     "precision": "int8",
+    "revision": "a38382ec10ff48a00b59ec3f4520b3875fb3a6bd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1650,6 +1676,7 @@
       "yo"
     ],
     "precision": "fp32",
+    "revision": "cec3cd9319530835fd1bc196d5cb5869b536a412",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1683,6 +1710,7 @@
       "yo"
     ],
     "precision": "int8",
+    "revision": "cec3cd9319530835fd1bc196d5cb5869b536a412",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1716,6 +1744,7 @@
       "ee"
     ],
     "precision": "fp32",
+    "revision": "a38381e965c3a2e703cdc121533d0bea82d3daf5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1749,6 +1778,7 @@
       "ee"
     ],
     "precision": "int8",
+    "revision": "a38381e965c3a2e703cdc121533d0bea82d3daf5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1782,6 +1812,7 @@
       "ha"
     ],
     "precision": "fp32",
+    "revision": "0e6ed29d69002bea58e0f949d83cb169b63471a5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1815,6 +1846,7 @@
       "ha"
     ],
     "precision": "int8",
+    "revision": "0e6ed29d69002bea58e0f949d83cb169b63471a5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1848,6 +1880,7 @@
       "ig"
     ],
     "precision": "fp32",
+    "revision": "fee7c36187e6a701d45f5b2c5298828ed246f8bd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1881,6 +1914,7 @@
       "ig"
     ],
     "precision": "int8",
+    "revision": "fee7c36187e6a701d45f5b2c5298828ed246f8bd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1914,6 +1948,7 @@
       "sn"
     ],
     "precision": "fp32",
+    "revision": "4f239852a0b0f5a4478a358820b45ddebac5bc0b",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1947,6 +1982,7 @@
       "sn"
     ],
     "precision": "int8",
+    "revision": "4f239852a0b0f5a4478a358820b45ddebac5bc0b",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -1980,6 +2016,7 @@
       "sw"
     ],
     "precision": "fp32",
+    "revision": "a1ff3717b266363a8eab4171cecf50b1599526b0",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2013,6 +2050,7 @@
       "sw"
     ],
     "precision": "int8",
+    "revision": "a1ff3717b266363a8eab4171cecf50b1599526b0",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2046,6 +2084,7 @@
       "tw"
     ],
     "precision": "fp32",
+    "revision": "827820593816e2e6e853f2c5fcf352d749363a0f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2079,6 +2118,7 @@
       "tw"
     ],
     "precision": "int8",
+    "revision": "827820593816e2e6e853f2c5fcf352d749363a0f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2112,6 +2152,7 @@
       "yo"
     ],
     "precision": "fp32",
+    "revision": "ff2a2993a35b8e1a30bd1970495ffd1427e7651a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2145,6 +2186,7 @@
       "yo"
     ],
     "precision": "int8",
+    "revision": "ff2a2993a35b8e1a30bd1970495ffd1427e7651a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2182,6 +2224,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "b3922b829e94749465e4cacbd3f923dcae5fc0c5",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -2220,6 +2263,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "b3922b829e94749465e4cacbd3f923dcae5fc0c5",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -2254,6 +2298,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "074e2fc97837d172dbed1d3ed7144ebb065425dc",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2288,6 +2333,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "074e2fc97837d172dbed1d3ed7144ebb065425dc",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2322,6 +2368,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "a4fe736ee0fda16cc6d010f9fe73e4bcb4cd14ee",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2356,6 +2403,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "a4fe736ee0fda16cc6d010f9fe73e4bcb4cd14ee",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2390,6 +2438,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "e315851f53f56acf94cbaf721ab713f4e8d820a0",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2424,6 +2473,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "e315851f53f56acf94cbaf721ab713f4e8d820a0",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2458,6 +2508,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "6c3fbbf63319f1c0a3e7fc96db8a78066938941a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2492,6 +2543,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "6c3fbbf63319f1c0a3e7fc96db8a78066938941a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2526,6 +2578,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "fb5e39d6c850614f23ff4679dd51c19522481f1a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2560,6 +2613,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "fb5e39d6c850614f23ff4679dd51c19522481f1a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2594,6 +2648,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "08e0d38534f4f81ccd923f383c400c0e4431fe9a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2628,6 +2683,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "08e0d38534f4f81ccd923f383c400c0e4431fe9a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2666,6 +2722,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "28859a5b62c3a6383a8181ae161e2e6b7bbf050d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -2700,6 +2757,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "28859a5b62c3a6383a8181ae161e2e6b7bbf050d",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -2734,6 +2792,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "e3d41eec316d2755d38957d2396d6ab4ed2008b3",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2768,6 +2827,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "e3d41eec316d2755d38957d2396d6ab4ed2008b3",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2802,6 +2862,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "0a97a870a2ac3082c8047371e674c337509a5258",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -2836,6 +2897,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "0a97a870a2ac3082c8047371e674c337509a5258",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -2873,6 +2935,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "80b1d5b5330360cdae1074e4f1df22bfb92ca68f",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -2907,6 +2970,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "80b1d5b5330360cdae1074e4f1df22bfb92ca68f",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -2944,6 +3008,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "7ec3278ca680a87c3207e26b6b3a135b43af9fe8",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -2982,6 +3047,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "7ec3278ca680a87c3207e26b6b3a135b43af9fe8",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -3016,6 +3082,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "04201c2d85adfff653887275e9ce204bd66f00f7",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -3050,6 +3117,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "04201c2d85adfff653887275e9ce204bd66f00f7",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -3084,6 +3152,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "91a36d874719e01d59be89b5a0c9c1834e0f9a41",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -3118,6 +3187,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "91a36d874719e01d59be89b5a0c9c1834e0f9a41",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -3152,6 +3222,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "c73c2ff6b91379f5073577c6ddcfb729f1959e30",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -3186,6 +3257,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "c73c2ff6b91379f5073577c6ddcfb729f1959e30",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -3220,6 +3292,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "e22a9b309a096052c5ab751f6318c0b81c79ad09",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -3254,6 +3327,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "e22a9b309a096052c5ab751f6318c0b81c79ad09",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -3288,6 +3362,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "f8212e85c965bdff372b85f282a421346af7af6d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -3322,6 +3397,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "f8212e85c965bdff372b85f282a421346af7af6d",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -3356,6 +3432,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "8417fcdf27544b99a37c441abda3c3db474885ff",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -3390,6 +3467,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "8417fcdf27544b99a37c441abda3c3db474885ff",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -3428,6 +3506,7 @@
     "precision": "fp32",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "458dc3bd5a66aa0260a060ca1790a5a557efccfc",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -3462,6 +3541,7 @@
     "precision": "int8",
     "provenance_org": "Projecte AINA",
     "release_date": "2024-02-09",
+    "revision": "458dc3bd5a66aa0260a060ca1790a5a557efccfc",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -3502,6 +3582,7 @@
     },
     "notes": "PRAli22 AraT5 fine-tune that rewrites dialectal Arabic as Modern Standard Arabic. Trained on MADAR's city dialects and a Levantine and Maghrebi corpus, short travel and conversation sentences. The input carries no dialect label. Gulf, Iraqi, Mosul, Levantine, Egyptian, Sudanese, Algerian, Libyan, Moroccan, Tunisian, Najdi and Sanaani sources are registered.",
     "precision": "fp32",
+    "revision": "7c87b8373d45b7f2edb447e28a3be6f730eb703b",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json",
@@ -3562,6 +3643,7 @@
     },
     "notes": "PRAli22 AraT5 fine-tune that rewrites dialectal Arabic as Modern Standard Arabic. Trained on MADAR's city dialects and a Levantine and Maghrebi corpus, short travel and conversation sentences. The input carries no dialect label. Gulf, Iraqi, Mosul, Levantine, Egyptian, Sudanese, Algerian, Libyan, Moroccan, Tunisian, Najdi and Sanaani sources are registered.",
     "precision": "int8",
+    "revision": "7c87b8373d45b7f2edb447e28a3be6f730eb703b",
     "side_files": {
       "tokenizer_json": "int8/tokenizer.json",
       "config": "int8/config.json",
@@ -3648,6 +3730,7 @@
       "gmy>gmy-Latn": "Transliterate Linear B cuneiform to Latin characters",
       "gmy-Latn>gmy": "Convert transliterated Latin characters to Linear B cuneiform"
     },
+    "revision": "6bf88267ac1910bf9ec4cc620f85a51ea19dfaf2",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -3716,6 +3799,7 @@
       "gmy>gmy-Latn": "Transliterate Linear B cuneiform to Latin characters",
       "gmy-Latn>gmy": "Convert transliterated Latin characters to Linear B cuneiform"
     },
+    "revision": "6bf88267ac1910bf9ec4cc620f85a51ea19dfaf2",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -3829,6 +3913,7 @@
       }
     },
     "release_date": "2023-09-12",
+    "revision": "83dba55ee92763799b97a49469dce6e43fba46cf",
     "side_files": {
       "spm_src": "model.SRC",
       "spm_tgt": "model.TGT",
@@ -3928,6 +4013,7 @@
       }
     },
     "release_date": "2023-09-12",
+    "revision": "83dba55ee92763799b97a49469dce6e43fba46cf",
     "side_files": {
       "spm_src": "int8/model.SRC",
       "spm_tgt": "int8/model.TGT",
@@ -4013,6 +4099,7 @@
     "precision": "fp32",
     "provenance_org": "AI4Bharat",
     "release_date": "2023-09-12",
+    "revision": "4c9aeb9ed0d5917b04b1bb542e03726e5b1ce27e",
     "side_files": {
       "spm_src": "model.SRC",
       "spm_tgt": "model.TGT",
@@ -4098,6 +4185,7 @@
     "precision": "int8",
     "provenance_org": "AI4Bharat",
     "release_date": "2023-09-12",
+    "revision": "4c9aeb9ed0d5917b04b1bb542e03726e5b1ce27e",
     "side_files": {
       "spm_src": "int8/model.SRC",
       "spm_tgt": "int8/model.TGT",
@@ -4183,6 +4271,7 @@
     "precision": "fp32",
     "provenance_org": "AI4Bharat",
     "release_date": "2023-09-12",
+    "revision": "12ead62b4a390603b6c84dc12e1cf0a17e97639b",
     "side_files": {
       "spm_src": "model.SRC",
       "spm_tgt": "model.TGT",
@@ -4268,6 +4357,7 @@
     "precision": "int8",
     "provenance_org": "AI4Bharat",
     "release_date": "2023-09-12",
+    "revision": "12ead62b4a390603b6c84dc12e1cf0a17e97639b",
     "side_files": {
       "spm_src": "int8/model.SRC",
       "spm_tgt": "int8/model.TGT",
@@ -4352,6 +4442,7 @@
     "precision": "fp32",
     "provenance_org": "AI4Bharat",
     "release_date": "2023-09-12",
+    "revision": "9dd48a96ab25409de7566d51b3437d66a38400d0",
     "side_files": {
       "spm_src": "model.SRC",
       "spm_tgt": "model.TGT",
@@ -4460,6 +4551,7 @@
     "precision": "int8",
     "provenance_org": "AI4Bharat",
     "release_date": "2023-09-12",
+    "revision": "9dd48a96ab25409de7566d51b3437d66a38400d0",
     "side_files": {
       "spm_src": "int8/model.SRC",
       "spm_tgt": "int8/model.TGT",
@@ -4552,6 +4644,7 @@
     "precision": "fp32",
     "provenance_org": "liv4ever",
     "release_date": "2022-03-10",
+    "revision": "6a2aee12a25099f7546519f653f60dbeff9cfd0f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -4591,6 +4684,7 @@
     "precision": "int8",
     "provenance_org": "liv4ever",
     "release_date": "2022-03-10",
+    "revision": "6a2aee12a25099f7546519f653f60dbeff9cfd0f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -4824,6 +4918,7 @@
       "zu": "zu"
     },
     "precision": "fp32",
+    "revision": "4b9b844a0a0467c124535fd3bc6ac629e172e799",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5051,6 +5146,7 @@
       "zu": "zu"
     },
     "precision": "int8",
+    "revision": "4b9b844a0a0467c124535fd3bc6ac629e172e799",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5278,6 +5374,7 @@
       "zu": "zu"
     },
     "precision": "fp32",
+    "revision": "1fa84ecb42cf273ab08424ad6fbd3108490c6631",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5505,6 +5602,7 @@
       "zu": "zu"
     },
     "precision": "int8",
+    "revision": "1fa84ecb42cf273ab08424ad6fbd3108490c6631",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5550,6 +5648,7 @@
     "notes": "TartuNLP Finno-Ugric fine-tune of M2M100-418M. Coverage is the card's eight languages, not the 104 tokens the base tokenizer still carries.",
     "precision": "fp32",
     "provenance_org": "TartuNLP",
+    "revision": "d92ed2eff68065d79931e49de004724776adcd2b",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5595,6 +5694,7 @@
     "notes": "TartuNLP Finno-Ugric fine-tune of M2M100-418M. Coverage is the card's eight languages, not the 104 tokens the base tokenizer still carries.",
     "precision": "int8",
     "provenance_org": "TartuNLP",
+    "revision": "d92ed2eff68065d79931e49de004724776adcd2b",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5629,6 +5729,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "7ad6444d2c111bd7fce35238d8d1ce2da481f6bc",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5663,6 +5764,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "7ad6444d2c111bd7fce35238d8d1ce2da481f6bc",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5706,6 +5808,7 @@
       "n": 100
     },
     "release_date": "2022-04-09",
+    "revision": "7dcf753e9e992b5a5c81d22685dd4f454c562c80",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5749,6 +5852,7 @@
       "n": 100
     },
     "release_date": "2022-04-09",
+    "revision": "7dcf753e9e992b5a5c81d22685dd4f454c562c80",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5790,6 +5894,7 @@
       "chrf_vs_ref": 37.9
     },
     "release_date": "2022-04-09",
+    "revision": "cd8266c09033ae13d67b33288235474e44d78e3a",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5832,6 +5937,7 @@
       "chrf_vs_fp32": 78.0
     },
     "release_date": "2022-04-09",
+    "revision": "cd8266c09033ae13d67b33288235474e44d78e3a",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5866,6 +5972,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "0b4aea83766595fea6c8cb90279574b245a19a85",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5900,6 +6007,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "0b4aea83766595fea6c8cb90279574b245a19a85",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -5934,6 +6042,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "9bdfb16cbce7231f04930850c4eaa8899d85cb1d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -5968,6 +6077,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "9bdfb16cbce7231f04930850c4eaa8899d85cb1d",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6002,6 +6112,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "74a455282721a74b81e41ae53700bbb34457a1dc",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6036,6 +6147,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "74a455282721a74b81e41ae53700bbb34457a1dc",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6070,6 +6182,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "7889c0b23d7e61d6b94d0e75b874ec04a548fb1d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6104,6 +6217,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "7889c0b23d7e61d6b94d0e75b874ec04a548fb1d",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6138,6 +6252,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "79b04f1d4c7e131c07a1f7b6cb99cb556146ec01",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6172,6 +6287,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "79b04f1d4c7e131c07a1f7b6cb99cb556146ec01",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6206,6 +6322,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "046c9c0956bda2a87730de00ea766b36be3854a7",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6240,6 +6357,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "046c9c0956bda2a87730de00ea766b36be3854a7",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6274,6 +6392,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "e88b061079aa1dcdc4b91914a1232463e07aef22",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6308,6 +6427,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "e88b061079aa1dcdc4b91914a1232463e07aef22",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6342,6 +6462,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "4729c4be4291210df8a2da334639fb8caab997b2",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6376,6 +6497,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "4729c4be4291210df8a2da334639fb8caab997b2",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6410,6 +6532,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "6f49056a68894f52c9ef15bb13e97ff29cc34e7c",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6444,6 +6567,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "6f49056a68894f52c9ef15bb13e97ff29cc34e7c",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6478,6 +6602,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "5a0372259e8b23fa45bd0386ee9dff44e534e397",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6512,6 +6637,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "5a0372259e8b23fa45bd0386ee9dff44e534e397",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6546,6 +6672,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "01aa82311db732440093c530a69aaf26a2add89d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6580,6 +6707,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "01aa82311db732440093c530a69aaf26a2add89d",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6614,6 +6742,7 @@
     "precision": "fp32",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "8881acbacc4f85e575a3324899eb995b1353f2d1",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6648,6 +6777,7 @@
     "precision": "int8",
     "provenance_org": "Masakhane",
     "release_date": "2022-04-09",
+    "revision": "8881acbacc4f85e575a3324899eb995b1353f2d1",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6691,6 +6821,7 @@
       "n": 100
     },
     "release_date": "2022-04-09",
+    "revision": "d78bfa225ae95a9b55e08189c4a0a42f59cfa52a",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6734,6 +6865,7 @@
       "n": 100
     },
     "release_date": "2022-04-09",
+    "revision": "d78bfa225ae95a9b55e08189c4a0a42f59cfa52a",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6766,6 +6898,7 @@
       "nso"
     ],
     "precision": "fp32",
+    "revision": "33de6e3075e6bdf8d0e8b35f9a44c7fa25a0856f",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6802,6 +6935,7 @@
       "nso"
     ],
     "precision": "int8",
+    "revision": "33de6e3075e6bdf8d0e8b35f9a44c7fa25a0856f",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -6834,6 +6968,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "95bdf48994009df60d853b97d084b265e3e75c35",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -6870,6 +7005,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "95bdf48994009df60d853b97d084b265e3e75c35",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -7805,6 +7941,7 @@
       "zza": "zza"
     },
     "precision": "fp32",
+    "revision": "7486eaf6ab6eab0ac69c560d9d2781e2b7f665b1",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -7947,6 +8084,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune for Asturian, Aragonese and Aranese. Trained directions: Catalan, Spanish, English and French <-> each of the three. The <2ast> and <2oc_aranes> pieces are new; <2an> is the base piece, retrained.",
     "precision": "fp32",
+    "revision": "884611720ba3c77f906a476d9fb6b42f77b40fa0",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -8085,6 +8223,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune for Asturian, Aragonese and Aranese. Trained directions: Catalan, Spanish, English and French <-> each of the three. The <2ast> and <2oc_aranes> pieces are new; <2an> is the base piece, retrained.",
     "precision": "int8",
+    "revision": "884611720ba3c77f906a476d9fb6b42f77b40fa0",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -8561,6 +8700,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune that writes neutral Latin American Spanish (ustedes, computadora, celular). It translates into es-419 only, from every language of the base vocabulary.",
     "precision": "fp32",
+    "revision": "3bf66fe3d825796f1338ce89f00d3661a85e24b8",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -9485,6 +9625,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune that writes neutral Latin American Spanish (ustedes, computadora, celular). It translates into es-419 only, from every language of the base vocabulary.",
     "precision": "int8",
+    "revision": "3bf66fe3d825796f1338ce89f00d3661a85e24b8",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -10413,6 +10554,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune that writes Spanish as used in Spain (vosotros, movil, ordenador). It translates into es-ES only, from every language of the base vocabulary.",
     "precision": "fp32",
+    "revision": "ee6e43243560b9a6cebc932b977c1184ae84bd08",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -11337,6 +11479,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune that writes Spanish as used in Spain (vosotros, movil, ordenador). It translates into es-ES only, from every language of the base vocabulary.",
     "precision": "int8",
+    "revision": "ee6e43243560b9a6cebc932b977c1184ae84bd08",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -12718,6 +12861,7 @@
       "zza": "zza"
     },
     "precision": "int8",
+    "revision": "7486eaf6ab6eab0ac69c560d9d2781e2b7f665b1",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -12792,6 +12936,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune for Aranese, the Occitan of the Val d'Aran. Trained directions: Catalan, Spanish, English and French <-> Aranese. The <2oc_aranes> piece selects Aranese.",
     "precision": "fp32",
+    "revision": "8e9f9d4be30a33e54014404ac4a633473d1bf066",
     "side_files": {
       "spm": "spiece.model",
       "config": "config.json",
@@ -12862,6 +13007,7 @@
     },
     "notes": "Ugiat MADLAD-400-3B fine-tune for Aranese, the Occitan of the Val d'Aran. Trained directions: Catalan, Spanish, English and French <-> Aranese. The <2oc_aranes> piece selects Aranese.",
     "precision": "int8",
+    "revision": "8e9f9d4be30a33e54014404ac4a633473d1bf066",
     "side_files": {
       "spm": "int8/spiece.model",
       "config": "int8/config.json",
@@ -12894,6 +13040,7 @@
     "precision": "fp32",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "f5cfb8fc68adb5d65b31eede11d83b2aa94b9d4c",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -12928,6 +13075,7 @@
     "precision": "int8",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "f5cfb8fc68adb5d65b31eede11d83b2aa94b9d4c",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -12962,6 +13110,7 @@
     "precision": "fp32",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "fceaf08ffa57a9d48161309481259ba76d52ceea",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -12996,6 +13145,7 @@
     "precision": "int8",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "fceaf08ffa57a9d48161309481259ba76d52ceea",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -13030,6 +13180,7 @@
     "precision": "fp32",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "fb71529d5320eb6b1e0f082d6df6d8a0afe44ac0",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -13064,6 +13215,7 @@
     "precision": "int8",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "fb71529d5320eb6b1e0f082d6df6d8a0afe44ac0",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -13098,6 +13250,7 @@
     "precision": "fp32",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "86f6f0c5525c1696e78cd0004ba17bd239e2b1d4",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -13132,6 +13285,7 @@
     "precision": "int8",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "86f6f0c5525c1696e78cd0004ba17bd239e2b1d4",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -13166,6 +13320,7 @@
     "precision": "fp32",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "b2e93ca3c92add8282b508409898a544dcf64eee",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -13200,6 +13355,7 @@
     "precision": "int8",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "b2e93ca3c92add8282b508409898a544dcf64eee",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -13234,6 +13390,7 @@
     "precision": "fp32",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "7ce599f2cf1039cfbcda99f348bf26cc82f8b802",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -13268,6 +13425,7 @@
     "precision": "int8",
     "provenance_org": "HiTZ",
     "release_date": "2024-06-17",
+    "revision": "7ce599f2cf1039cfbcda99f348bf26cc82f8b802",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -13700,6 +13858,7 @@
       "zu": "zul_Latn"
     },
     "precision": "fp32",
+    "revision": "9ca4d234e9a6d46fb36136d4c4fc40cab41b51ab",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14131,6 +14290,7 @@
       "zu": "zul_Latn"
     },
     "precision": "int8",
+    "revision": "9ca4d234e9a6d46fb36136d4c4fc40cab41b51ab",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14166,6 +14326,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "0025f0c13b4eee639065ffd3002301b4624b4e61",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14202,6 +14363,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "0025f0c13b4eee639065ffd3002301b4624b4e61",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14237,6 +14399,7 @@
       "am"
     ],
     "precision": "fp32",
+    "revision": "25784842c859261a11c5c4d541f369a9c3d93b1c",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14273,6 +14436,7 @@
       "am"
     ],
     "precision": "int8",
+    "revision": "25784842c859261a11c5c4d541f369a9c3d93b1c",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14308,6 +14472,7 @@
       "yo"
     ],
     "precision": "fp32",
+    "revision": "abe8dbebe3deb6d3ef20cc4e5715f81a106d3fa4",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14344,6 +14509,7 @@
       "yo"
     ],
     "precision": "int8",
+    "revision": "abe8dbebe3deb6d3ef20cc4e5715f81a106d3fa4",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14379,6 +14545,7 @@
       "zu"
     ],
     "precision": "fp32",
+    "revision": "4daebfd9074e362fa48ff3f8c1ffdd3d83933b3d",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14415,6 +14582,7 @@
       "zu"
     ],
     "precision": "int8",
+    "revision": "4daebfd9074e362fa48ff3f8c1ffdd3d83933b3d",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14450,6 +14618,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "34b24d39f259c49f3a2dea8f1b8152313fae9a97",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14486,6 +14655,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "34b24d39f259c49f3a2dea8f1b8152313fae9a97",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14521,6 +14691,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "75ea768ed0bed1e715cde69859df366c295a170f",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",
@@ -14557,6 +14728,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "75ea768ed0bed1e715cde69859df366c295a170f",
     "side_files": {
       "spm": "int8/sentencepiece.bpe.model",
       "config": "int8/config.json",
@@ -14590,6 +14762,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "41816f6727cc63a7b0394a905ab268b47e1b146b",
     "side_files": {
       "vocab": "onmt_vocab.json",
       "config": "config.json",
@@ -14622,6 +14795,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "41816f6727cc63a7b0394a905ab268b47e1b146b",
     "side_files": {
       "vocab": "int8/onmt_vocab.json",
       "config": "int8/config.json",
@@ -14654,6 +14828,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "ae82bdaf7173db5653dcecd5e65b144b5dac5957",
     "side_files": {
       "vocab": "onmt_vocab.json",
       "config": "config.json",
@@ -14686,6 +14861,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "ae82bdaf7173db5653dcecd5e65b144b5dac5957",
     "side_files": {
       "vocab": "int8/onmt_vocab.json",
       "config": "int8/config.json",
@@ -14718,6 +14894,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "c399e2991f220ce4bb5289fe1e3813f02ff08765",
     "side_files": {
       "vocab": "onmt_vocab.json",
       "config": "config.json",
@@ -14750,6 +14927,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "c399e2991f220ce4bb5289fe1e3813f02ff08765",
     "side_files": {
       "vocab": "int8/onmt_vocab.json",
       "config": "int8/config.json",
@@ -14782,6 +14960,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "cb1331335a7e6074ea0530be87e1957b16f17d8a",
     "side_files": {
       "vocab": "onmt_vocab.json",
       "config": "config.json",
@@ -14814,6 +14993,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "cb1331335a7e6074ea0530be87e1957b16f17d8a",
     "side_files": {
       "vocab": "int8/onmt_vocab.json",
       "config": "int8/config.json",
@@ -14846,6 +15026,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "3a1db598e31431373948054d5cfe5750e33cd922",
     "side_files": {
       "vocab": "onmt_vocab.json",
       "config": "config.json",
@@ -14878,6 +15059,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "3a1db598e31431373948054d5cfe5750e33cd922",
     "side_files": {
       "vocab": "int8/onmt_vocab.json",
       "config": "int8/config.json",
@@ -14910,6 +15092,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "a9ccbe003df83cc0a508cf09f2ac90461d680f19",
     "side_files": {
       "vocab": "onmt_vocab.json",
       "config": "config.json",
@@ -14942,6 +15125,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "a9ccbe003df83cc0a508cf09f2ac90461d680f19",
     "side_files": {
       "vocab": "int8/onmt_vocab.json",
       "config": "int8/config.json",
@@ -14974,6 +15158,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "ead97a34614e22a7e6f0e7c05914eb5e3da212f0",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15006,6 +15191,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "ead97a34614e22a7e6f0e7c05914eb5e3da212f0",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15038,6 +15224,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "69e5b1f046e7ae63fd664b24282942ce2a0b960d",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15070,6 +15257,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "69e5b1f046e7ae63fd664b24282942ce2a0b960d",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15102,6 +15290,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "d149e72afd652e9e8e06dcb214247e2cb1000aff",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15134,6 +15323,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "d149e72afd652e9e8e06dcb214247e2cb1000aff",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15166,6 +15356,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "7b85f1b853c373866dcc0030eef6e7adcb063578",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15198,6 +15389,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "7b85f1b853c373866dcc0030eef6e7adcb063578",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15230,6 +15422,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "c7c8fd232d9cbd07652b0ba92cad8f70ee265dfe",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15262,6 +15455,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "c7c8fd232d9cbd07652b0ba92cad8f70ee265dfe",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15294,6 +15488,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "9ad01c13c2b107c5219ac76699b19c08f8519f74",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15326,6 +15521,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "9ad01c13c2b107c5219ac76699b19c08f8519f74",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15358,6 +15554,7 @@
     ],
     "precision": "fp32",
     "provenance_org": "Proxecto Nós",
+    "revision": "bc3c304cb8a06db29cea07df3aca235aa1b4683b",
     "side_files": {
       "config": "config.json",
       "generation_config": "generation_config.json",
@@ -15390,6 +15587,7 @@
     ],
     "precision": "int8",
     "provenance_org": "Proxecto Nós",
+    "revision": "bc3c304cb8a06db29cea07df3aca235aa1b4683b",
     "side_files": {
       "config": "int8/config.json",
       "generation_config": "int8/generation_config.json",
@@ -15420,6 +15618,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "a96f0b4dfb9d2c473872d3c35c6ee1e6cd04b479",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15452,6 +15651,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "a96f0b4dfb9d2c473872d3c35c6ee1e6cd04b479",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -15484,6 +15684,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "398ecf95a7af8fb9a297adab64bb876218f3b918",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15516,6 +15717,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "398ecf95a7af8fb9a297adab64bb876218f3b918",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -15556,6 +15758,7 @@
       "n": 20,
       "chrf_vs_ref": 25.9
     },
+    "revision": "fa4aeeebb9a2e533085eb87d0594f67354983f36",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15596,6 +15799,7 @@
       "n": 100,
       "chrf_vs_fp32": 68.2
     },
+    "revision": "fa4aeeebb9a2e533085eb87d0594f67354983f36",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15628,6 +15832,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "4506ef4aa20648745278b5506e1146f39210c012",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15660,6 +15865,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "4506ef4aa20648745278b5506e1146f39210c012",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -15692,6 +15898,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "a27d812cbb41d86900b66e85d2b771facd0b6cd6",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15724,6 +15931,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "a27d812cbb41d86900b66e85d2b771facd0b6cd6",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -15756,6 +15964,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "351244fcc7dec43ad790bec5b924fe2231e35c5a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15788,6 +15997,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "351244fcc7dec43ad790bec5b924fe2231e35c5a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -15820,6 +16030,7 @@
       "es"
     ],
     "precision": "fp32",
+    "revision": "6782a53b40578879d438260e0e28485e28e0205f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15852,6 +16063,7 @@
       "es"
     ],
     "precision": "int8",
+    "revision": "6782a53b40578879d438260e0e28485e28e0205f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -15884,6 +16096,7 @@
       "fr"
     ],
     "precision": "fp32",
+    "revision": "bce49385ca3ab96a66be4c56002c33cbd0ea0308",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15916,6 +16129,7 @@
       "fr"
     ],
     "precision": "int8",
+    "revision": "bce49385ca3ab96a66be4c56002c33cbd0ea0308",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15948,6 +16162,7 @@
       "it"
     ],
     "precision": "fp32",
+    "revision": "a02e424910a4357eedbee856a4e80019c5827fbf",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -15980,6 +16195,7 @@
       "it"
     ],
     "precision": "int8",
+    "revision": "a02e424910a4357eedbee856a4e80019c5827fbf",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16012,6 +16228,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "9ed0af3fbe142538c1ccb3c57d4d10e3e3212d7f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16044,6 +16261,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "9ed0af3fbe142538c1ccb3c57d4d10e3e3212d7f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16076,6 +16294,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "5233be2ac734eab13771fe09af9f6877bd78a47f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16108,6 +16327,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "5233be2ac734eab13771fe09af9f6877bd78a47f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16140,6 +16360,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "0aea499296e00186379b22019bedbb20365b854c",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16172,6 +16393,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "0aea499296e00186379b22019bedbb20365b854c",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16204,6 +16426,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "c6c0ce5d0b7336561346c2799f703e8369735e4f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16236,6 +16459,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "c6c0ce5d0b7336561346c2799f703e8369735e4f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16268,6 +16492,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "7d21e6010a23a7b2c38ace7f3b18e55ec73be4f3",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16300,6 +16525,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "7d21e6010a23a7b2c38ace7f3b18e55ec73be4f3",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16332,6 +16558,7 @@
       "af"
     ],
     "precision": "fp32",
+    "revision": "a2cc3c53a12a3b93151d52324077cdd590e715eb",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16364,6 +16591,7 @@
       "af"
     ],
     "precision": "int8",
+    "revision": "a2cc3c53a12a3b93151d52324077cdd590e715eb",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16396,6 +16624,7 @@
       "ar"
     ],
     "precision": "fp32",
+    "revision": "94deb0ddf180d8bd3b7e512643f5071055aeb421",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16429,6 +16658,7 @@
       "ar"
     ],
     "precision": "int8",
+    "revision": "94deb0ddf180d8bd3b7e512643f5071055aeb421",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16470,6 +16700,7 @@
       "n": 100,
       "chrf_vs_fp32": 64.6
     },
+    "revision": "4257115953d836403623cb86a8a2c814e3d49109",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16510,6 +16741,7 @@
       "n": 100,
       "chrf_vs_fp32": 64.6
     },
+    "revision": "4257115953d836403623cb86a8a2c814e3d49109",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16542,6 +16774,7 @@
       "bg"
     ],
     "precision": "fp32",
+    "revision": "b9e5f54e18ba0eb4e47cc24c169596814d2164e8",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16575,6 +16808,7 @@
       "bg"
     ],
     "precision": "int8",
+    "revision": "b9e5f54e18ba0eb4e47cc24c169596814d2164e8",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16608,6 +16842,7 @@
       "ca"
     ],
     "precision": "fp32",
+    "revision": "77e2c995428b53c87a485aa50887e19399267c07",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16640,6 +16875,7 @@
       "ca"
     ],
     "precision": "int8",
+    "revision": "77e2c995428b53c87a485aa50887e19399267c07",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16672,6 +16908,7 @@
       "cs"
     ],
     "precision": "fp32",
+    "revision": "f4511679732d461363e5773513b67f4a88ca9c7b",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16704,6 +16941,7 @@
       "cs"
     ],
     "precision": "int8",
+    "revision": "f4511679732d461363e5773513b67f4a88ca9c7b",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16736,6 +16974,7 @@
       "cy"
     ],
     "precision": "fp32",
+    "revision": "c22a47635872ea442497daa829e172bd5dc90d3a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16768,6 +17007,7 @@
       "cy"
     ],
     "precision": "int8",
+    "revision": "c22a47635872ea442497daa829e172bd5dc90d3a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16800,6 +17040,7 @@
       "da"
     ],
     "precision": "fp32",
+    "revision": "bb30ab4adb1d73b319364f600dc7e60984112c07",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16832,6 +17073,7 @@
       "da"
     ],
     "precision": "int8",
+    "revision": "bb30ab4adb1d73b319364f600dc7e60984112c07",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16871,6 +17113,7 @@
       "n": 100,
       "chrf_vs_ref": 63.7
     },
+    "revision": "dbebcf1e78047b67e5056abb3cd2019124935276",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16903,6 +17146,7 @@
       "de"
     ],
     "precision": "int8",
+    "revision": "dbebcf1e78047b67e5056abb3cd2019124935276",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -16935,6 +17179,7 @@
       "el"
     ],
     "precision": "fp32",
+    "revision": "9bcb1816c3be549171742aefdf7423c09038137f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -16967,6 +17212,7 @@
       "el"
     ],
     "precision": "int8",
+    "revision": "9bcb1816c3be549171742aefdf7423c09038137f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17006,6 +17252,7 @@
       "n": 100,
       "chrf_vs_ref": 54.9
     },
+    "revision": "af36f656ce9fc39d4ceeb37889f1f84545f10024",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17046,6 +17293,7 @@
       "chrf_vs_ref": 55.1,
       "chrf_vs_fp32": 95.1
     },
+    "revision": "af36f656ce9fc39d4ceeb37889f1f84545f10024",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17078,6 +17326,7 @@
       "et"
     ],
     "precision": "fp32",
+    "revision": "81df3a7766d5e9129361fda3e2ca2037e3fb5f86",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17110,6 +17359,7 @@
       "et"
     ],
     "precision": "int8",
+    "revision": "81df3a7766d5e9129361fda3e2ca2037e3fb5f86",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17142,6 +17392,7 @@
       "eu"
     ],
     "precision": "fp32",
+    "revision": "6aa45a581b26a7bac20cc8c9178ce2ae98dbce75",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17174,6 +17425,7 @@
       "eu"
     ],
     "precision": "int8",
+    "revision": "6aa45a581b26a7bac20cc8c9178ce2ae98dbce75",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17206,6 +17458,7 @@
       "fi"
     ],
     "precision": "fp32",
+    "revision": "c556b9ba75eeacee54b3e61b4b7f084d1edfcd3f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17238,6 +17491,7 @@
       "fi"
     ],
     "precision": "int8",
+    "revision": "c556b9ba75eeacee54b3e61b4b7f084d1edfcd3f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17277,6 +17531,7 @@
       "n": 100,
       "chrf_vs_ref": 69.3
     },
+    "revision": "cafa84a3d23b207316404517f1c9489df925aec1",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17309,6 +17564,7 @@
       "fr"
     ],
     "precision": "int8",
+    "revision": "cafa84a3d23b207316404517f1c9489df925aec1",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17341,6 +17597,7 @@
       "ga"
     ],
     "precision": "fp32",
+    "revision": "f723d29b6d312bd0eb545b5160e5b2e090af45fc",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17373,6 +17630,7 @@
       "ga"
     ],
     "precision": "int8",
+    "revision": "f723d29b6d312bd0eb545b5160e5b2e090af45fc",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17405,6 +17663,7 @@
       "gl"
     ],
     "precision": "fp32",
+    "revision": "0403f2b0db7828b87d7f0bd60c536ed3ac672e32",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17437,6 +17696,7 @@
       "gl"
     ],
     "precision": "int8",
+    "revision": "0403f2b0db7828b87d7f0bd60c536ed3ac672e32",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17471,6 +17731,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-en-gmq-onnx' names a collection code 'gmq' on the target side: a language family, not a language). English -> the 6 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically. The token set is the *target* side only: the encoder reads English alone.",
     "precision": "fp32",
+    "revision": "e6446f9200d61edc0515700144605072168d46ce",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17517,6 +17778,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-en-gmq-onnx' names a collection code 'gmq' on the target side: a language family, not a language). English -> the 6 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically. The token set is the *target* side only: the encoder reads English alone.",
     "precision": "int8",
+    "revision": "e6446f9200d61edc0515700144605072168d46ce",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17561,6 +17823,7 @@
       "he"
     ],
     "precision": "fp32",
+    "revision": "9e2f963dffb5d04170a819ba5888f9898ff1f894",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17593,6 +17856,7 @@
       "he"
     ],
     "precision": "int8",
+    "revision": "9e2f963dffb5d04170a819ba5888f9898ff1f894",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17625,6 +17889,7 @@
       "hi"
     ],
     "precision": "fp32",
+    "revision": "d8b10af513e1e0ec85f35b2b19c833deff9e70a3",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17657,6 +17922,7 @@
       "hi"
     ],
     "precision": "int8",
+    "revision": "d8b10af513e1e0ec85f35b2b19c833deff9e70a3",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17689,6 +17955,7 @@
       "hu"
     ],
     "precision": "fp32",
+    "revision": "18958ba7e77ba5e5722c6f296362d28c3f0eae14",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17721,6 +17988,7 @@
       "hu"
     ],
     "precision": "int8",
+    "revision": "18958ba7e77ba5e5722c6f296362d28c3f0eae14",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17753,6 +18021,7 @@
       "hy"
     ],
     "precision": "fp32",
+    "revision": "ad3d83f89a2d5ea4da56d883fa10716611319dba",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17785,6 +18054,7 @@
       "hy"
     ],
     "precision": "int8",
+    "revision": "ad3d83f89a2d5ea4da56d883fa10716611319dba",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17817,6 +18087,7 @@
       "id"
     ],
     "precision": "fp32",
+    "revision": "355b7d212d9107ca04a3625c56b20d272f0074be",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17849,6 +18120,7 @@
       "id"
     ],
     "precision": "int8",
+    "revision": "355b7d212d9107ca04a3625c56b20d272f0074be",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17881,6 +18153,7 @@
       "is"
     ],
     "precision": "fp32",
+    "revision": "fc416c5c6f25dbd3f4204815272b74e1a307dae9",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17913,6 +18186,7 @@
       "is"
     ],
     "precision": "int8",
+    "revision": "fc416c5c6f25dbd3f4204815272b74e1a307dae9",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -17945,6 +18219,7 @@
       "it"
     ],
     "precision": "fp32",
+    "revision": "01c99fc12324a4530f559fc463856a1678ac550e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -17977,6 +18252,7 @@
       "it"
     ],
     "precision": "int8",
+    "revision": "01c99fc12324a4530f559fc463856a1678ac550e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18009,6 +18285,7 @@
       "ko"
     ],
     "precision": "fp32",
+    "revision": "3f82b3877eaca8785be0f5b4ffcb08e6ec1cff59",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18042,6 +18319,7 @@
       "ko"
     ],
     "precision": "int8",
+    "revision": "3f82b3877eaca8785be0f5b4ffcb08e6ec1cff59",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18075,6 +18353,7 @@
       "ml"
     ],
     "precision": "fp32",
+    "revision": "d77909c88b429fd571769f686a610b85d69e5849",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18107,6 +18386,7 @@
       "ml"
     ],
     "precision": "int8",
+    "revision": "d77909c88b429fd571769f686a610b85d69e5849",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18139,6 +18419,7 @@
       "mr"
     ],
     "precision": "fp32",
+    "revision": "beb9a422781eed36d727d619f1e8fb29c4794021",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18171,6 +18452,7 @@
       "mr"
     ],
     "precision": "int8",
+    "revision": "beb9a422781eed36d727d619f1e8fb29c4794021",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18203,6 +18485,7 @@
       "nl"
     ],
     "precision": "fp32",
+    "revision": "5e8612cb602930a718f1fcaa69d6397b113fdabd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18235,6 +18518,7 @@
       "nl"
     ],
     "precision": "int8",
+    "revision": "5e8612cb602930a718f1fcaa69d6397b113fdabd",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18267,6 +18551,7 @@
       "pl"
     ],
     "precision": "fp32",
+    "revision": "22ac61d6f7a5e58e0e2d0671a5dcff91b9c66f54",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18300,6 +18585,7 @@
       "pl"
     ],
     "precision": "int8",
+    "revision": "22ac61d6f7a5e58e0e2d0671a5dcff91b9c66f54",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18336,6 +18622,7 @@
     "regional_target_tokens": {
       "pt-BR": ">>pob<<"
     },
+    "revision": "577428552ca22ea8aa39db1070a1678fd8a50a9e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18372,6 +18659,7 @@
     "regional_target_tokens": {
       "pt-BR": ">>pob<<"
     },
+    "revision": "577428552ca22ea8aa39db1070a1678fd8a50a9e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18405,6 +18693,7 @@
       "ro"
     ],
     "precision": "fp32",
+    "revision": "532be235aa82940ffdf40e7825754e8ce78c24cf",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18437,6 +18726,7 @@
       "ro"
     ],
     "precision": "int8",
+    "revision": "532be235aa82940ffdf40e7825754e8ce78c24cf",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18469,6 +18759,7 @@
       "ru"
     ],
     "precision": "fp32",
+    "revision": "e2b0ba67c691a7fee5028640e2cffc1b86238092",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18501,6 +18792,7 @@
       "ru"
     ],
     "precision": "int8",
+    "revision": "e2b0ba67c691a7fee5028640e2cffc1b86238092",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18533,6 +18825,7 @@
       "sk"
     ],
     "precision": "fp32",
+    "revision": "2021211afa60edb5a52ed4176729237272976451",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18565,6 +18858,7 @@
       "sk"
     ],
     "precision": "int8",
+    "revision": "2021211afa60edb5a52ed4176729237272976451",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18597,6 +18891,7 @@
       "sq"
     ],
     "precision": "fp32",
+    "revision": "86678224f2f621317a7b2b638ae47a3d21118b46",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18629,6 +18924,7 @@
       "sq"
     ],
     "precision": "int8",
+    "revision": "86678224f2f621317a7b2b638ae47a3d21118b46",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18661,6 +18957,7 @@
       "sv"
     ],
     "precision": "fp32",
+    "revision": "d6376e455609b612266cdd17fcd0b1760626fd3e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18693,6 +18990,7 @@
       "sv"
     ],
     "precision": "int8",
+    "revision": "d6376e455609b612266cdd17fcd0b1760626fd3e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18725,6 +19023,7 @@
       "ti"
     ],
     "precision": "fp32",
+    "revision": "5e68796ba00b4971a502834a031cc894bc4aaf2f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18757,6 +19056,7 @@
       "ti"
     ],
     "precision": "int8",
+    "revision": "5e68796ba00b4971a502834a031cc894bc4aaf2f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18789,6 +19089,7 @@
       "tr"
     ],
     "precision": "fp32",
+    "revision": "b79c1577a69d8716aef682c3cc05d5a00ac377f5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18821,6 +19122,7 @@
       "tr"
     ],
     "precision": "int8",
+    "revision": "b79c1577a69d8716aef682c3cc05d5a00ac377f5",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18853,6 +19155,7 @@
       "uk"
     ],
     "precision": "fp32",
+    "revision": "dd7a1fd465181b8ab1041891bf3af481fc5b74f8",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18885,6 +19188,7 @@
       "uk"
     ],
     "precision": "int8",
+    "revision": "dd7a1fd465181b8ab1041891bf3af481fc5b74f8",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18917,6 +19221,7 @@
       "ur"
     ],
     "precision": "fp32",
+    "revision": "b5820043c3bcc07b95d9feb654b67e14f724ef9e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -18949,6 +19254,7 @@
       "ur"
     ],
     "precision": "int8",
+    "revision": "b5820043c3bcc07b95d9feb654b67e14f724ef9e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -18981,6 +19287,7 @@
       "vi"
     ],
     "precision": "fp32",
+    "revision": "6c1f4657e7d03104383aea4eaf09a6e047b65ffe",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19014,6 +19321,7 @@
       "vi"
     ],
     "precision": "int8",
+    "revision": "6c1f4657e7d03104383aea4eaf09a6e047b65ffe",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19047,6 +19355,7 @@
       "xh"
     ],
     "precision": "fp32",
+    "revision": "e7a9220d3fcdc58013195e9b5e83c902fdc3d97c",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19079,6 +19388,7 @@
       "xh"
     ],
     "precision": "int8",
+    "revision": "e7a9220d3fcdc58013195e9b5e83c902fdc3d97c",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19111,6 +19421,7 @@
       "zh"
     ],
     "precision": "fp32",
+    "revision": "19cae192627a3994499972f3b6cef2af98769b9a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19143,6 +19454,7 @@
       "zh"
     ],
     "precision": "int8",
+    "revision": "19cae192627a3994499972f3b6cef2af98769b9a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19175,6 +19487,7 @@
       "ca"
     ],
     "precision": "fp32",
+    "revision": "7f8896a5449bb139160c5d690bf091e959284638",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19207,6 +19520,7 @@
       "ca"
     ],
     "precision": "int8",
+    "revision": "7f8896a5449bb139160c5d690bf091e959284638",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19239,6 +19553,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "aa1c7cbd25cee1758155696f099d41cedc7faf6d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19271,6 +19586,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "aa1c7cbd25cee1758155696f099d41cedc7faf6d",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19303,6 +19619,7 @@
       "eu"
     ],
     "precision": "fp32",
+    "revision": "ffeee3f21d960f9bc64f75f6f6c32adaa0786d2b",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19335,6 +19652,7 @@
       "eu"
     ],
     "precision": "int8",
+    "revision": "ffeee3f21d960f9bc64f75f6f6c32adaa0786d2b",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19367,6 +19685,7 @@
       "gl"
     ],
     "precision": "fp32",
+    "revision": "8765484c753266fe021c049dfc7625aea0bc1516",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19399,6 +19718,7 @@
       "gl"
     ],
     "precision": "int8",
+    "revision": "8765484c753266fe021c049dfc7625aea0bc1516",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19431,6 +19751,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "581a9bc4dd3424cdadd3e5bf2eb68d15a82cc641",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19463,6 +19784,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "581a9bc4dd3424cdadd3e5bf2eb68d15a82cc641",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19495,6 +19817,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "508ef5824b13786008a7acbe0bc8085d1d8e3d1e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19527,6 +19850,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "508ef5824b13786008a7acbe0bc8085d1d8e3d1e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19559,6 +19883,7 @@
       "es"
     ],
     "precision": "fp32",
+    "revision": "d2e7356c8f93d0e98029e9bd5d244ec2210ac6dc",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19591,6 +19916,7 @@
       "es"
     ],
     "precision": "int8",
+    "revision": "d2e7356c8f93d0e98029e9bd5d244ec2210ac6dc",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19623,6 +19949,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "b34ec04e034660252311b7ce7e4d8c218d161cc5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19655,6 +19982,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "b34ec04e034660252311b7ce7e4d8c218d161cc5",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19687,6 +20015,7 @@
       "ca"
     ],
     "precision": "fp32",
+    "revision": "9044dbafa11cc4fa61e9b3907b019454b35423f4",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19719,6 +20048,7 @@
       "ca"
     ],
     "precision": "int8",
+    "revision": "9044dbafa11cc4fa61e9b3907b019454b35423f4",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19751,6 +20081,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "b1bc8cf74570cc319ad31902f9fefca100331a94",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19783,6 +20114,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "b1bc8cf74570cc319ad31902f9fefca100331a94",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19815,6 +20147,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "c05599e471d83348bd6a4c16d4a966ceb8b99b44",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19847,6 +20180,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "c05599e471d83348bd6a4c16d4a966ceb8b99b44",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19879,6 +20213,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "5cc34196b779e3939e8f3c9a05cc73232ed9ab33",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19911,6 +20246,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "5cc34196b779e3939e8f3c9a05cc73232ed9ab33",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -19943,6 +20279,7 @@
       "es"
     ],
     "precision": "fp32",
+    "revision": "3ee9913868a6bade973a061475c2e9eff8dd5403",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -19975,6 +20312,7 @@
       "es"
     ],
     "precision": "int8",
+    "revision": "3ee9913868a6bade973a061475c2e9eff8dd5403",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20007,6 +20345,7 @@
       "pt"
     ],
     "precision": "fp32",
+    "revision": "4dfacf87dc7a50916eaf651fdb98039dabcb2af6",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20039,6 +20378,7 @@
       "pt"
     ],
     "precision": "int8",
+    "revision": "4dfacf87dc7a50916eaf651fdb98039dabcb2af6",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20072,6 +20412,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-gmq-en-onnx' names a collection code 'gmq' on the source side: a language family, not a language). Many sources, one fixed target ('en'); its vocabulary carries no >>xxx<< token, so there is nothing to disambiguate.",
     "precision": "fp32",
+    "revision": "ecd47b4e0a9c9eb4d40a123b322767ee58a4f81d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20115,6 +20456,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-gmq-en-onnx' names a collection code 'gmq' on the source side: a language family, not a language). Many sources, one fixed target ('en'); its vocabulary carries no >>xxx<< token, so there is nothing to disambiguate.",
     "precision": "int8",
+    "revision": "ecd47b4e0a9c9eb4d40a123b322767ee58a4f81d",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20157,6 +20499,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "539e67e75e2ea5c6f326f348c903a19f09e0ff91",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20189,6 +20532,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "539e67e75e2ea5c6f326f348c903a19f09e0ff91",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20221,6 +20565,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "99975529b16fb33f9a7b179448d3166459ffabbb",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20253,6 +20598,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "99975529b16fb33f9a7b179448d3166459ffabbb",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20285,6 +20631,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "01474ca9f7892b6ea1607cd582411a5e395ca555",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20317,6 +20664,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "01474ca9f7892b6ea1607cd582411a5e395ca555",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20349,6 +20697,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "3f3b29241c7d6584a5a324652a546f0b8de5ff56",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20381,6 +20730,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "3f3b29241c7d6584a5a324652a546f0b8de5ff56",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20413,6 +20763,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "f3ec8b31a6e316ce5e143d727937cba159dc6f7f",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20445,6 +20796,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "f3ec8b31a6e316ce5e143d727937cba159dc6f7f",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20477,6 +20829,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "a5900ebce51d0f3d22490af79bd3d2a3934d360d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20509,6 +20862,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "a5900ebce51d0f3d22490af79bd3d2a3934d360d",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20570,6 +20924,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 16 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "fp32",
+    "revision": "45cee370c81e09f20bae3a14c22f4c4a791d73bb",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20632,6 +20987,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 16 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "int8",
+    "revision": "45cee370c81e09f20bae3a14c22f4c4a791d73bb",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20665,6 +21021,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "30e660777e4cfba71446f529f5a74a52b9303fb3",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20697,6 +21054,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "30e660777e4cfba71446f529f5a74a52b9303fb3",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20729,6 +21087,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "8e9d8f23d1898e9c8265110f94b8641514674925",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20761,6 +21120,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "8e9d8f23d1898e9c8265110f94b8641514674925",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20793,6 +21153,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "dc9436b5d86353bcf9bd0d5836123b67cdf1dfc4",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20825,6 +21186,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "dc9436b5d86353bcf9bd0d5836123b67cdf1dfc4",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20857,6 +21219,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "93abd28e7ecb7cb82b3c0ee9426c5358d1b8de83",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20889,6 +21252,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "93abd28e7ecb7cb82b3c0ee9426c5358d1b8de83",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20921,6 +21285,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "9a8d3df57be30dc7a8a3e40f754f9685d7e5eb13",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -20953,6 +21318,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "9a8d3df57be30dc7a8a3e40f754f9685d7e5eb13",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -20985,6 +21351,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "013d997eff6e77d083d155043351955a273bd7b1",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21017,6 +21384,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "013d997eff6e77d083d155043351955a273bd7b1",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21049,6 +21417,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "a82cc4802a27c20f57d770f92428f7cdc0b6d212",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21081,6 +21450,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "a82cc4802a27c20f57d770f92428f7cdc0b6d212",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21113,6 +21483,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "1b87667bfc6e34561022dd2970c7978b5531d520",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21145,6 +21516,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "1b87667bfc6e34561022dd2970c7978b5531d520",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21177,6 +21549,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "09345c11a8b62ec3c7702a0a86e1f5994764da86",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21209,6 +21582,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "09345c11a8b62ec3c7702a0a86e1f5994764da86",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21241,6 +21615,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "b1a9f0792cb9af7bc23814c1a02253016dc3df52",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21273,6 +21648,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "b1a9f0792cb9af7bc23814c1a02253016dc3df52",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21305,6 +21681,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "a44c20d96652f1f635922d808fe7469a10ff5c82",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21337,6 +21714,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "a44c20d96652f1f635922d808fe7469a10ff5c82",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21369,6 +21747,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "bedca10ca2b986b0672bfa984762b7ea4be26b93",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21401,6 +21780,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "bedca10ca2b986b0672bfa984762b7ea4be26b93",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21433,6 +21813,7 @@
       "ca"
     ],
     "precision": "fp32",
+    "revision": "cc1cfea2467ddc0789ba3167f73a8e7d461832fe",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21465,6 +21846,7 @@
       "ca"
     ],
     "precision": "int8",
+    "revision": "cc1cfea2467ddc0789ba3167f73a8e7d461832fe",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21497,6 +21879,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "f10f432fd8bab72d96a84fdce4204ee6f3de9aa6",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21529,6 +21912,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "f10f432fd8bab72d96a84fdce4204ee6f3de9aa6",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21561,6 +21945,7 @@
       "gl"
     ],
     "precision": "fp32",
+    "revision": "e1d7d5486dcd27289ddd5f789ece4a47e790852d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21593,6 +21978,7 @@
       "gl"
     ],
     "precision": "int8",
+    "revision": "e1d7d5486dcd27289ddd5f789ece4a47e790852d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21625,6 +22011,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "84039d9b7ecd379c147b52dc3d7d333ecce15877",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21657,6 +22044,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "84039d9b7ecd379c147b52dc3d7d333ecce15877",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21689,6 +22077,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "4ecce05dbb04117493dc0bb24fa1f92328d31f9a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21721,6 +22110,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "4ecce05dbb04117493dc0bb24fa1f92328d31f9a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21753,6 +22143,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "c7f826730627c0cbbd053095787a10266910d84a",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21785,6 +22176,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "c7f826730627c0cbbd053095787a10266910d84a",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21817,6 +22209,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "71a742161e59bc41dc63374979ffcf6ac1db02db",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21849,6 +22242,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "71a742161e59bc41dc63374979ffcf6ac1db02db",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21881,6 +22275,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "b166b2271d05efae18ef40adde85cd706179420e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21913,6 +22308,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "b166b2271d05efae18ef40adde85cd706179420e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -21945,6 +22341,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "6c13f31b48adbf5c43552c11917109aef04b6134",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -21977,6 +22374,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "6c13f31b48adbf5c43552c11917109aef04b6134",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22009,6 +22407,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "fa128aaa5633784fd8ac864fa71ab5f33a757d1d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22041,6 +22440,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "fa128aaa5633784fd8ac864fa71ab5f33a757d1d",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22073,6 +22473,7 @@
       "sr-Latn"
     ],
     "precision": "fp32",
+    "revision": "83f8ae0fd714891f84e237b4fc32fda7620f2b1d",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22105,6 +22506,7 @@
       "sr-Latn"
     ],
     "precision": "int8",
+    "revision": "83f8ae0fd714891f84e237b4fc32fda7620f2b1d",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22134,6 +22536,7 @@
       "oc": "oc"
     },
     "precision": "fp32",
+    "revision": "0a819bee0a70caf6c9acf064d9dfdba65d019986",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22171,6 +22574,7 @@
       "oc": "oc"
     },
     "precision": "int8",
+    "revision": "0a819bee0a70caf6c9acf064d9dfdba65d019986",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22211,6 +22615,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "bef57a8b4e1513075e7568290880c6914d331fc2",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22243,6 +22648,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "bef57a8b4e1513075e7568290880c6914d331fc2",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22273,6 +22679,7 @@
     },
     "notes": "English -> the 3 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically. The token set is the *target* side only: the encoder reads English alone.",
     "precision": "fp32",
+    "revision": "d2037a921dddd9803076b5c9832cdeb137c4787c",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22312,6 +22719,7 @@
     },
     "notes": "English -> the 3 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically. The token set is the *target* side only: the encoder reads English alone.",
     "precision": "int8",
+    "revision": "d2037a921dddd9803076b5c9832cdeb137c4787c",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22353,6 +22761,7 @@
       "el"
     ],
     "precision": "fp32",
+    "revision": "f13abdacda3b0e6ba79a564553b08222ed592398",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22385,6 +22794,7 @@
       "el"
     ],
     "precision": "int8",
+    "revision": "f13abdacda3b0e6ba79a564553b08222ed592398",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22417,6 +22827,7 @@
       "ro"
     ],
     "precision": "fp32",
+    "revision": "ba0f2f632775a8e5f5e1d4cc4e5570b555efb947",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22449,6 +22860,7 @@
       "ro"
     ],
     "precision": "int8",
+    "revision": "ba0f2f632775a8e5f5e1d4cc4e5570b555efb947",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22481,6 +22893,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-en-zle-onnx' names a collection code 'zle' on the target side: a language family, not a language). English -> the 4 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically. The token set is the *target* side only: the encoder reads English alone. `>>orv<<`/`>>orv_Cyrl<<` (Old East Slavic) are in the vocabulary but produce modern Russian, so they are not claimed.",
     "precision": "fp32",
+    "revision": "5d49b6e3c63c3eddeb6ad2190ec7e2f661b6bd49",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22523,6 +22936,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-en-zle-onnx' names a collection code 'zle' on the target side: a language family, not a language). English -> the 4 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically. The token set is the *target* side only: the encoder reads English alone. `>>orv<<`/`>>orv_Cyrl<<` (Old East Slavic) are in the vocabulary but produce modern Russian, so they are not claimed.",
     "precision": "int8",
+    "revision": "5d49b6e3c63c3eddeb6ad2190ec7e2f661b6bd49",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22746,6 +23160,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-gmw-gmw-onnx' names a collection code 'gmw' on the source side: a language family, not a language). Any-to-any across the 92 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "fp32",
+    "revision": "4e6b449d8f5208608d5bf03f596cec545c8bc4a4",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -22960,6 +23375,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-gmw-gmw-onnx' names a collection code 'gmw' on the source side: a language family, not a language). Any-to-any across the 92 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "int8",
+    "revision": "4e6b449d8f5208608d5bf03f596cec545c8bc4a4",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -22993,6 +23409,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "7e4fa5edaff93d47d9f06ffd96626e81f90749d8",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23025,6 +23442,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "7e4fa5edaff93d47d9f06ffd96626e81f90749d8",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23223,6 +23641,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 84 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "fp32",
+    "revision": "0be8c9f0d5b0cd0757355ce1ada783db298f278e",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23422,6 +23841,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-itc-itc-onnx' names a collection code 'itc' on the source side: a language family, not a language). Any-to-any across the 84 languages its own vocabulary carries a >>xxx<< target token for; the token is mandatory and is applied automatically.",
     "precision": "int8",
+    "revision": "0be8c9f0d5b0cd0757355ce1ada783db298f278e",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23455,6 +23875,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "f03f73cb195457d199f00d88df0f8ce99eb52937",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23487,6 +23908,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "f03f73cb195457d199f00d88df0f8ce99eb52937",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23518,6 +23940,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-zle-en-onnx' names a collection code 'zle' on the source side: a language family, not a language). Many sources, one fixed target ('en'); its vocabulary carries no >>xxx<< token, so there is nothing to disambiguate.",
     "precision": "fp32",
+    "revision": "8e66bdc2a181d7f21f65100fd215c7755a6a76b2",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23557,6 +23980,7 @@
     },
     "notes": "opus-mt group model ('opus-mt-tc-big-zle-en-onnx' names a collection code 'zle' on the source side: a language family, not a language). Many sources, one fixed target ('en'); its vocabulary carries no >>xxx<< token, so there is nothing to disambiguate.",
     "precision": "int8",
+    "revision": "8e66bdc2a181d7f21f65100fd215c7755a6a76b2",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23597,6 +24021,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "907d981f9d4989342bb5a6a0953aee5f540d981c",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23629,6 +24054,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "907d981f9d4989342bb5a6a0953aee5f540d981c",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23661,6 +24087,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "06052f79d8b0f263345c49696af502f689da8bf6",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23693,6 +24120,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "06052f79d8b0f263345c49696af502f689da8bf6",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23725,6 +24153,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "956fd5033011fe307f8f10bf7d0a167e0d325d90",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23757,6 +24186,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "956fd5033011fe307f8f10bf7d0a167e0d325d90",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23797,6 +24227,7 @@
       "n": 100,
       "chrf_vs_fp32": 74.8
     },
+    "revision": "49c18f9ca3b755b2909421d1b990346f4a9d5fec",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23837,6 +24268,7 @@
       "n": 100,
       "chrf_vs_fp32": 74.8
     },
+    "revision": "49c18f9ca3b755b2909421d1b990346f4a9d5fec",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23869,6 +24301,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "efdcebb134597e407196aca577cca324549ab752",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23901,6 +24334,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "efdcebb134597e407196aca577cca324549ab752",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23933,6 +24367,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "a1ffcdac69df59af66fa4a4c4cdea89e11bba6af",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -23965,6 +24400,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "a1ffcdac69df59af66fa4a4c4cdea89e11bba6af",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -23997,6 +24433,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "c8e04a630e6eee7abfcbb066f05875204166bac2",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -24029,6 +24466,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "c8e04a630e6eee7abfcbb066f05875204166bac2",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -24061,6 +24499,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "5a4e36c127cc6a8ea457021863e64e7ef09d6a47",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -24093,6 +24532,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "5a4e36c127cc6a8ea457021863e64e7ef09d6a47",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -24125,6 +24565,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "638b6f11be52bb85871787efa449f7cf6d2457f5",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -24157,6 +24598,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "638b6f11be52bb85871787efa449f7cf6d2457f5",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -24189,6 +24631,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "57a227bf7c8295e18f7c6ab939ea0f462e8991dd",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -24221,6 +24664,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "57a227bf7c8295e18f7c6ab939ea0f462e8991dd",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -24253,6 +24697,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "88c66e6d85434e14d1bad03335e0e098b497ecfe",
     "side_files": {
       "source_spm": "source.spm",
       "target_spm": "target.spm",
@@ -24285,6 +24730,7 @@
       "en"
     ],
     "precision": "int8",
+    "revision": "88c66e6d85434e14d1bad03335e0e098b497ecfe",
     "side_files": {
       "source_spm": "int8/source.spm",
       "target_spm": "int8/target.spm",
@@ -24356,6 +24802,7 @@
       "ca"
     ],
     "precision": "fp32",
+    "revision": "7c2c83460b4c04461b3d86551575eb04c031ea52",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json",
@@ -24387,6 +24834,7 @@
       "ca"
     ],
     "precision": "int8",
+    "revision": "7c2c83460b4c04461b3d86551575eb04c031ea52",
     "side_files": {
       "tokenizer_json": "int8/tokenizer.json",
       "config": "int8/config.json",
@@ -24418,6 +24866,7 @@
       "ca"
     ],
     "precision": "fp32",
+    "revision": "d9fc02603a6cf59206d2631bf8f72f1030e68eac",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json",
@@ -24449,6 +24898,7 @@
       "ca"
     ],
     "precision": "int8",
+    "revision": "d9fc02603a6cf59206d2631bf8f72f1030e68eac",
     "side_files": {
       "tokenizer_json": "int8/tokenizer.json",
       "config": "int8/config.json",
@@ -24479,6 +24929,7 @@
       "en"
     ],
     "precision": "fp32",
+    "revision": "97b488a04f58c1b14c5f076a0fc86853e34d7fea",
     "side_files": {
       "spm": "sentencepiece.bpe.model",
       "config": "config.json",

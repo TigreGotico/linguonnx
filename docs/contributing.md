@@ -7,7 +7,7 @@ entry by hand.
 
 ```bash
 python scripts/sync_registry.py --help
-# usage: sync_registry.py [-h] [--check]
+# usage: sync_registry.py [-h] [--check] [--offline]
 ```
 
 `--check` writes nothing. It exits 1 when the committed registry differs from
@@ -44,6 +44,13 @@ in memory, and compares it with the committed JSON. It writes nothing. It
 exits 1 when they differ, and it prints the entries that are missing and the
 entries that are stale. It also fails when the value that the generator
 wanted for a curated field changed (`model_index/<kind>_overruled.json`).
+
+The check reads each repo at the commit in the `revision` field of its
+entries. A push to a repo after the sync is not drift. To move a model to a
+newer commit, run the sync without `--check`: it writes the new `revision`.
+`python scripts/sync_registry.py --check --offline` needs no network. It
+fails when an entry that has an `hf_repo` lacks a 40-character hex `revision`,
+or when `test/data/hub_revisions.json` differs from the registry.
 
 No CI workflow runs it, because it needs the network and a crawl of every repo
 in the org. A maintainer runs it. CI runs the offline registry tests, such as

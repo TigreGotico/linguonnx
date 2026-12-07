@@ -1023,6 +1023,8 @@ class TestASyncCannotDestroyCuratedRegistryData:
         monkeypatch.setattr(module, "INDEX_DIR", index)
         monkeypatch.setattr(module, "CARD_LANGUAGES_PATH",
                             tmp_path / "hub_card_languages.json")
+        monkeypatch.setattr(module, "REVISIONS_PATH",
+                            tmp_path / "hub_revisions.json")
         monkeypatch.setattr(module, "build",
                             lambda: ({"demo-mt": dict(self.GENERATED)},
                                      dict(self.LID), [], {}))
@@ -1319,6 +1321,8 @@ class TestAnUpstreamCardRewriteStillReachesAReviewer:
         monkeypatch.setattr(module, "INDEX_DIR", index)
         monkeypatch.setattr(module, "CARD_LANGUAGES_PATH",
                             tmp_path / "hub_card_languages.json")
+        monkeypatch.setattr(module, "REVISIONS_PATH",
+                            tmp_path / "hub_revisions.json")
         monkeypatch.setattr(module, "build",
                             lambda: ({"demo-mt": dict(self.GENERATED)},
                                      dict(self.LID), [], {}))
@@ -1446,6 +1450,8 @@ class TestARuleBasedEntrySurvivesAResync:
         monkeypatch.setattr(module, "INDEX_DIR", index)
         monkeypatch.setattr(module, "CARD_LANGUAGES_PATH",
                             tmp_path / "hub_card_languages.json")
+        monkeypatch.setattr(module, "REVISIONS_PATH",
+                            tmp_path / "hub_revisions.json")
         monkeypatch.setattr(
             module, "build",
             lambda: ({k: dict(v) for k, v in self.CRAWLED.items()},

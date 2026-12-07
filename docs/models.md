@@ -228,8 +228,9 @@ If a registry entry carries a `revision` (a commit SHA — HuggingFace tags and
 branches are mutable, so they pin nothing), it is passed to the hub, and every
 client then fetches the same bytes. If an entry carries a `sha256` map, each
 downloaded file is verified against it and a mismatch raises before anything is
-published to the cache. Both fields are optional and no entry carries them yet;
-`scripts/sync_registry.py` has to start emitting them.
+published to the cache. Both fields are optional. `scripts/sync_registry.py`
+writes `revision` for every entry that has an `hf_repo`: it is the commit sha
+of the repo at the time of the crawl. It does not write `sha256` yet.
 
 ### Download budget and warm-up
 
@@ -411,7 +412,11 @@ python scripts/sync_registry.py            # rewrite both registries
 python scripts/sync_registry.py --check    # exit 1 if the committed JSON drifted
 ```
 
-`--check` writes nothing and exits 1 on drift. It prints which entries are new
+`--check` writes nothing and exits 1 on drift. It reads each repo at the
+`revision` that its entries pin, so a later push to a repo is not drift. Add
+`--offline` to skip the Hub: the check then confirms that every entry with an
+`hf_repo` has a 40-character hex `revision` and that `test/data/hub_revisions.json`
+(the cached listing of repo to revision) equals the registry. It prints which entries are new
 and which are stale, so "someone published a model and forgot the registry"
 shows up as a failing check instead of a silent gap. Re-running the generator
 on an unchanged Hub produces a byte-identical file.

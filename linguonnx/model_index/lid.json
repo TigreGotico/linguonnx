@@ -8,6 +8,7 @@
     "num_labels": 518,
     "onnx_file": "model.onnx",
     "precision": "fp32",
+    "revision": "be87d5e128a4d4d25e49eb21ae75180a26706703",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json"
@@ -23,6 +24,7 @@
     "num_labels": 518,
     "onnx_file": "model.int8.onnx",
     "precision": "int8",
+    "revision": "be87d5e128a4d4d25e49eb21ae75180a26706703",
     "side_files": {
       "tokenizer_json": "tokenizer.json",
       "config": "config.json"
@@ -38,6 +40,7 @@
     "num_labels": 2102,
     "onnx_file": "glotlid.onnx",
     "precision": "fp32",
+    "revision": "324ea6246b96c997c7eb63089ec5f272dc567b41",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -54,6 +57,7 @@
     "num_labels": 2102,
     "onnx_file": "glotlid.int8.onnx",
     "precision": "int8",
+    "revision": "324ea6246b96c997c7eb63089ec5f272dc567b41",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -70,6 +74,7 @@
     "num_labels": 176,
     "onnx_file": "lid176.onnx",
     "precision": "fp32",
+    "revision": "64f7d31b705bc4a7424c82762b323c6ee8c68b94",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -87,6 +92,7 @@
     "num_labels": 176,
     "onnx_file": "lid176.int8.onnx",
     "precision": "int8",
+    "revision": "64f7d31b705bc4a7424c82762b323c6ee8c68b94",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -107,6 +113,7 @@
     "num_labels": 218,
     "onnx_file": "lid218e.onnx",
     "precision": "fp32",
+    "revision": "ba4f5aaf10ffbe9ae0ab16370d37d7407456a89d",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -123,6 +130,7 @@
     "num_labels": 218,
     "onnx_file": "lid218e.int8.onnx",
     "precision": "int8",
+    "revision": "ba4f5aaf10ffbe9ae0ab16370d37d7407456a89d",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -139,6 +147,7 @@
     "num_labels": 201,
     "onnx_file": "openlid.onnx",
     "precision": "fp32",
+    "revision": "ebfff41a7f4afc66e75979c0a4e97a08c93a0fb4",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -155,6 +164,7 @@
     "num_labels": 201,
     "onnx_file": "openlid.int8.onnx",
     "precision": "int8",
+    "revision": "ebfff41a7f4afc66e75979c0a4e97a08c93a0fb4",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -171,6 +181,7 @@
     "num_labels": 200,
     "onnx_file": "openlid-v2.onnx",
     "precision": "fp32",
+    "revision": "f7b4a3b9f6f305e75775cf9042618625ad33af26",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
@@ -187,6 +198,7 @@
     "num_labels": 200,
     "onnx_file": "openlid-v2.int8.onnx",
     "precision": "int8",
+    "revision": "f7b4a3b9f6f305e75775cf9042618625ad33af26",
     "side_files": {
       "vocab": "vocab.txt",
       "labels": "labels.json",
