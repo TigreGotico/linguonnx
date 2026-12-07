@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0a3](https://github.com/TigreGotico/linguonnx/tree/1.1.0a3) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a2...1.1.0a3)
+
+**Merged pull requests:**
+
+- refactor: split sync\_registry.py into the scripts/registry package [\#287](https://github.com/TigreGotico/linguonnx/pull/287) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.0a2](https://github.com/TigreGotico/linguonnx/tree/1.1.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a1...1.1.0a2)
@@ -396,10 +404,6 @@
 ## [0.25.10a1](https://github.com/TigreGotico/linguonnx/tree/0.25.10a1) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.9a1...0.25.10a1)
-
-**Merged pull requests:**
-
-- fix: withdraw opus-mt-en-jap from the registry [\#159](https://github.com/TigreGotico/linguonnx/pull/159) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.9a1](https://github.com/TigreGotico/linguonnx/tree/0.25.9a1) (2026-11-06)
 
