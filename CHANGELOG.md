@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1a1](https://github.com/TigreGotico/linguonnx/tree/1.3.1a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.3.0a1...1.3.1a1)
+
+**Merged pull requests:**
+
+- fix: specialists count only for route endpoints; size before recency [\#299](https://github.com/TigreGotico/linguonnx/pull/299) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.3.0a1](https://github.com/TigreGotico/linguonnx/tree/1.3.0a1) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.2a1...1.3.0a1)
@@ -396,10 +404,6 @@
 ## [0.26.2a4](https://github.com/TigreGotico/linguonnx/tree/0.26.2a4) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.2a3...0.26.2a4)
-
-**Merged pull requests:**
-
-- test: routing budgets, detect table and figure alt text checked against results.json [\#174](https://github.com/TigreGotico/linguonnx/pull/174) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.2a3](https://github.com/TigreGotico/linguonnx/tree/0.26.2a3) (2026-11-26)
 
