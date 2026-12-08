@@ -361,9 +361,10 @@ are the two entries worth writing a rule down for.
 
 ### Recency: a last resort, and only ever upstream
 
-Below specialist provenance sits one more tie-break: the more recently
-published model wins, consulted only once hop count, dedication, and
-specialist provenance have all already tied.
+Recency is the last tie-break before the model ids: the more recently
+published model wins. The route key compares it only when hop count,
+dedication, specialist provenance, licence tier, total size and pivot rank
+all tie.
 
 "Recently published" means the **upstream** model's own creation date -
 `Capability.release_date`, sourced by hand from each institution's *source*
