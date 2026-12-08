@@ -52,7 +52,7 @@ fast-tokenizers = ["tokenizers>=0.15.0", "regex>=2021.8.3"]
 # its `callable`, with no ONNX graph. `pt2barranquenho` serves
 # pt -> Barranquenho (`ext-PT-x-barranco`), `pt2mirandese` pt -> Mirandese,
 # and `desacordo_ortografico` the last step of a pt-PT request.
-rules = ["pt2barranquenho>=0.1.0a2", "pt2mirandese>=0.0.1a2",
+rules = ["pt2barranquenho>=1.0.2a2", "pt2mirandese>=0.0.7a1",
          "desacordo_ortografico>=0.8.0a1"]
 # `onnxruntime` and `onnxruntime-gpu` both provide the `onnxruntime` import
 # namespace and must never be installed together, so `gpu` cannot declare
