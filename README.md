@@ -30,8 +30,8 @@ print(tx.translate("bom dia, como estás?", src="pt", tgt="en"))
 # 'Good morning, how are you?'
 
 route = tx.route("pt", "eu", prefer="dedicated")
-print(route.model_ids)      # ('aina-translator-pt-ca-int8', 'mt-hitz-ca-eu-int8')
-print(route.pivots)         # ('ca',)
+print(route.model_ids)      # ('opus-mt-pt-en-int8', 'mt-hitz-en-eu-int8')
+print(route.pivots)         # ('en',)
 ```
 
 A pair that no single model covers goes through a third language. The `Route`

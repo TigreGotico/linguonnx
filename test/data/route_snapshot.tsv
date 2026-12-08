@@ -69,7 +69,7 @@ kab	en	default	0	NoRouteError: no route from 'kab' to 'en' within 2 hop(s) -- ex
 kab	en	unlimited	0	NoRouteError: no route from 'kab' to 'en' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them	
 kab	pt	default	0	NoRouteError: no route from 'kab' to 'pt' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them	
 kab	pt	unlimited	0	NoRouteError: no route from 'kab' to 'pt' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them	
-mwl	en	default	2	mwl>ca opus-mt-itc-itc-int8 >>cat<< 165MB ; ca>en aina-translator-ca-en-int8 None 1819MB	
+mwl	en	default	2	mwl>fr opus-mt-itc-itc-int8 >>fra<< 165MB ; fr>en opus-mt-fr-en-int8 None 163MB	
 mwl	en	unlimited	1	mwl>en madlad400-3b-mt-int8 None 4945MB	
 mwl	pt	default	1	mwl>pt opus-mt-itc-itc-int8 >>por<< 165MB	
 mwl	pt	unlimited	1	mwl>pt opus-mt-itc-itc-int8 >>por<< 165MB	

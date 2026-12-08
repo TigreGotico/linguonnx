@@ -252,14 +252,14 @@ def test_basque_is_routed_away_from_m2m100_in_the_real_registry():
     """M2M100 has no Basque. A flat default would silently drop it.
 
     MADLAD carries Basque directly but sits over the default cap, so the
-    pair goes through Catalan on two dedicated models that fit under it.
+    pair goes through English on two dedicated models that fit under it.
     """
     translator = load_translator()
     assert "eu" in translator.available_languages
     route = translator.route("pt", "eu")
     for hop in route.hops:
         assert not hop.model_id.startswith("m2m100") or "eu" not in (hop.src, hop.tgt)
-    assert route.model_ids == ("aina-translator-pt-ca-int8", "mt-hitz-ca-eu-int8")
+    assert route.model_ids == ("opus-mt-pt-en-int8", "mt-hitz-en-eu-int8")
     assert route.waived_size_cap is None
     # Lifting the cap puts the one multilingual hop back.
     assert translator.route("pt", "eu", max_model_mb=None).model_ids == \

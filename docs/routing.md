@@ -18,13 +18,13 @@ tx = load_translator()
 print(tx.route("en", "eu").model_ids)
 # ('mt-hitz-en-eu-int8',)
 print(tx.route("pt", "eu").model_ids)
-# ('aina-translator-pt-ca-int8', 'mt-hitz-ca-eu-int8')
+# ('opus-mt-pt-en-int8', 'mt-hitz-en-eu-int8')
 print(tx.route("pt", "ru").model_ids)
 # ('m2m100-418M-int8',)
 ```
 
 `en -> eu` has one model from HiTZ, the specialist for Basque. `pt -> eu` has
-no direct model, so the router chains two models through Catalan. `pt -> ru`
+no direct model, so the router chains two models through English. `pt -> ru`
 has no direct bilingual model, so one multilingual model does the work.
 The router picks among the candidate routes like this:
 
@@ -38,7 +38,7 @@ flowchart TD
     E --> S
     S --> F[Find every chain of at most max_hops models]
     F --> R{Route within the limit?}
-    R -- yes --> H["Rank: flagged hops, hops or dedication, specialist, recency, licence, pivot, size"]
+    R -- yes --> H["Rank: flagged hops, hops or dedication, specialist, licence, size, pivot, recency"]
     R -- "no, region node" --> R2[Drop the region and search again within the limit]
     R2 --> R3{Route within the limit?}
     R3 -- yes --> H
@@ -171,16 +171,16 @@ tx = load_translator()
 route = tx.route("pt", "eu")
 
 print(route.n_hops)         # 2
-print(route.model_ids)      # ('aina-translator-pt-ca-int8', 'mt-hitz-ca-eu-int8')
-print(route.pivots)         # ('ca',)
+print(route.model_ids)      # ('opus-mt-pt-en-int8', 'mt-hitz-en-eu-int8')
+print(route.pivots)         # ('en',)
 print(route.licenses)       # ('Apache-2.0', 'Apache-2.0')
 print(route.license_tier)   # 'permissive' — the worst tier on the chain
 print(route.prefer)         # 'fewest_hops' — the policy that produced this
 # 'phonological' or 'table'
 print(route.pivot_basis)
 print(route)
-# [pt->eu, 2 hop(s), prefer=fewest_hops] pt->ca via aina-translator-pt-ca-int8 ...
-#  | ca->eu via mt-hitz-ca-eu-int8 (dedicated, Apache-2.0, specialist:HiTZ)
+# [pt->eu, 2 hop(s), prefer=fewest_hops] pt->en via opus-mt-pt-en-int8 ...
+#  | en->eu via mt-hitz-en-eu-int8 (dedicated, Apache-2.0, specialist:HiTZ)
 ```
 
 A `Route` is always available to the caller, and `translate(...,
@@ -195,8 +195,8 @@ the hop terms; it does not run a different search.
 
 | `prefer=` | key |
 |---|---|
-| `"fewest_hops"` (default) | `(flagged_hops, hops, unproven_hops, multilingual_hops, non_specialist_hops, recency, licence_tier, pivot_rank, size, model_ids)` |
-| `"dedicated"` | `(flagged_hops, multilingual_hops, hops, non_specialist_hops, recency, licence_tier, pivot_rank, size, model_ids)` |
+| `"fewest_hops"` (default) | `(flagged_hops, hops, unproven_hops, multilingual_hops, non_specialist_hops, licence_tier, size, pivot_rank, recency, model_ids)` |
+| `"dedicated"` | `(flagged_hops, multilingual_hops, hops, non_specialist_hops, licence_tier, size, pivot_rank, recency, model_ids)` |
 
 Read in order, that means:
 
@@ -207,11 +207,13 @@ Read in order, that means:
    `en -> pt` picks `opus-mt-en-pt` over M2M100, under both policies.
 3. **Specialist provenance**: the institution that owns the language beats a
    generalist that merely covers it. See "Specialist provenance" below.
-4. **Recency**: the more recently published upstream model, as a last resort.
-5. **Licence tier**: permissive before share-alike before non-commercial.
+4. **Licence tier**: permissive before share-alike before non-commercial.
+5. **Smaller total size**: `mwl -> en` takes `mwl -> fr -> en` (328 MB)
+   before `mwl -> pt -> en` (337 MB). No quality measurement separates the two.
 6. **Pivot preference**: a linguistically closer pivot before a further one.
-7. **Smaller model**, then model id, so the ranking is deterministic and the
-   same registry always produces the same answer.
+7. **Recency**: the more recently published upstream model.
+8. **Model id**, so the ranking is deterministic and the same registry always
+   produces the same answer.
 
 **The hop-count-versus-dedication tradeoff is unmeasured for this model set.**
 Whether two strong Marian hops (`pt -> en -> ru`) beat one MADLAD or M2M100 hop
@@ -275,10 +277,10 @@ A model's registry entry carries `provenance_org` when it is a fine-tune or
 export from one of these institutions (see `PROVENANCE_BY_PREFIX` in
 `scripts/sync_registry.py`, derived from the model_id prefix, not guessed
 from the card). `TranslationGraph` checks that against `SPECIALIST_MAP` for
-the specific `src`/`tgt` being routed - `is_specialist_for(org, src, tgt)` -
-so a specialist institution's own model into some third pivot language does
-not count as "specialist" for that leg; only its claim on the language(s) the
-table names does.
+the `src` and `tgt` of the whole route - `is_specialist_for(org, src, tgt)`.
+A hop into or out of a pivot counts as a specialist hop only when the
+specialist's language is an endpoint of the route. `de -> pt` does not pivot
+through Catalan because Projecte AINA owns Catalan.
 
 This is a **default policy, not a wall** - consistent with the rest of this
 module's design (see "Choosing the path yourself" below). For a specialist
@@ -380,7 +382,7 @@ Some dates are not verified: Proxecto Nós's `proxectonos` org repos and
 TartuNLP's `smugri` model have no date, rather than a guessed one. An undated
 model sorts as if it were infinitely old. It never wins a recency comparison,
 and it never blocks a route for a reason it has no evidence for. It stops
-competing on this one tier, and the router compares licence and size next.
+competing on this one tier.
 
 ## Hop cap
 

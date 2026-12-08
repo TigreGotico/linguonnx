@@ -4,8 +4,8 @@ Nodes are BCP-47 tags; an edge is a :class:`Capability`. Nothing here loads a
 model. A candidate route sorts by ``_route_key``, lowest first. ``prefer``
 orders only the first elements: ``fewest_hops`` is (flagged hops, hops,
 unproven, multilingual hops), ``dedicated`` is (flagged hops, multilingual
-hops, hops). Both end with (non-specialist hops, recency, licence tier, pivot
-rank, total size, model ids). ``docs/routing.md`` has the full behaviour.
+hops, hops). Both end with (non-specialist hops, licence tier, total size,
+pivot rank, recency, model ids). ``docs/routing.md`` has the full behaviour.
 """
 
 from __future__ import annotations
@@ -577,7 +577,7 @@ def _route_key(route: Route, prefer: str) -> tuple:
                  default=float("inf"))
     tier = max(LICENSE_TIERS.get(h.license_tier, 99) for h in route.hops)
     size = route.total_size_mb
-    tail = (non_specialist, recency, tier, route.pivot_rank, size,
+    tail = (non_specialist, tier, size, route.pivot_rank, recency,
             route.model_ids)
     if prefer == "dedicated":
         return (route.n_flagged_hops, multi, hops) + tail
@@ -1106,11 +1106,15 @@ class TranslationGraph:
         return best
 
     @staticmethod
-    def _hop(cap: Capability, src: str, tgt: str) -> Hop:
+    def _hop(cap: Capability, src: str, tgt: str,
+             endpoints: Optional[Tuple[str, str]] = None) -> Hop:
+        """A hop is a specialist hop only for a language of ``endpoints``,
+        the route's (src, tgt), so a specialist cannot pull in its own pivot."""
+        endpoints = endpoints or (src, tgt)
         return Hop(model_id=cap.model_id, src=src, tgt=tgt, arch=cap.arch,
                    license=cap.license, license_tier=cap.license_tier,
                    size_mb=cap.size_mb, dedicated=cap.dedicated,
-                   specialist=is_specialist_for(cap.provenance_org, src, tgt),
+                   specialist=is_specialist_for(cap.provenance_org, *endpoints),
                    provenance_org=cap.provenance_org,
                    release_date=cap.release_date, flagged=cap.flagged)
 
@@ -1150,7 +1154,7 @@ class TranslationGraph:
                 # A model that does the pair alone makes any route through it a detour.
                 if any(c.model_id in direct_ids for c in combo):
                     continue
-                hops = tuple(self._hop(cap, a, b)
+                hops = tuple(self._hop(cap, a, b, (src, tgt))
                              for cap, a, b in zip(combo, nodes, nodes[1:]))
                 routes.append(Route(src, tgt, hops, prefer=prefer,
                                     max_hops=max_hops, pivot_rank=pivot_rank,
