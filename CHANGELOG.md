@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0a2](https://github.com/TigreGotico/linguonnx/tree/1.2.0a2) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.0a1...1.2.0a2)
+
+**Merged pull requests:**
+
+- docs: move the language tags section to its own page [\#293](https://github.com/TigreGotico/linguonnx/pull/293) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.0a1](https://github.com/TigreGotico/linguonnx/tree/1.2.0a1) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a4...1.2.0a1)
@@ -396,10 +404,6 @@
 ## [0.26.1a1](https://github.com/TigreGotico/linguonnx/tree/0.26.1a1) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.0a1...0.26.1a1)
-
-**Merged pull requests:**
-
-- fix: stop reading model spellings in caller tags [\#165](https://github.com/TigreGotico/linguonnx/pull/165) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.26.0a1](https://github.com/TigreGotico/linguonnx/tree/0.26.0a1) (2026-11-06)
 
