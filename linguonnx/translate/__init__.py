@@ -125,8 +125,10 @@ class Translator:
                  max_model_mb: Union[int, None, _Unset] = UNSET,
                  count_cached_as_free: Union[bool, _Unset] = UNSET,
                  oversize_fallback: Union[bool, _Unset] = UNSET,
-                 num_beams: int = 4, max_new_tokens: int = 128,
-                 length_penalty: float = 1.0, no_repeat_ngram_size: int = 0,
+                 num_beams: Optional[int] = None,
+                 max_new_tokens: Optional[int] = None,
+                 length_penalty: Optional[float] = None,
+                 no_repeat_ngram_size: Optional[int] = None,
                  generation: Optional[GenerationConfig] = None,
                  model_cache_size: int = DEFAULT_MODEL_CACHE_SIZE,
                  max_loaded_mb: Optional[int] = DEFAULT_MAX_LOADED_MB,
@@ -183,10 +185,15 @@ class Translator:
         ] if entries else []
         self.graph.uncached_capabilities = [capability_from_entry(e, registry)
                                             for e in absent.values()]
-        self.generation = generation or GenerationConfig(
-            max_new_tokens=max_new_tokens, num_beams=num_beams,
-            length_penalty=length_penalty,
-            no_repeat_ngram_size=no_repeat_ngram_size)
+        decode = {name: value for name, value in (
+            ("num_beams", num_beams), ("max_new_tokens", max_new_tokens),
+            ("length_penalty", length_penalty),
+            ("no_repeat_ngram_size", no_repeat_ngram_size))
+            if value is not None}
+        if generation is not None and decode:
+            raise TypeError("pass the decode settings in generation=, not "
+                            "also as " + ", ".join(sorted(decode)))
+        self.generation = generation or GenerationConfig(**decode)
         if model_cache_size < 1:
             raise ValueError("model_cache_size must be at least 1")
         self._cache_size = model_cache_size
@@ -671,7 +678,7 @@ def _deprecated_loader_keywords(generation: Optional[GenerationConfig],
     return generation, max_routes
 
 
-def load_translator(models: Optional[Sequence[str]] = None,
+def load_translator(models: Optional[Sequence[str]] = None, *,
                     model: Optional[str] = None,
                     prefer: str = "fewest_hops",
                     max_hops: int = 2,
