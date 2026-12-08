@@ -69,6 +69,35 @@ docs comes from `benchmarks/results.json` or from the registry. A printed value
 in an example has its output in a `# ` comment, and `check_docs.py` compares
 it.
 
+## Measure translation on NTREX-128
+
+Two scripts measure translation on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX).
+Give each script the path of an NTREX-128 clone and an output TSV file.
+
+```bash
+python benchmarks/ntrex.py NTREX_DIR ntrex.tsv --rows 100   # chrF, old and new model of each pair
+python benchmarks/speed.py NTREX_DIR speed.tsv --rows 20    # ms per sentence
+```
+
+- `ntrex.py` pins each model with `load_translator(models=[...])`. Its default
+  pairs are the Indic pairs where IndicTrans2 replaced opus-mt or M2M100.
+  The `route` column holds the model id.
+- `speed.py` measures en→pt, en→nl, en→fr, en→de and en→it. It measures the
+  int8 and the fp32 model of each pair, with `num_beams` 1 and 4. It adds the
+  columns `precision`, `beams`, `threads` and `version`. `threads` is
+  `unset`: linguonnx gives no way to set the onnxruntime intra-op thread
+  count of a translation session, so onnxruntime uses its own default. When
+  argos-translate is installed, it also measures argos-translate.
+- Both scripts print `rows in N, rows out M`. A row that fails counts in
+  `errors` and not in `rows out`. In the score it counts as an empty
+  hypothesis.
+- The score is chrF2 over the corpus: `sacrebleu`, character order 6, word
+  order 0, beta 2.
+- Each measurement translates one warm-up row before the timer starts, so a
+  model load or download is not in `ms_per_row`.
+- chrF needs `sacrebleu`. linguonnx does not depend on `sacrebleu` or on
+  argos-translate. Install them yourself.
+
 ## Rules
 
 - `linguonnx/` never imports `torch`, `transformers` or `optimum`.
