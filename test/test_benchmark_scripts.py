@@ -63,4 +63,4 @@ def test_speed(tmp_path, capsys):
         ("linguonnx", "opus-mt-en-pt", "fp32", "4", "3", "0.0"),
         ("argos-translate", "", "", "", "3", "100.0")]
     assert {r["version"] for r in rows} == {speed.version("linguonnx")}
-    assert all(int(r["threads"]) > 0 for r in rows)
+    assert all(r["threads"] == "unset" for r in rows)

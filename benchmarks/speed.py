@@ -7,7 +7,6 @@ chrF needs ``sacrebleu``. Neither package is a dependency of linguonnx.
 import argparse
 import csv
 import json
-import os
 from importlib.metadata import version
 from importlib.resources import files
 
@@ -48,7 +47,8 @@ def argos_translator():
 
 def run(root, pairs, n, out, translate, argos=None, reg=None, score=chrf):
     reg = registry() if reg is None else reg
-    threads = os.environ.get("OMP_NUM_THREADS") or os.cpu_count()
+    # linguonnx exposes no intra-op thread count for translation sessions.
+    threads = "unset"
     ver = version("linguonnx")
     rows_in = rows_out = 0
     with open(out, "w", encoding="utf-8", newline="") as f:

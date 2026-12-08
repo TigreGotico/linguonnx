@@ -84,7 +84,9 @@ python benchmarks/speed.py NTREX_DIR speed.tsv --rows 20    # ms per sentence
   The `route` column holds the model id.
 - `speed.py` measures en→pt, en→nl, en→fr, en→de and en→it. It measures the
   int8 and the fp32 model of each pair, with `num_beams` 1 and 4. It adds the
-  columns `precision`, `beams`, `threads` and `version`. When
+  columns `precision`, `beams`, `threads` and `version`. `threads` is
+  `unset`: linguonnx gives no way to set the onnxruntime intra-op thread
+  count of a translation session, so onnxruntime uses its own default. When
   argos-translate is installed, it also measures argos-translate.
 - Both scripts print `rows in N, rows out M`. A row that fails counts in
   `errors` and not in `rows out`.
