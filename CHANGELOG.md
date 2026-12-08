@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.2a1](https://github.com/TigreGotico/linguonnx/tree/1.2.2a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.1a1...1.2.2a1)
+
+**Merged pull requests:**
+
+- fix: raise the rules extra floors to the current alphas [\#298](https://github.com/TigreGotico/linguonnx/pull/298) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.1a1](https://github.com/TigreGotico/linguonnx/tree/1.2.1a1) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.0a2...1.2.1a1)
@@ -396,10 +404,6 @@
 ## [0.26.2a2](https://github.com/TigreGotico/linguonnx/tree/0.26.2a2) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.2a1...0.26.2a2)
-
-**Merged pull requests:**
-
-- test: write routing-budget and detection numbers to benchmarks/results.json [\#169](https://github.com/TigreGotico/linguonnx/pull/169) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.2a1](https://github.com/TigreGotico/linguonnx/tree/0.26.2a1) (2026-11-15)
 
