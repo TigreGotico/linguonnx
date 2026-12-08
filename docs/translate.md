@@ -47,13 +47,14 @@ the winner. Give none of them and you get a `ValueError` rather than a guess.
 ## Building the translator
 
 ```python
+from linguonnx.translate import GenerationConfig
+
 tx = load_translator(
     precision="int8",              # "fp32", or None for both
     prefer="fewest_hops",          # or "dedicated"
     max_hops=2,
     include_noncommercial=False,
-    num_beams=4,
-    max_new_tokens=128,
+    generation=GenerationConfig(num_beams=4, max_new_tokens=128),
 )
 ```
 
@@ -84,15 +85,11 @@ Each keyword of `load_translator` has one row. [routing.md](routing.md) and
 | `exclude_flagged` | `False` | Drop each model that the quality data flags. An unmeasured model stays. |
 | `min_chrf` | `None` | Drop each model measured below this chrF. An unmeasured model stays. |
 | `pivot_preference` | `es, en, fr, de, ru, zh, ar` | Pivot languages, in order of preference. |
-| `max_routes` | `10` | Default `limit` of `routes()`. |
 | `pivot_ranking` | `"auto"` | `"phonological"`, `"table"`, or `"auto"`: phonological when `orthography2ipa` is installed. |
 | `max_model_mb` | from `LINGUONNX_MAX_MODEL_MB` | Largest model a route may use, in MB. `None` sets no cap. |
 | `count_cached_as_free` | `not oversize_fallback` | A cached model is exempt from `max_model_mb`. |
 | `oversize_fallback` | on under the library cap | A pair that no model under the cap serves uses the smallest oversized model that does. |
-| `num_beams` | `4` | Beam width. `1` is greedy. |
-| `max_new_tokens` | `128` | Output token cap per hop. |
-| `length_penalty` | `1.0` | Exponent of the beam length normaliser. |
-| `no_repeat_ngram_size` | `0` | Ban a repeat of an n-gram of this size. `0` is off. |
+| `generation` | `None` | A `GenerationConfig` for every hop. `None` is `GenerationConfig()`. |
 | `model_cache_size` | `4` | Loaded models kept in memory. A full cache drops the model that has gone unused longest. |
 | `max_loaded_mb` | `None` | Size budget of the loaded-model cache, in MB. |
 | `max_concurrent_translations` | `None` | Translations that run at once. The one bound on peak memory. |
@@ -104,9 +101,25 @@ Each keyword of `load_translator` has one row. [routing.md](routing.md) and
 Greedy and beam search are both implemented over the raw graphs.
 
 ```python
-tx = load_translator(num_beams=4, max_new_tokens=128)   # the defaults
+from linguonnx.translate import GenerationConfig
+
+tx = load_translator(generation=GenerationConfig(num_beams=4, max_new_tokens=128))   # the defaults
 tx.translate("bom dia", src="pt", tgt="en", num_beams=1)   # greedy, ~4x faster
 ```
+
+`GenerationConfig` holds the decode settings:
+
+| Field | Default | Effect |
+|---|---|---|
+| `num_beams` | `4` | Beam width. `1` is greedy. |
+| `max_new_tokens` | `128` | Output token cap per hop. |
+| `length_penalty` | `1.0` | Exponent of the beam length normaliser. |
+| `no_repeat_ngram_size` | `0` | Ban a repeat of an n-gram of this size. `0` is off. |
+
+The `load_translator` keywords `num_beams`, `max_new_tokens`, `length_penalty`,
+`no_repeat_ngram_size` and `max_routes` are deprecated. They still work and
+emit a `DeprecationWarning`. Use `generation=` for the decode settings and
+`routes(limit=...)` for the route count.
 
 `no_repeat_ngram_size` is off by default and available as a loop guard.
 `length_penalty` and `early_stopping` behave as they do in `transformers`.

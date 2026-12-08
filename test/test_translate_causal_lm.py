@@ -384,9 +384,10 @@ REFERENCE = ROOT / "test" / "data" / "plume32k_torch_greedy.json"
                          ids=lambda row: f"{row['src']}-{row['tgt']}-{row['index']}")
 def test_plume32k_fp32_matches_the_pytorch_reference_token_for_token(row):
     """Downloads the 8.5 GB fp32 export and needs about 9 GB of memory."""
-    from linguonnx.translate import load_translator
+    from linguonnx.translate import GenerationConfig, load_translator
 
-    tx = load_translator(model="Plume32k", precision="fp32", num_beams=1)
+    tx = load_translator(model="Plume32k", precision="fp32",
+                         generation=GenerationConfig(num_beams=1))
     model = tx.model("Plume32k")
     prompt = model.pipeline.encode(model, row["source"], row["src"], row["tgt"])
     assert prompt == row["prompt_ids"]
