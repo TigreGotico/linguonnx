@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0a1](https://github.com/TigreGotico/linguonnx/tree/1.3.0a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.2a1...1.3.0a1)
+
+**Merged pull requests:**
+
+- feat: NTREX-128 chrF and speed benchmark scripts [\#297](https://github.com/TigreGotico/linguonnx/pull/297) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.2a1](https://github.com/TigreGotico/linguonnx/tree/1.2.2a1) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.1a1...1.2.2a1)
@@ -396,10 +404,6 @@
 ## [0.26.2a3](https://github.com/TigreGotico/linguonnx/tree/0.26.2a3) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.2a2...0.26.2a3)
-
-**Merged pull requests:**
-
-- docs: budget figure and routing numbers from benchmarks/results.json [\#170](https://github.com/TigreGotico/linguonnx/pull/170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.2a2](https://github.com/TigreGotico/linguonnx/tree/0.26.2a2) (2026-11-26)
 
