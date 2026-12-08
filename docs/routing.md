@@ -211,7 +211,7 @@ Read in order, that means:
 5. **Smaller total size**: `mwl -> en` takes `mwl -> fr -> en` (328 MB)
    before `mwl -> pt -> en` (337 MB). No quality measurement separates the two.
 6. **Pivot preference**: a linguistically closer pivot before a further one.
-7. **Recency**: the more recently published upstream model.
+7. **Release date**: the upstream model with the later publication date.
 8. **Model id**, so the ranking is deterministic and the same registry always
    produces the same answer.
 
