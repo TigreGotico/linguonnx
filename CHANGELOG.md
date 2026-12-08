@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0a1](https://github.com/TigreGotico/linguonnx/tree/1.2.0a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a4...1.2.0a1)
+
+**Merged pull requests:**
+
+- feat: load\_translator takes one GenerationConfig for decode settings [\#290](https://github.com/TigreGotico/linguonnx/pull/290) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.0a4](https://github.com/TigreGotico/linguonnx/tree/1.1.0a4) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.1.0a3...1.1.0a4)
@@ -396,10 +404,6 @@
 ## [0.26.0a1](https://github.com/TigreGotico/linguonnx/tree/0.26.0a1) (2026-11-06)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.25.11a1...0.26.0a1)
-
-**Merged pull requests:**
-
-- feat: prefer small models when no size budget is set [\#163](https://github.com/TigreGotico/linguonnx/pull/163) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.25.11a1](https://github.com/TigreGotico/linguonnx/tree/0.25.11a1) (2026-11-06)
 
