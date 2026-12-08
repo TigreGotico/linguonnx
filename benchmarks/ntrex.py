@@ -3,6 +3,9 @@
 Usage: python benchmarks/ntrex.py NTREX_DIR OUT.tsv [--rows 100] [--pairs mr-en,en-ml]
 NTREX_DIR is a clone of https://github.com/MicrosoftTranslator/NTREX.
 The script pins each model with ``load_translator(models=[...])``.
+Score: chrF2 over the corpus (sacrebleu, char order 6, word order 0, beta 2).
+A row that fails counts as an empty hypothesis in the score and in ``errors``.
+The time per row starts after one warm-up row, so a model load or download is outside it.
 chrF needs ``sacrebleu``, which is not a dependency of linguonnx.
 """
 import argparse
@@ -46,7 +49,7 @@ def chrf(hyp, ref):
         import sacrebleu
     except ImportError:
         raise SystemExit("chrF needs sacrebleu: uv pip install sacrebleu")
-    return sacrebleu.corpus_chrf(hyp, [ref]).score
+    return sacrebleu.metrics.CHRF(char_order=6, word_order=0, beta=2).corpus_score(hyp, [ref]).score
 
 
 def linguonnx_translator():
@@ -62,7 +65,13 @@ def linguonnx_translator():
 
 
 def timed(fn, sources):
-    """Translate each source; return (hypotheses, ms per row, errors)."""
+    """Translate each source; return (hypotheses, ms per row, errors).
+
+    One untimed warm-up call loads the model first, so the load is outside the time."""
+    try:
+        fn(sources[0])
+    except Exception:
+        pass
     hyp, errors = [], 0
     t0 = time.perf_counter()
     for s in sources:

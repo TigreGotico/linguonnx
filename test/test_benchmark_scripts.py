@@ -1,6 +1,7 @@
 """benchmarks/ntrex.py and benchmarks/speed.py, offline with a stub translator."""
 import csv
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "benchmarks"))
@@ -64,3 +65,16 @@ def test_speed(tmp_path, capsys):
         ("argos-translate", "", "", "", "3", "100.0")]
     assert {r["version"] for r in rows} == {speed.version("linguonnx")}
     assert all(r["threads"] == "unset" for r in rows)
+
+
+def test_load_is_outside_the_timed_window():
+    loaded = set()
+
+    def slow_load(text):
+        if not loaded:
+            loaded.add(1)
+            time.sleep(0.5)
+        return text
+    hyp, ms, errors = ntrex.timed(slow_load, ["a", "b"])
+    assert (hyp, errors) == (["a", "b"], 0)
+    assert ms < 100

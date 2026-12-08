@@ -89,7 +89,12 @@ python benchmarks/speed.py NTREX_DIR speed.tsv --rows 20    # ms per sentence
   count of a translation session, so onnxruntime uses its own default. When
   argos-translate is installed, it also measures argos-translate.
 - Both scripts print `rows in N, rows out M`. A row that fails counts in
-  `errors` and not in `rows out`.
+  `errors` and not in `rows out`. In the score it counts as an empty
+  hypothesis.
+- The score is chrF2 over the corpus: `sacrebleu`, character order 6, word
+  order 0, beta 2.
+- Each measurement translates one warm-up row before the timer starts, so a
+  model load or download is not in `ms_per_row`.
 - chrF needs `sacrebleu`. linguonnx does not depend on `sacrebleu` or on
   argos-translate. Install them yourself.
 
