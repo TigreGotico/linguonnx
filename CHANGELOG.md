@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1a1](https://github.com/TigreGotico/linguonnx/tree/1.2.1a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.0a2...1.2.1a1)
+
+**Merged pull requests:**
+
+- fix: keyword-only load\_translator; Translator refuses decode keywords with generation [\#295](https://github.com/TigreGotico/linguonnx/pull/295) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.0a2](https://github.com/TigreGotico/linguonnx/tree/1.2.0a2) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.2.0a1...1.2.0a2)
@@ -396,10 +404,6 @@
 ## [0.26.2a1](https://github.com/TigreGotico/linguonnx/tree/0.26.2a1) (2026-11-15)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.1a1...0.26.2a1)
-
-**Merged pull requests:**
-
-- fix: encode through Tokenizer.compile\(\) on tokenizers 1.0 [\#167](https://github.com/TigreGotico/linguonnx/pull/167) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.26.1a1](https://github.com/TigreGotico/linguonnx/tree/0.26.1a1) (2026-11-06)
 
