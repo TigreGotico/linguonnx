@@ -137,6 +137,7 @@ class Translator:
                  enforce_download_budget: bool = True,
                  fetch_on_demand: bool = True,
                  providers: Optional[Sequence[ProviderSpec]] = None,
+                 threads: Optional[int] = None,
                  left_out: Optional[Dict[str, str]] = None):
         # With fetch_on_demand off, uncached models are kept apart so that a
         # miss can name what to prefetch.
@@ -159,6 +160,7 @@ class Translator:
             entries = cached
         self._entries = entries
         self._providers = providers
+        self._threads = threads
         # Waived together with the routing cap, so that a routed hop can download.
         self._enforce_download_budget = enforce_download_budget
         registry = list_models(kind="translate")
@@ -485,7 +487,7 @@ class Translator:
             model = TranslationModel(
                 model_id, entry,
                 enforce_download_budget=self._enforce_download_budget,
-                providers=self._providers)
+                providers=self._providers, threads=self._threads)
             with self._cache_lock:
                 self._loaded[model_id] = model
                 self._loaded.move_to_end(model_id)
@@ -698,6 +700,7 @@ def load_translator(models: Optional[Sequence[str]] = None, *,
                     DEFAULT_MAX_CONCURRENT_TRANSLATIONS,
                     fetch_on_demand: bool = True,
                     providers: Optional[Sequence[ProviderSpec]] = None,
+                    threads: Optional[int] = None,
                     **deprecated) -> Translator:
     """Build a :class:`Translator` over the registry.
 
@@ -729,6 +732,8 @@ def load_translator(models: Optional[Sequence[str]] = None, *,
     :param fetch_on_demand: whether an uncached model may be downloaded.
     :param providers: ONNX Runtime execution providers; see
         :mod:`linguonnx.providers`.
+    :param threads: intra-op threads of each ONNX Runtime session; ``None``
+        reads ``LINGUONNX_THREADS``, and unset is the ONNX Runtime default.
 
     The keywords ``num_beams``, ``max_new_tokens``, ``length_penalty``,
     ``no_repeat_ngram_size`` and ``max_routes`` are deprecated. They still
@@ -763,4 +768,4 @@ def load_translator(models: Optional[Sequence[str]] = None, *,
                       max_concurrent_translations=max_concurrent_translations,
                       fetch_on_demand=fetch_on_demand,
                       left_out=left_out,
-                      providers=providers)
+                      providers=providers, threads=threads)

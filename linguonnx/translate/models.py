@@ -48,6 +48,7 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+import os
 import threading
 from dataclasses import replace
 import functools
@@ -82,11 +83,37 @@ LOG = logging.getLogger(__name__)
 __all__ = ["TranslationModel", "capability_from_entry"]
 
 
-def _session(path: Path, providers: Optional[Sequence[ProviderSpec]] = None):
+#: Environment variable read when ``threads`` is not given.
+THREADS_ENV_VAR = "LINGUONNX_THREADS"
+
+
+def resolve_threads(threads: Optional[int] = None) -> Optional[int]:
+    """Return the intra-op thread count: ``threads``, else
+    ``LINGUONNX_THREADS``, else ``None`` (the ONNX Runtime default)."""
+    if threads is None:
+        raw = os.environ.get(THREADS_ENV_VAR, "").strip()
+        if not raw:
+            return None
+        try:
+            threads = int(raw)
+        except ValueError:
+            raise ValueError(f"{THREADS_ENV_VAR} must be a non-negative int, got {raw!r}") from None
+    if not isinstance(threads, int) or threads < 0:
+        raise ValueError(f"threads must be a non-negative int, got {threads!r}")
+    return threads
+
+
+def _session(path: Path, providers: Optional[Sequence[ProviderSpec]] = None,
+             threads: Optional[int] = None):
     import onnxruntime as ort
 
     options = ort.SessionOptions()
     options.log_severity_level = 3
+    options.graph_optimization_level = \
+        ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    threads = resolve_threads(threads)
+    if threads is not None:
+        options.intra_op_num_threads = threads
     return make_session(path, providers=providers, sess_options=options)
 
 
@@ -157,7 +184,8 @@ class TranslationModel:
 
     def __init__(self, model_id: str, entry: Optional[Dict] = None,
                  enforce_download_budget: bool = True,
-                 providers: Optional[Sequence[ProviderSpec]] = None):
+                 providers: Optional[Sequence[ProviderSpec]] = None,
+                 threads: Optional[int] = None):
         """``enforce_download_budget=False`` is for a model the caller named
         by hand under no operator budget: :func:`load_translator` waives the
         *router's* size cap there, and the download check has to be waived
@@ -167,11 +195,13 @@ class TranslationModel:
 
         ``providers`` selects the ONNX Runtime execution providers for the
         encoder/decoder/decoder-with-past sessions; see
-        :mod:`linguonnx.providers`.
+        :mod:`linguonnx.providers`. ``threads`` is the intra-op thread
+        count of those sessions; see :func:`resolve_threads`.
         """
         self.model_id = model_id
         self._enforce_download_budget = enforce_download_budget
         self._providers = providers
+        self._threads = threads
         self.entry = entry or registry_entry(model_id, kind="translate")
         self.arch = self.entry["arch"]
         self.capability = capability_from_entry(
@@ -327,7 +357,7 @@ class TranslationModel:
     def _build_decoder(self) -> Seq2SeqDecoder:
         if self.arch == "causal-lm":
             return CausalLMDecoder(
-                _session(self.files["model"], self._providers),
+                _session(self.files["model"], self._providers, self._threads),
                 eos_id=int(self.config["eos_token_id"]),
                 pad_id=int(self.config["pad_token_id"]),
                 max_input_tokens=self._max_input_tokens(),
@@ -337,9 +367,9 @@ class TranslationModel:
         # target language's tag per call instead.
         start = config.get("decoder_start_token_id")
         return Seq2SeqDecoder(
-            _session(self.files["encoder"], self._providers),
-            _session(self.files["decoder"], self._providers),
-            _session(self.files["decoder_with_past"], self._providers),
+            _session(self.files["encoder"], self._providers, self._threads),
+            _session(self.files["decoder"], self._providers, self._threads),
+            _session(self.files["decoder_with_past"], self._providers, self._threads),
             eos_id=int(config["eos_token_id"]),
             pad_id=int(config["pad_token_id"]),
             decoder_start_id=None if start is None else int(start),

@@ -38,7 +38,7 @@ def _names(resolved):
 
 
 class TestDetectorSessionDefaultsToCpu(object):
-    def _build(self, tmp_path, fake_session, providers=None):
+    def _build(self, tmp_path, fake_session, providers=None, threads=None):
         paths = _write_fake_lid_files(tmp_path)
         with patch("linguonnx.detect.model_manager.registry_entry",
                    return_value={"num_labels": 2}), \
@@ -103,7 +103,7 @@ class TestTranslateSessionDefaultsToCpu:
             ["input_ids", "encoder_attention_mask"], ["logits"])
         by_role = iter([encoder, decoder, decoder_past])
 
-        def fake_session(path, providers=None):
+        def fake_session(path, providers=None, threads=None):
             calls.append(providers)
             return next(by_role)
 
