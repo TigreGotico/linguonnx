@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1a1](https://github.com/TigreGotico/linguonnx/tree/1.4.1a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.4.0a1...1.4.1a1)
+
+**Merged pull requests:**
+
+- fix: reject a signed LINGUONNX\_THREADS value with the variable name [\#307](https://github.com/TigreGotico/linguonnx/pull/307) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.4.0a1](https://github.com/TigreGotico/linguonnx/tree/1.4.0a1) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.3.2a1...1.4.0a1)
@@ -396,10 +404,6 @@
 ## [0.26.4a1](https://github.com/TigreGotico/linguonnx/tree/0.26.4a1) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.3a1...0.26.4a1)
-
-**Merged pull requests:**
-
-- fix\(registry\): sync the cached hub card languages [\#186](https://github.com/TigreGotico/linguonnx/pull/186) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.3a1](https://github.com/TigreGotico/linguonnx/tree/0.26.3a1) (2026-11-26)
 
