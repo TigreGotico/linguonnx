@@ -634,7 +634,7 @@ fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt` are not measured.
 With the `rules` extra installed, a `pt-PT` request gets one more hop: the
 entry `desacordo-pt-PT` runs `desacordo_ortografico.convert_vocabulary` on the
 output of the model. It changes the Brazilian words that its cited table holds
-and keeps the grammar. With desacordo_ortografico 0.8.0a1 and tugalex 3.9.0a1
+and keeps the grammar. With desacordo_ortografico 1.0.0a1 and tugalex 3.10.2a3
 it changes 9 of the 30 saved `pt-PT` outputs: European markers go from 10 to
 19, and Brazilian markers from 14 to 5
 ([`converter.json`](../benchmarks/pt_variant/converter.json), written by
@@ -642,7 +642,7 @@ it changes 9 of the 30 saved `pt-PT` outputs: European markers go from 10 to
 tugalex converts more words. "estou comendo" stays.
 
 The converter keeps `{slots}`, web addresses, e-mail addresses and a
-capitalised name. Its known limits, with desacordo_ortografico 0.8.0a1 and tugalex 3.9.0a1:
+capitalised name. Its known limits, with desacordo_ortografico 1.0.0a1 and tugalex 3.10.2a3:
 
 - It chooses the sense of a word from cue words in the sentence: a painter's
   "tela" stays, and the "tela" of a phone becomes "ecrã". A sentence with no
