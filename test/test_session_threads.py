@@ -7,6 +7,7 @@ import onnxruntime as ort
 import pytest
 
 from linguonnx.translate import models
+from linguonnx.translate.models import THREADS_ENV_VAR, resolve_threads
 
 
 def _options(threads=None):
@@ -52,3 +53,16 @@ def test_load_translator_passes_threads_to_model(monkeypatch):
     with patch("linguonnx.translate.TranslationModel") as model_cls:
         tr.model("opus-mt-pt-en-int8")
     assert model_cls.call_args.kwargs["threads"] == 2
+
+
+@pytest.mark.parametrize("raw, expected", [("", None), ("   ", None), ("0", 0), (" 3 ", 3)])
+def test_env_var_values(monkeypatch, raw, expected):
+    monkeypatch.setenv(THREADS_ENV_VAR, raw)
+    assert resolve_threads() == expected
+
+
+@pytest.mark.parametrize("raw", ["abc", "1.5"])
+def test_invalid_env_var_names_the_variable(monkeypatch, raw):
+    monkeypatch.setenv(THREADS_ENV_VAR, raw)
+    with pytest.raises(ValueError, match=f"{THREADS_ENV_VAR}.*{raw}"):
+        resolve_threads()
