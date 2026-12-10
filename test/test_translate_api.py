@@ -60,7 +60,7 @@ def tx(monkeypatch):
     made = {}
 
     def factory(model_id, entry=None,
-                enforce_download_budget=True, providers=None):
+                enforce_download_budget=True, providers=None, threads=None):
         # `Translator` passes `enforce_download_budget` and `providers` to
         # every `TranslationModel` it builds; this double stands in for that
         # constructor and has to have its shape.
