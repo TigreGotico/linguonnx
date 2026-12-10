@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1a2](https://github.com/TigreGotico/linguonnx/tree/1.4.1a2) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.4.1a1...1.4.1a2)
+
+**Merged pull requests:**
+
+- chore: rerun the pt-PT converter benchmark with desacordo\_ortografico 1.0.0a1 [\#309](https://github.com/TigreGotico/linguonnx/pull/309) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.4.1a1](https://github.com/TigreGotico/linguonnx/tree/1.4.1a1) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.4.0a1...1.4.1a1)
@@ -396,10 +404,6 @@
 ## [0.26.4a2](https://github.com/TigreGotico/linguonnx/tree/0.26.4a2) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.4a1...0.26.4a2)
-
-**Merged pull requests:**
-
-- refactor: declare the graph's hint attributes and the tokenizer's other specials [\#188](https://github.com/TigreGotico/linguonnx/pull/188) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.4a1](https://github.com/TigreGotico/linguonnx/tree/0.26.4a1) (2026-11-27)
 
