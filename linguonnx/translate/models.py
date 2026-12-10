@@ -94,10 +94,9 @@ def resolve_threads(threads: Optional[int] = None) -> Optional[int]:
         raw = os.environ.get(THREADS_ENV_VAR, "").strip()
         if not raw:
             return None
-        try:
-            threads = int(raw)
-        except ValueError:
-            raise ValueError(f"{THREADS_ENV_VAR} must be a non-negative int, got {raw!r}") from None
+        if not raw.isdigit():
+            raise ValueError(f"{THREADS_ENV_VAR} must be a non-negative int, got {raw!r}")
+        return int(raw)
     if not isinstance(threads, int) or threads < 0:
         raise ValueError(f"threads must be a non-negative int, got {threads!r}")
     return threads
