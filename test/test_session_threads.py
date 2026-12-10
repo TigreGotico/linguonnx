@@ -62,7 +62,7 @@ def test_env_var_values(monkeypatch, raw, expected):
     assert resolve_threads() == expected
 
 
-@pytest.mark.parametrize("raw", ["abc", "1.5", "-1", "+2"])
+@pytest.mark.parametrize("raw", ["abc", "1.5", "-1", "+2", "²", "١٢"])
 def test_invalid_env_var_names_the_variable(monkeypatch, raw):
     monkeypatch.setenv(THREADS_ENV_VAR, raw)
     with pytest.raises(ValueError, match=f"{THREADS_ENV_VAR}.*{re.escape(raw)}"):
