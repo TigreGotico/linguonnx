@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0a1](https://github.com/TigreGotico/linguonnx/tree/1.4.0a1) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.3.2a1...1.4.0a1)
+
+**Merged pull requests:**
+
+- feat: threads keyword and LINGUONNX\_THREADS for translation sessions [\#305](https://github.com/TigreGotico/linguonnx/pull/305) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.3.2a1](https://github.com/TigreGotico/linguonnx/tree/1.3.2a1) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.3.1a1...1.3.2a1)
@@ -396,10 +404,6 @@
 ## [0.26.3a1](https://github.com/TigreGotico/linguonnx/tree/0.26.3a1) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.2a5...0.26.3a1)
-
-**Merged pull requests:**
-
-- fix: count external-data blobs in LID size\_mb \(lid218e\) [\#181](https://github.com/TigreGotico/linguonnx/pull/181) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.2a5](https://github.com/TigreGotico/linguonnx/tree/0.26.2a5) (2026-11-26)
 
