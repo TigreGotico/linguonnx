@@ -370,7 +370,7 @@ class Capability:
 
     @property
     def tier_rank(self) -> int:
-        return LICENSE_TIERS.get(self.license_tier, max(LICENSE_TIERS.values()))
+        return LICENSE_TIERS.get(self.license_tier, 99)
 
     def covers(self, src: str, tgt: str) -> bool:
         # `src == tgt` is refused for every shape: a bilingual `itc -> itc`
@@ -1031,12 +1031,12 @@ class TranslationGraph:
 
     @staticmethod
     def _cap_key(cap: Capability, src: str, tgt: str) -> tuple:
-        # Unflagged, dedicated, the pair's specialist, recent, permissive, small.
-        # Needs src/tgt because "specialist" is a claim about one pair.
+        # Same order as the tail of _route_key, so a leg keeps the model the
+        # route ranking would pick. Needs src/tgt: "specialist" is per pair.
         return (cap.flagged, 0 if cap.dedicated else 1,
                 0 if is_specialist_for(cap.provenance_org, src, tgt) else 1,
-                _recency_sort_value(cap.release_date),
-                cap.tier_rank, cap.size_mb, cap.model_id)
+                cap.tier_rank, cap.size_mb,
+                _recency_sort_value(cap.release_date), cap.model_id)
 
     # -- pivots -----------------------------------------------------------
 

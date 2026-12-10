@@ -208,6 +208,7 @@ Read in order, that means:
 3. **Specialist provenance**: the institution that owns the language beats a
    generalist that merely covers it. See "Specialist provenance" below.
 4. **Licence tier**: permissive before share-alike before non-commercial.
+   A tier outside this list ranks after non-commercial.
 5. **Smaller total size**: `mwl -> en` takes `mwl -> fr -> en` (328 MB)
    before `mwl -> pt -> en` (337 MB). No quality measurement separates the two.
 6. **Pivot preference**: a linguistically closer pivot before a further one.
@@ -990,7 +991,9 @@ tx.graph.validate_route(backwards)      # InvalidRouteError
 
 `routes()` is bounded on purpose. It returns the top 10 by default (`limit=`),
 and each leg of a multi-hop route contributes at most its best dedicated and
-its best multilingual candidate. It is a curated ranking, not the full product
+its best multilingual candidate. The best candidate for a leg is chosen
+by the same order as the route key: unflagged, dedicated, specialist, licence
+tier, size, release date, model id. It is a curated ranking, not the full product
 of every model combination. It returns `[]` for an unroutable pair rather than
 raising; use `route()` when you want the `NoRouteError`.
 
