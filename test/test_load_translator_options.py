@@ -50,6 +50,7 @@ CHECKS = {
     "fetch_on_demand": (False, lambda tx: tx.fetch_on_demand is False),
     "providers": (["CPUExecutionProvider"],
                   lambda tx: tx._providers == ["CPUExecutionProvider"]),
+    "threads": (2, lambda tx: tx._threads == 2),
 }
 
 

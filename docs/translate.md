@@ -95,6 +95,7 @@ Each keyword of `load_translator` has one row. [routing.md](routing.md) and
 | `max_concurrent_translations` | `None` | Translations that run at once. The one bound on peak memory. |
 | `fetch_on_demand` | `True` | `False` routes over cached models only and never downloads. |
 | `providers` | `None` | ONNX Runtime execution providers. `None` reads `LINGUONNX_ONNX_PROVIDERS`, then detects. |
+| `threads` | `None` | Intra-op threads of each ONNX Runtime session. `None` reads `LINGUONNX_THREADS`. When neither is set, ONNX Runtime picks the count. |
 
 ## Generation
 

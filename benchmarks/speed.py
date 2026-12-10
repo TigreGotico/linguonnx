@@ -47,8 +47,9 @@ def argos_translator():
 
 def run(root, pairs, n, out, translate, argos=None, reg=None, score=chrf):
     reg = registry() if reg is None else reg
-    # linguonnx exposes no intra-op thread count for translation sessions.
-    threads = "unset"
+    from linguonnx.translate.models import resolve_threads
+    threads = resolve_threads()
+    threads = "unset" if threads is None else threads
     ver = version("linguonnx")
     rows_in = rows_out = 0
     with open(out, "w", encoding="utf-8", newline="") as f:

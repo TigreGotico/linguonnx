@@ -48,7 +48,8 @@ def test_ntrex(tmp_path, capsys):
                                ("linguonnx", "mr", "en", "2", "0.0", "new-broken", "1")]
 
 
-def test_speed(tmp_path, capsys):
+def test_speed(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("LINGUONNX_THREADS", raising=False)
     root = fake_ntrex(tmp_path / "ntrex")
     out = tmp_path / "speed.tsv"
     reg = {"opus-mt-en-pt-int8": {"precision": "int8"}, "opus-mt-en-pt": {"precision": "fp32"}}
@@ -65,6 +66,9 @@ def test_speed(tmp_path, capsys):
         ("argos-translate", "", "", "", "3", "100.0")]
     assert {r["version"] for r in rows} == {speed.version("linguonnx")}
     assert all(r["threads"] == "unset" for r in rows)
+    monkeypatch.setenv("LINGUONNX_THREADS", "2")
+    speed.run(root, ["en-pt"], 3, out, stub, argos, reg, exact_share)
+    assert all(r["threads"] == "2" for r in read(out))
 
 
 def test_load_is_outside_the_timed_window():
