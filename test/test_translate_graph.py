@@ -80,6 +80,37 @@ def test_smaller_model_breaks_a_tie():
     assert TranslationGraph([big, small]).route("en", "pt").hops[0].model_id == "small"
 
 
+def _en_es(model_id, tier="permissive", size=300, released=None):
+    return Capability(model_id=model_id, arch="marian", license="x",
+                      license_tier=tier, size_mb=size, release_date=released,
+                      pair=("en", "es"))
+
+
+def _pivot_leg_winner(*en_es):
+    """Model picked for the en->es leg of en->es->pt; no direct en->pt model."""
+    route = TranslationGraph([*en_es, marian("es", "pt")]).route("en", "pt")
+    assert [(h.src, h.tgt) for h in route.hops] == [("en", "es"), ("es", "pt")]
+    return route.hops[0].model_id
+
+
+def test_pivot_leg_prefers_older_permissive_over_newer_non_commercial():
+    assert _pivot_leg_winner(
+        _en_es("new-nc", tier="non-commercial", released="2025-01-01"),
+        _en_es("old-permissive", released="2020-01-01")) == "old-permissive"
+
+
+def test_pivot_leg_prefers_older_smaller_over_newer_larger():
+    assert _pivot_leg_winner(
+        _en_es("new-big", size=900, released="2025-01-01"),
+        _en_es("old-small", size=300, released="2020-01-01")) == "old-small"
+
+
+def test_pivot_leg_ranks_unknown_licence_tier_after_non_commercial():
+    assert _pivot_leg_winner(
+        _en_es("unknown-tier", tier="mystery", size=300),
+        _en_es("nc", tier="non-commercial", size=900)) == "nc"
+
+
 # --- hop counting ----------------------------------------------------------
 
 def test_one_multilingual_hop_beats_two_bilingual_hops(graph):
