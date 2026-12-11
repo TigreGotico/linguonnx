@@ -1,5 +1,6 @@
-"""benchmarks/ntrex.py and benchmarks/speed.py, offline with a stub translator."""
+"""benchmarks/ntrex.py and benchmarks/speed.py, offline with stub translators."""
 import csv
+import json
 import sys
 import time
 from pathlib import Path
@@ -48,27 +49,62 @@ def test_ntrex(tmp_path, capsys):
                                ("linguonnx", "mr", "en", "2", "0.0", "new-broken", "1")]
 
 
-def test_speed(tmp_path, capsys, monkeypatch):
-    monkeypatch.delenv("LINGUONNX_THREADS", raising=False)
-    root = fake_ntrex(tmp_path / "ntrex")
-    out = tmp_path / "speed.tsv"
-    reg = {"opus-mt-en-pt-int8": {"precision": "int8"}, "opus-mt-en-pt": {"precision": "fp32"}}
-    argos = lambda text, src, tgt: LINES[tgt][LINES[src].index(text)]  # noqa: E731
-    assert speed.run(root, ["en-pt"], 3, out, stub, argos, reg, exact_share) == (15, 15)
-    assert "rows in 15, rows out 15" in capsys.readouterr().out
-    rows = read(out)
-    assert [(r["package"], r["route"], r["precision"], r["beams"], r["rows"], r["chrF"])
-            for r in rows] == [
-        ("linguonnx", "opus-mt-en-pt-int8", "int8", "1", "3", "0.0"),
-        ("linguonnx", "opus-mt-en-pt-int8", "int8", "4", "3", "0.0"),
-        ("linguonnx", "opus-mt-en-pt", "fp32", "1", "3", "0.0"),
-        ("linguonnx", "opus-mt-en-pt", "fp32", "4", "3", "0.0"),
-        ("argos-translate", "", "", "", "3", "100.0")]
-    assert {r["version"] for r in rows} == {speed.version("linguonnx")}
-    assert all(r["threads"] == "unset" for r in rows)
-    monkeypatch.setenv("LINGUONNX_THREADS", "2")
-    speed.run(root, ["en-pt"], 3, out, stub, argos, reg, exact_share)
-    assert all(r["threads"] == "2" for r in read(out))
+class _Hop:
+    def __init__(self, model_id):
+        self.model_id = model_id
+
+
+class _Route:
+    def __init__(self, *models):
+        self.hops = tuple(_Hop(m) for m in models)
+
+
+class _StubTranslator:
+    def __init__(self, precision, threads):
+        self.precision, self.threads = precision, threads
+
+    def route(self, src, tgt):
+        return _Route(f"{src}-{tgt}-{self.precision}")
+
+    def translate(self, text, route, num_beams):
+        return text
+
+
+def test_speed_rows():
+    loads = []
+
+    def load(precision, threads):
+        loads.append((precision, threads))
+        return _StubTranslator(precision, threads)
+    rows = speed.linguonnx_rows(["a", "b", "c"], 1, ["int8"], ["pt-PT", "de"], load)
+    assert loads == [("int8", 1)]
+    assert [(r["tgt"], r["num_beams"], r["models"], r["sentences"]) for r in rows] == [
+        ("pt-PT", 1, ["en-pt-PT-int8"], 3), ("pt-PT", 4, ["en-pt-PT-int8"], 3),
+        ("de", 1, ["en-de-int8"], 3), ("de", 4, ["en-de-int8"], 3)]
+
+
+def test_percentile_is_nearest_rank():
+    values = list(range(1, 11))
+    assert speed.percentile(values, 90) == 9
+    assert speed.percentile(values, 50) == 5
+    assert speed.percentile([7], 90) == 7
+
+
+def test_fifty_fixed_sentences():
+    lines = speed.SENTENCES.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 50 and all(lines)
+    assert lines[0] == "Welsh AMs worried about 'looking like muppets'"
+
+
+def test_docs_table_matches_speed_json():
+    root = Path(__file__).resolve().parent.parent
+    data = json.loads((root / "benchmarks" / "speed.json").read_text(encoding="utf-8"))
+    docs = (root / "docs" / "speed.md").read_text(encoding="utf-8")
+    assert speed.table(data) in docs
+    assert {(r["tgt"], r["precision"], r["num_beams"]) for r in data["rows"]
+            if r["package"] == "linguonnx"} == {
+        (t, p, b) for t in speed.TARGETS for p in speed.PRECISIONS for b in speed.BEAMS}
+    assert data["threads"] == 1
 
 
 def test_load_is_outside_the_timed_window():
