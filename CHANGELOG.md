@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0a1](https://github.com/TigreGotico/linguonnx/tree/1.5.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.4.1a2...1.5.0a1)
+
+**Merged pull requests:**
+
+- feat: speed benchmark and result file for five leader pairs [\#311](https://github.com/TigreGotico/linguonnx/pull/311) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.4.1a2](https://github.com/TigreGotico/linguonnx/tree/1.4.1a2) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.4.1a1...1.4.1a2)
@@ -396,10 +404,6 @@
 ## [0.26.4a3](https://github.com/TigreGotico/linguonnx/tree/0.26.4a3) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.4a2...0.26.4a3)
-
-**Merged pull requests:**
-
-- docs: timeless models page, and a generated reference of every public name [\#190](https://github.com/TigreGotico/linguonnx/pull/190) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.4a2](https://github.com/TigreGotico/linguonnx/tree/0.26.4a2) (2026-11-27)
 
