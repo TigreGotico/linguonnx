@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0a2](https://github.com/TigreGotico/linguonnx/tree/1.6.0a2) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.6.0a1...1.6.0a2)
+
+**Merged pull requests:**
+
+- docs: NTREX chrF plot above the routing table [\#315](https://github.com/TigreGotico/linguonnx/pull/315) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.6.0a1](https://github.com/TigreGotico/linguonnx/tree/1.6.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.5.0a1...1.6.0a1)
@@ -400,10 +408,6 @@
 ## [0.26.5a2](https://github.com/TigreGotico/linguonnx/tree/0.26.5a2) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.5a1...0.26.5a2)
-
-**Merged pull requests:**
-
-- refactor: read every language tag through linguatag [\#194](https://github.com/TigreGotico/linguonnx/pull/194) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.5a1](https://github.com/TigreGotico/linguonnx/tree/0.26.5a1) (2026-11-27)
 
