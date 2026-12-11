@@ -1,0 +1,24 @@
+{
+  "model": "opus-mt-en-pt-int8",
+  "model_revision": null,
+  "linguonnx_version": "0.26.10a2",
+  "onnxruntime": "1.32.0",
+  "target_tokens": {
+    "pt-BR": ">>pob<<",
+    "pt-PT": ">>por<<"
+  },
+  "sentences": 30,
+  "counts": {
+    "pt-BR": {
+      "BR": 24,
+      "neither": 6
+    },
+    "pt-PT": {
+      "PT": 10,
+      "BR": 14,
+      "neither": 6
+    }
+  },
+  "seconds": 59.1,
+  "linguonnx_sha": "d42f3ceb4bba84f0b91e8b2515f9c7ab9d826b5b"
+}

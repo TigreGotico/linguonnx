@@ -1,0 +1,8 @@
+model	tgt	BR	PT	both	neither	code_sent
+opus-mt-en-pt-int8	pt-BR	24	0	0	6	>>pob<<
+opus-mt-en-pt-int8	pt-PT	14	10	0	6	>>por<<
+m2m100-418M-int8	pt	18	2	0	10	pt (native code, no variant token)
+nos-coda_iacobus-en-pt-int8	pt-PT	16	0	0	14	none (no token; model has no variant control)
+nos-coda_iacobus-en-pt-int8	pt-BR	16	0	0	14	none (no token; model has no variant control)
+m2m100-418M-int8	pt-PT	-	-	-	-	REFUSED: NoRouteError, registry lists only 'pt'
+m2m100-418M-int8	pt-BR	-	-	-	-	REFUSED: NoRouteError, registry lists only 'pt'
