@@ -20,7 +20,11 @@
    ],
    "median_ms": 622.1,
    "p90_ms": 1120.6,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -34,7 +38,11 @@
    ],
    "median_ms": 721.2,
    "p90_ms": 1272.7,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -48,7 +56,11 @@
    ],
    "median_ms": 1515.4,
    "p90_ms": 2633.8,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -62,7 +74,11 @@
    ],
    "median_ms": 2941.4,
    "p90_ms": 5052.1,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -75,7 +91,11 @@
    ],
    "median_ms": 709.0,
    "p90_ms": 1251.0,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -88,7 +108,11 @@
    ],
    "median_ms": 822.5,
    "p90_ms": 1392.3,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -101,7 +125,11 @@
    ],
    "median_ms": 1665.9,
    "p90_ms": 2863.5,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -114,7 +142,11 @@
    ],
    "median_ms": 2635.6,
    "p90_ms": 4570.0,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -127,7 +159,11 @@
    ],
    "median_ms": 572.2,
    "p90_ms": 1020.4,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -140,7 +176,11 @@
    ],
    "median_ms": 672.8,
    "p90_ms": 1195.3,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -153,7 +193,11 @@
    ],
    "median_ms": 909.4,
    "p90_ms": 1591.4,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -166,7 +210,11 @@
    ],
    "median_ms": 1866.6,
    "p90_ms": 3456.6,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -179,7 +227,11 @@
    ],
    "median_ms": 585.4,
    "p90_ms": 1129.8,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -192,7 +244,11 @@
    ],
    "median_ms": 769.1,
    "p90_ms": 1350.9,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -205,7 +261,11 @@
    ],
    "median_ms": 1249.2,
    "p90_ms": 2121.3,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -218,7 +278,11 @@
    ],
    "median_ms": 2278.9,
    "p90_ms": 4406.6,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -231,7 +295,11 @@
    ],
    "median_ms": 588.0,
    "p90_ms": 1051.7,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -244,7 +312,11 @@
    ],
    "median_ms": 708.2,
    "p90_ms": 1264.9,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -257,7 +329,11 @@
    ],
    "median_ms": 851.6,
    "p90_ms": 1589.2,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "linguonnx",
@@ -270,7 +346,11 @@
    ],
    "median_ms": 1514.1,
    "p90_ms": 2991.2,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1,
+   "linguonnx_version": "1.4.1a2"
   },
   {
    "package": "argos-translate",
@@ -284,7 +364,10 @@
    ],
    "median_ms": 264.4,
    "p90_ms": 474.6,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1
   },
   {
    "package": "argos-translate",
@@ -298,7 +381,10 @@
    ],
    "median_ms": 244.5,
    "p90_ms": 423.1,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1
   },
   {
    "package": "argos-translate",
@@ -312,7 +398,10 @@
    ],
    "median_ms": 165.1,
    "p90_ms": 303.4,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1
   },
   {
    "package": "argos-translate",
@@ -326,7 +415,10 @@
    ],
    "median_ms": 292.2,
    "p90_ms": 558.3,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1
   },
   {
    "package": "argos-translate",
@@ -340,7 +432,10 @@
    ],
    "median_ms": 264.4,
    "p90_ms": 496.7,
-   "sentences": 50
+   "sentences": 50,
+   "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+   "measured_at": "2026-12-11",
+   "threads": 1
   }
  ],
  "argos_threads": {

@@ -118,3 +118,26 @@ def test_load_is_outside_the_timed_window():
     hyp, ms, errors = ntrex.timed(slow_load, ["a", "b"])
     assert (hyp, errors) == (["a", "b"], 0)
     assert ms < 100
+
+
+def test_merge_keeps_top_level_keys_and_records_each_run(tmp_path, monkeypatch):
+    out = tmp_path / "speed.json"
+    old = {"argos_threads": {"inter": 1, "intra": 1}, "threads": 2, "rows": [
+        {"package": "argos-translate", "src": "en", "tgt": "de", "precision": "default",
+         "num_beams": 4, "models": ["a"], "median_ms": 1.0, "p90_ms": 1.0, "sentences": 1,
+         "threads": 2, "cpu": "other", "measured_at": "x"}]}
+    out.write_text(json.dumps(old), encoding="utf-8")
+    monkeypatch.setenv("LINGUONNX_THREADS", "1")
+    rows = speed.linguonnx_rows
+    monkeypatch.setattr(speed, "linguonnx_rows",
+                        lambda s, t, p, g: rows(s, t, p, g, _StubTranslator))
+    monkeypatch.setattr(speed, "cpu_model", lambda: "test cpu")
+    speed.main(["--out", str(out), "--precisions", "int8", "--targets", "de"])
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["argos_threads"] == {"inter": 1, "intra": 1}
+    new = [r for r in data["rows"] if r["package"] == "linguonnx"]
+    assert len(new) == 2
+    assert all(r["threads"] == 1 and r["cpu"] == "test cpu" and r["measured_at"]
+               and r["linguonnx_version"] == speed.version("linguonnx") for r in new)
+    assert "threads" not in data and "cpu" not in data
+    assert data["linguonnx_version"] == speed.version("linguonnx")

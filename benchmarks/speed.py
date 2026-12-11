@@ -18,6 +18,7 @@ import math
 import platform
 import statistics
 import time
+from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
 
@@ -101,6 +102,13 @@ def argos_rows(sentences):
     return rows
 
 
+SHARED = ["linguonnx_version", "cpu", "threads"]
+
+
+def row_key(r):
+    return (r["package"], r["tgt"], r["precision"], r["num_beams"])
+
+
 def row_order(r):
     return (r["package"] != "linguonnx", TARGETS.index(r["tgt"]),
             str(r["precision"]), str(r["num_beams"]))
@@ -127,12 +135,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     sentences = SENTENCES.read_text(encoding="utf-8").splitlines()
     out = Path(a.out)
-    old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"rows": []}
+    data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"rows": []}
+    run = {"cpu": cpu_model(), "measured_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     if a.argos:
-        data = old
-        rows = argos_rows(sentences)
-        data["rows"] = [r for r in data["rows"] if r["package"] != "argos-translate"] + rows
         import argostranslate.settings as settings
+        rows = argos_rows(sentences)
+        run["threads"] = settings.intra_threads
         data["argos_threads"] = {"inter": settings.inter_threads, "intra": settings.intra_threads}
     else:
         from linguonnx.translate.models import resolve_threads
@@ -140,13 +148,18 @@ def main(argv=None):
         if threads is None:
             raise SystemExit("set LINGUONNX_THREADS, so that the runs compare")
         rows = linguonnx_rows(sentences, threads, a.precisions.split(","), a.targets.split(","))
-        new = {(r["package"], r["tgt"], r["precision"], r["num_beams"]) for r in rows}
-        kept = [r for r in old["rows"]
-                if (r["package"], r["tgt"], r["precision"], r["num_beams"]) not in new]
-        data = {"linguonnx_version": version("linguonnx"), "cpu": cpu_model(),
-                "threads": threads, "warmup": 1, "sentences": {"count": len(sentences),
-                                                             "source": SOURCE},
-                "rows": sorted(kept + rows, key=row_order)}
+        run.update(threads=threads, linguonnx_version=version("linguonnx"))
+    for r in rows:
+        r.update(run)
+    new = {row_key(r) for r in rows}
+    data["rows"] = sorted([r for r in data["rows"] if row_key(r) not in new] + rows, key=row_order)
+    data.update(warmup=1, sentences={"count": len(sentences), "source": SOURCE})
+    for key in SHARED:
+        values = {json.dumps(r.get(key)) for r in data["rows"] if key in r}
+        if len(values) == 1:
+            data[key] = json.loads(values.pop())
+        else:
+            data.pop(key, None)
     out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"sentences in {len(sentences)}, rows out {len(rows)}")
 

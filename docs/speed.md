@@ -21,7 +21,14 @@ from English: en→pt-PT, en→pt-BR, en→es, en→fr and en→de.
 - `LINGUONNX_THREADS=1` sets one intra-op thread for each ONNX Runtime session.
 - One untimed warm-up sentence loads the models first. The script then times
   each sentence. The p90 is the nearest-rank 90th percentile.
-- `speed.json` records the linguonnx version, the CPU model and the thread count.
+- `speed.json` records the linguonnx version, the CPU model, the thread count
+  and the run date in each row.
+- The CPU is an Intel Core i9-11900H. The runs used one thread on a shared
+  laptop with other load, under `nice -n 19`. The row groups ran at different
+  times. The numbers apply only to that machine and that load.
+- For pt-PT and pt-BR, the int8 rows and the fp32 rows use different models:
+  `opus-mt-en-pt-int8` and `nos-coda_iacobus-en-pt`. Thus the difference
+  between these rows is not only the precision.
 - argos-translate is a reference only. It is not a dependency of linguonnx.
   It ran in a separate virtual environment with `ARGOS_INTER_THREADS=1` and
   `ARGOS_INTRA_THREADS=1`, and its default beam size of 4. It has one en→pt
