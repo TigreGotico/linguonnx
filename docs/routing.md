@@ -305,7 +305,12 @@ a route with the same hop count through a dedicated model. Under `dedicated`,
 the dedicated model still wins.
 
 The set holds AI4Bharat. On the first 100 rows of NTREX-128, chrF. "Other model" is the
-model that IndicTrans2 is compared with.
+model that IndicTrans2 is compared with. Each number is a row of
+`benchmarks/ntrex.tsv`, which `benchmarks/ntrex.py` writes with the linguonnx
+version and the NTREX commit, and `test/test_ntrex_docs.py` compares each cell
+with that file. A row that fails counts as an empty translation: opus-mt fails
+on 2 rows of `en -> mr` and 6 rows of `mr -> en`, and m2m100-418M fails on 37
+rows of `en -> gu`.
 
 | Pair | Other model | Its chrF | IndicTrans2 dist-200M |
 |---|---|---:|---:|
