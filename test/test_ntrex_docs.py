@@ -43,3 +43,17 @@ def test_estonian_sentence():
     smugri, opus = "m2m100-418M-smugri", "opus-mt-"
     assert m.groups() == (chrf("en", "et", smugri), chrf("en", "et", opus),
                           chrf("et", "en", smugri), chrf("et", "en", opus))
+
+
+def test_figure_alt_text():
+    m = re.search(r"higher chrF than the other model on all (\d+) pairs, by ([\d.]+) points on "
+                  r"(\w+) -> (\w+) to ([\d.]+) points on (\w+) -> (\w+)\]\(img/ntrex\.png\)", DOCS)
+    assert m, "the NTREX figure alt text changed shape"
+    gaps = sorted((float(chrf(r["src"], r["tgt"], FAMILY["IndicTrans2"])) - float(r["chrF"]),
+                   r["src"], r["tgt"]) for r in ROWS
+                  if r["route"].startswith(("opus-mt-", "m2m100-418M-int8"))
+                  and any(x["route"].startswith("indictrans2-") and (x["src"], x["tgt"]) == (r["src"], r["tgt"])
+                          for x in ROWS))
+    assert gaps[0][0] > 0
+    assert m.groups() == (str(len(gaps)), f"{gaps[-1][0]:.1f}", gaps[-1][1], gaps[-1][2],
+                          f"{gaps[0][0]:.1f}", gaps[0][1], gaps[0][2])

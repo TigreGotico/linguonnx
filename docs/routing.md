@@ -312,6 +312,10 @@ with that file. A row that fails counts as an empty translation: opus-mt fails
 on 2 rows of `en -> mr` and 6 rows of `mr -> en`, and m2m100-418M fails on 37
 rows of `en -> gu`.
 
+![IndicTrans2 dist-200M scores a higher chrF than the other model on all 16 pairs, by 51.4 points on gu -> en to 9.6 points on bn -> en](img/ntrex.png)
+
+`docs/img/plot_ntrex.py` draws the figure from `benchmarks/ntrex.tsv`.
+
 | Pair | Other model | Its chrF | IndicTrans2 dist-200M |
 |---|---|---:|---:|
 | `en -> hi` | opus-mt | 28.0 | 44.8 |
