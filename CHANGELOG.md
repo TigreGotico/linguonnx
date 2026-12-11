@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0a1](https://github.com/TigreGotico/linguonnx/tree/1.6.0a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.5.0a1...1.6.0a1)
+
+**Merged pull requests:**
+
+- feat: NTREX chrF result file behind the routing tables [\#313](https://github.com/TigreGotico/linguonnx/pull/313) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.5.0a1](https://github.com/TigreGotico/linguonnx/tree/1.5.0a1) (2026-12-11)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.4.1a2...1.5.0a1)
