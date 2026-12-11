@@ -72,17 +72,23 @@ it.
 ## Measure translation on NTREX-128
 
 `ntrex.py` measures translation quality on [NTREX-128](https://github.com/MicrosoftTranslator/NTREX).
-Give it the path of an NTREX-128 clone and an output TSV file.
+Give it the path of a git clone of the NTREX repository and an output TSV file.
 `speed.py` measures the time per sentence; [speed.md](speed.md) gives the method and the result.
 
 ```bash
-python benchmarks/ntrex.py NTREX_DIR ntrex.tsv --rows 100   # chrF, old and new model of each pair
+python benchmarks/ntrex.py NTREX_DIR benchmarks/ntrex.tsv --rows 100   # chrF, old and new model of each pair
 LINGUONNX_THREADS=1 python benchmarks/speed.py               # writes benchmarks/speed.json
 ```
 
 - `ntrex.py` pins each model with `load_translator(models=[...])`. Its default
-  pairs are the Indic pairs where IndicTrans2 replaced opus-mt or M2M100.
-  The `route` column holds the model id.
+  pairs are the pairs of the NTREX tables in [routing.md](routing.md).
+  The `route` column holds the model id. The `linguonnx_version` and
+  `ntrex_commit` columns record the installed linguonnx and the commit of the
+  NTREX clone.
+- The Indic models need `linguonnx[indic]`. Without it, each IndicTrans2 row
+  fails and scores 0.0.
+- `test/test_ntrex_docs.py` compares each NTREX number in routing.md with
+  `benchmarks/ntrex.tsv`. After a new run, change the docs to the new numbers.
 - `ntrex.py` prints `rows in N, rows out M`. A row that fails counts in
   `errors` and not in `rows out`. In the score it counts as an empty
   hypothesis.

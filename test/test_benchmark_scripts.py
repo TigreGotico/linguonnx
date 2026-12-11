@@ -14,10 +14,10 @@ LINES = {"en": ["one", "two", "three"], "mr": ["ek", "don", "teen"], "pt": ["um"
 
 def fake_ntrex(root):
     for lang, lines in LINES.items():
-        code = ntrex.FILES[lang]
-        d = root / "data" / code
-        d.mkdir(parents=True)
-        (d / f"newstest2019-ref.{code[:3]}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        code = ntrex.FILES[lang][:3]
+        d = root / "NTREX-128"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"newstest2019-{'src' if code == 'eng' else 'ref'}.{code}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return root
 
 
@@ -40,13 +40,15 @@ def read(path):
 def test_ntrex(tmp_path, capsys):
     root = fake_ntrex(tmp_path / "ntrex")
     out = tmp_path / "ntrex.tsv"
-    assert ntrex.run(root, {"mr-en": ["old", "new-broken"]}, 2, out, stub, exact_share) == (4, 3)
+    assert ntrex.run(root, {"mr-en": ["old", "new-broken"]}, 2, out, stub, exact_share,
+                    version="1.0", commit="abc") == (4, 3)
     assert "rows in 4, rows out 3" in capsys.readouterr().out
     rows = read(out)
     assert list(rows[0]) == ntrex.HEADER
-    assert [(r["package"], r["src"], r["tgt"], r["rows"], r["chrF"], r["route"], r["errors"])
-            for r in rows] == [("linguonnx", "mr", "en", "2", "0.0", "old", "0"),
-                               ("linguonnx", "mr", "en", "2", "0.0", "new-broken", "1")]
+    assert [(r["package"], r["src"], r["tgt"], r["rows"], r["chrF"], r["route"], r["errors"],
+             r["linguonnx_version"], r["ntrex_commit"])
+            for r in rows] == [("linguonnx", "mr", "en", "2", "0.0", "old", "0", "1.0", "abc"),
+                               ("linguonnx", "mr", "en", "2", "0.0", "new-broken", "1", "1.0", "abc")]
 
 
 class _Hop:
