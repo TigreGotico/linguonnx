@@ -32,6 +32,7 @@ print(tx.translate("bom dia, como estás?", src="pt", tgt="en"))
 | [translate.md](translate.md) | translate a text, and select the target language of each architecture |
 | [routing.md](routing.md) | understand how the router selects a model or a chain of models |
 | [language-tags.md](language-tags.md) | understand how the router maps a language tag, a region and a script to a model |
+| [speed.md](speed.md) | read the time per sentence of five pairs from English |
 | [models.md](models.md) | read the registry, and add a model to it |
 | [licences.md](licences.md) | understand the licence tiers, and use a non-commercial model |
 | [reference.md](reference.md) | find a public name, its module and its summary |
