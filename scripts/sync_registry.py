@@ -2,7 +2,7 @@
 """Regenerate ``linguonnx/model_index/*.json`` from the HuggingFace API.
 
 The registries are **generated**, not hand-maintained. Exports land in the
-``Linguonnx`` org faster than a human can copy file lists into JSON, and a
+``OpenVoiceOS-Model-Exports`` org faster than a human can copy file lists into JSON, and a
 stale registry is not a cosmetic problem: a missing entry means a language pair
 silently routes the long way round, and a *wrong* entry means the router picks
 a model that cannot do the pair and returns fluent text in the wrong language.

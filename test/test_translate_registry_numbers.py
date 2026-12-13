@@ -170,34 +170,34 @@ class TestTheDocumentedRegistrySizeNumbers:
 # ids: a family like `aina-translator-*` is one documented row that covers
 # many repos.
 DOCUMENTED_TRANSLATE_FAMILIES = [
-    r"^Linguonnx/madlad400-3b-mt-onnx$",
-    r"^Linguonnx/nllb-200-distilled-600M-onnx$",
-    r"^Linguonnx/m2m100-418M-onnx$",
-    r"^Linguonnx/m2m100-1\.2B-onnx$",
-    r"^Linguonnx/m2m100-418M-smugri-onnx$",
-    r"^Linguonnx/liv4ever-mt-onnx$",
-    r"^Linguonnx/AKK[-_].+-onnx$",
-    r"^Linguonnx/cuneiformBase-.+-onnx$",
-    r"^Linguonnx/indictrans2-en-indic-1B-onnx$",
-    r"^Linguonnx/indictrans2-en-indic-dist-200M-onnx$",
-    r"^Linguonnx/indictrans2-indic-en-dist-200M-onnx$",
-    r"^Linguonnx/indictrans2-indic-indic-dist-320M-onnx$",
-    r"^Linguonnx/aina-translator-.+-onnx$",  # includes aina-es-oc's own repo
-    r"^Linguonnx/nos-coda_iacobus-.+-onnx$",
-    r"^Linguonnx/nos-mt-.+-onnx$",
-    r"^Linguonnx/mt-hitz-.+-onnx$",
-    r"^Linguonnx/m2m100_418[Mm][-_].+-onnx$",  # African fine-tunes
-    r"^Linguonnx/nllb_200_distilled_600m-[a-z]{3}-[a-z]{3}-onnx$",  # DSFSI fine-tunes
-    r"^Linguonnx/translate-eus-cat-onnx$",
-    r"^Linguonnx/translate-oci-cat-onnx$",
-    r"^Linguonnx/arat5-arabic-dialects-translation-onnx$",
-    r"^Linguonnx/vinai-translate-vi2en-v2-onnx$",
-    r"^Linguonnx/opus-mt-.+-onnx$",
-    r"^Linguonnx/afrigloss-opus-mt-.+-onnx$",
-    r"^Linguonnx/IbRo-nllb-onnx$",
-    r"^Linguonnx/afrigloss-nllb-(600m|1\.3b)-onnx$",
-    r"^Linguonnx/Plume(32|128)k-onnx$",
-    r"^Linguonnx/madlad400-3b-mt-(oc_aranes|ast-an-oc_aranes|es_ES|es_419)-onnx$",
+    r"^OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx$",
+    r"^OpenVoiceOS-Model-Exports/nllb-200-distilled-600M-onnx$",
+    r"^OpenVoiceOS-Model-Exports/m2m100-418M-onnx$",
+    r"^OpenVoiceOS-Model-Exports/m2m100-1\.2B-onnx$",
+    r"^OpenVoiceOS-Model-Exports/m2m100-418M-smugri-onnx$",
+    r"^OpenVoiceOS-Model-Exports/liv4ever-mt-onnx$",
+    r"^OpenVoiceOS-Model-Exports/AKK[-_].+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/cuneiformBase-.+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/indictrans2-en-indic-1B-onnx$",
+    r"^OpenVoiceOS-Model-Exports/indictrans2-en-indic-dist-200M-onnx$",
+    r"^OpenVoiceOS-Model-Exports/indictrans2-indic-en-dist-200M-onnx$",
+    r"^OpenVoiceOS-Model-Exports/indictrans2-indic-indic-dist-320M-onnx$",
+    r"^OpenVoiceOS-Model-Exports/aina-translator-.+-onnx$",  # includes aina-es-oc's own repo
+    r"^OpenVoiceOS-Model-Exports/nos-coda_iacobus-.+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/nos-mt-.+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/mt-hitz-.+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/m2m100_418[Mm][-_].+-onnx$",  # African fine-tunes
+    r"^OpenVoiceOS-Model-Exports/nllb_200_distilled_600m-[a-z]{3}-[a-z]{3}-onnx$",  # DSFSI fine-tunes
+    r"^OpenVoiceOS-Model-Exports/translate-eus-cat-onnx$",
+    r"^OpenVoiceOS-Model-Exports/translate-oci-cat-onnx$",
+    r"^OpenVoiceOS-Model-Exports/arat5-arabic-dialects-translation-onnx$",
+    r"^OpenVoiceOS-Model-Exports/vinai-translate-vi2en-v2-onnx$",
+    r"^OpenVoiceOS-Model-Exports/opus-mt-.+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/afrigloss-opus-mt-.+-onnx$",
+    r"^OpenVoiceOS-Model-Exports/IbRo-nllb-onnx$",
+    r"^OpenVoiceOS-Model-Exports/afrigloss-nllb-(600m|1\.3b)-onnx$",
+    r"^OpenVoiceOS-Model-Exports/Plume(32|128)k-onnx$",
+    r"^OpenVoiceOS-Model-Exports/madlad400-3b-mt-(oc_aranes|ast-an-oc_aranes|es_ES|es_419)-onnx$",
 ]
 
 

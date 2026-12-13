@@ -8,7 +8,7 @@ from typing import Dict, FrozenSet, Optional, Tuple
 
 HF_API = "/api/models"
 HF_RAW = "/{repo}/raw/{rev}/{path}"
-AUTHOR = "Linguonnx"
+AUTHOR = "OpenVoiceOS-Model-Exports"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 INDEX_DIR = REPO_ROOT / "linguonnx" / "model_index"
@@ -119,7 +119,7 @@ BILINGUAL_FINETUNES: Dict[str, Dict] = {
     #: reused an *existing* M2M100 token, `__sw__` (Swahili), as the model's
     #: own stand-in for whichever of the five it does not have a token for.
     #: Every one of the ten repo cards says so explicitly, e.g.
-    #: https://huggingface.co/Linguonnx/m2m100_418M_bam_fr_rel_news_ft-onnx :
+    #: https://huggingface.co/OpenVoiceOS-Model-Exports/m2m100_418M_bam_fr_rel_news_ft-onnx :
     #: "You must set the source language on the tokenizer: `tokenizer.src_lang
     #: = "sw"` ... which is *not* the ISO code of Bambara." Without
     #: `native_codes` recording that reuse, `native_code("bam")` answers
@@ -131,7 +131,7 @@ BILINGUAL_FINETUNES: Dict[str, Dict] = {
     #: list -> read codes from the export); it did not check that the codes
     #: it read cover what the entry actually needs.
     #: Source: https://huggingface.co/masakhane/m2m100_418M_<pair> and each
-    #: `Linguonnx/m2m100_418M_<pair>-onnx` Hub card's "Selecting the
+    #: `OpenVoiceOS-Model-Exports/m2m100_418M_<pair>-onnx` Hub card's "Selecting the
     #: language" section.
     "m2m100_418M_bam_fr_rel_news_ft": {"pair": ["bam", "fr"], "native_codes": {"bm": "sw"}, "notes": "M2M100-418M fine-tune, Bambara -> French."},
     "m2m100_418M_bbj_fr_rel_news_ft": {"pair": ["bbj", "fr"], "native_codes": {"bbj": "sw"}, "notes": "M2M100-418M fine-tune, Ghomala -> French."},
