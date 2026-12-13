@@ -659,5 +659,5 @@ def test_no_registry_id_uses_the_old_hub_org():
     index = Path(model_manager.__file__).parent / "model_index"
     old = [(path.name, s) for path in sorted(index.glob("*.json"))
            for s in _strings(json.loads(path.read_text(encoding="utf-8")))
-           if s.startswith("Linguonnx/")]
+           if s.startswith("Linguonnx/") or "huggingface.co/Linguonnx/" in s]
     assert old == []

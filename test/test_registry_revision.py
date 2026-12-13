@@ -92,3 +92,27 @@ def test_offline_check_fails_when_a_revision_is_missing(tmp_path, monkeypatch):
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     monkeypatch.setattr(tables, "INDEX_DIR", index)
     assert write.main(["--check", "--offline"]) == 1
+
+
+def test_sync_ignores_speech_repos_in_the_org(monkeypatch):
+    org = "OpenVoiceOS-Model-Exports/"
+    listing = [
+        {"id": org + "stt_x_quartznet15x5_onnx",
+         "tags": ["onnx", "automatic-speech-recognition"]},
+        {"id": org + "opus-mt-xx-yy-onnx", "tags": ["onnx", "translation"]},
+    ]
+    monkeypatch.setattr(hub, "_get", lambda path, retries=4: json.dumps(listing).encode())
+    fetched = []
+
+    def detail(repo_id):
+        fetched.append(repo_id)
+        return {"sha": "ab" * 20, "siblings": [
+            {"rfilename": name} for name in
+            ("model.onnx", "config.json", "tokenizer.json")]}
+
+    monkeypatch.setattr(hub, "repo_detail", detail)
+    monkeypatch.setattr(card_parse, "classify", lambda files, config: None)
+    _, lid, _, card_languages = write.build()
+    assert fetched == [org + "opus-mt-xx-yy-onnx"]
+    assert list(card_languages) == [org + "opus-mt-xx-yy-onnx"]
+    assert lid == {}
