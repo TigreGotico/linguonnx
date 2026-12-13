@@ -356,7 +356,7 @@ class Translator:
         already drives routing (``max_model_mb``), it is stable, and it is
         known *before* the model is loaded - which is what a budget needs.
 
-        It is a proxy, and a generous one. Peak RSS is larger than the
+        It is a proxy, and an underestimate. Peak RSS is larger than the
         declared size, and the ratio is higher for a small model: a fixed
         per-process cost - ONNX Runtime and its arenas - dominates a small
         model and is noise for a large one.
