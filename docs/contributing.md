@@ -3,7 +3,11 @@
 
 A model enters the registry when its repo exists in the `OpenVoiceOS-Model-Exports`
 HuggingFace org and the registry generator reads it. Nobody writes a registry
-entry by hand.
+entry by hand. The org also holds speech and voice exports, so the generator
+reads only the repos whose model card carries one of the Hub tags `translation`,
+`language-identification` or `dialect-identification` (for example through
+`pipeline_tag: translation`). A repo without one of these tags does not enter
+the registry, and `--check` does not report it.
 
 ```bash
 python scripts/sync_registry.py --help
