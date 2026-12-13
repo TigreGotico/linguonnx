@@ -283,6 +283,12 @@ A hop into or out of a pivot counts as a specialist hop only when the
 specialist's language is an endpoint of the route. `de -> pt` does not pivot
 through Catalan because Projecte AINA owns Catalan.
 
+Catalan is a pivot only when no route without a Catalan pivot has the same
+number of hops or one hop more, with no more flagged hops. A Catalan pivot is
+dropped from the candidates otherwise, so `mwl -> de` does not use the AINA
+models. `ca -> en` and `en -> ca` keep them, and Catalan stays the pivot when
+it is the only route.
+
 This is a **default policy, not a wall** - consistent with the rest of this
 module's design (see "Choosing the path yourself" below). For a specialist
 that is not in `OUTRANKS_DEDICATED`, it only breaks a tie between routes that
