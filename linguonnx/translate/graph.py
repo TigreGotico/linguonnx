@@ -564,6 +564,24 @@ def _has_clean_route(routes: Sequence[Route]) -> bool:
     return any(not route.n_flagged_hops for route in routes)
 
 
+def _drop_avoidable_catalan_pivots(routes: List[Route]) -> List[Route]:
+    """Drop a route that pivots through Catalan when another route avoids it.
+
+    The Catalan models are specialists for Catalan pairs, so they are no
+    general pivot. A route stays when no route without a Catalan pivot has as
+    many hops, or one hop more, and no more flagged hops.
+    """
+    def uses_catalan(route: Route) -> bool:
+        return "ca" in route.pivots
+
+    others = [r for r in routes if not uses_catalan(r)]
+    return [r for r in routes
+            if not uses_catalan(r)
+            or not any(o.n_hops <= r.n_hops + 1
+                       and o.n_flagged_hops <= r.n_flagged_hops
+                       for o in others)]
+
+
 def _route_key(route: Route, prefer: str) -> tuple:
     """Score a route. Lower sorts first. The policy reorders the tuple only.
 
@@ -1159,7 +1177,7 @@ class TranslationGraph:
                 routes.append(Route(src, tgt, hops, prefer=prefer,
                                     max_hops=max_hops, pivot_rank=pivot_rank,
                                     pivot_basis=self.pivot_ranking))
-        return routes
+        return _drop_avoidable_catalan_pivots(routes)
 
     # -- public API -------------------------------------------------------
 
