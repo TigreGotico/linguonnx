@@ -293,11 +293,12 @@ Whichever limit binds first evicts. `loaded_mb` sums the registry's declared
 climbs as a model is used and does not fall when it stops being used, and you
 cannot evict against a number that moves under you.
 
-Declared size is a *proxy*. Measured on this library's own models, peak RSS
-runs **1.84x to 3.7x** the declared size, and the multiplier moves inversely
-with size — 78 MB becomes 288 MB (3.7x), 1207 MB becomes 2161 MB (1.84x) —
-because a fixed per-process cost dominates a small model and is noise for a
-large one.
+Declared size is a *proxy*. Peak RSS is larger than the declared size, and
+the ratio is higher for a small model, because a fixed per-process cost
+dominates a small model and is noise for a large one. The sizing formula below
+uses a planning factor of **2** for that ratio. The factor is a choice that
+leaves room, not a measurement. Measure RSS on the target host before you
+shrink it.
 
 A model larger than the whole budget still loads. Refusing it would delete a
 language rather than shrink a cache, and the models covering the long tail are
@@ -313,26 +314,17 @@ it frees nothing while that thread runs.
 So the honest formula for peak resident memory is:
 
 ```
-peak RSS  ~=  ~86 MB baseline
-            + 1.84 x ( max_loaded_mb + concurrency x largest declared size in flight )
+peak RSS  ~=  2 x ( max_loaded_mb + concurrency x largest declared size in flight )
 ```
 
-Two things about that formula are easy to get wrong, so they are spelled out:
-
-* **The per-model multiplier already contains the per-process overhead**, so
-  overhead is *not* a separate term. Adding it again double-counts. Measured:
-  1207 MB declared becomes 2161 MB absolute, a delta of 2075 MB over a
-  baseline of about 86 MB.
-* **The multiplier is 1.84x**, measured across this library's models. It is
-  higher for small models (78 MB becomes 288 MB) because the fixed cost
-  dominates them, but sizing must use the figure for the *large* models,
-  since those are what set the peak.
+The factor of 2 already contains the per-process overhead, so overhead is
+*not* a separate term. Adding it again double-counts.
 
 The `concurrency x largest` term dominates, and concurrency is set by your web
 server, not by this library. `ovos-translate-server` declares its endpoints as
-synchronous `def`, so Starlette runs them on its default threadpool of
-**40 threads**. Forty concurrent requests for forty different language pairs
-will make forty models resident, whatever `model_cache_size` and
+synchronous `def`, so Starlette runs them on its default threadpool. Many
+concurrent requests for different language pairs will make that many models
+resident, whatever `model_cache_size` and
 `max_loaded_mb` say.
 
 Bound that term with `max_concurrent_translations`. Requests over the limit
@@ -346,9 +338,9 @@ The default graph contains **MADLAD-400-3B: 4945 MB declared, Apache-2.0,
 int8**. It is permissively licensed, so it is *not* excluded by
 `include_noncommercial=False`, and it covers the long tail of languages, so
 routing reaches for it exactly when nothing smaller can serve a pair. One
-MADLAD in flight measures **9081 MB**. On a 12 GiB (12288 MB) host that leaves
-about 3.0 GiB, and a *second* concurrent MADLAD needs 18.3 GB total, so the
-box OOMs on the second concurrent request.
+MADLAD in flight needs 2 x 4945 = **9890 MB**. On a 12 GiB (12288 MB) host
+that leaves about 2.3 GiB, and a *second* concurrent MADLAD needs 19780 MB in
+total, so the box OOMs on the second concurrent request.
 
 That gives two supportable configurations, and concurrency alone is not enough
 for either:
@@ -357,8 +349,8 @@ for either:
 
 | Setting | Value | Why |
 |---|---|---|
-| `max_concurrent_translations` | **1** | `86 + 1.84 x 4945` = 9185 MB; ~3.0 GiB spare |
-| `max_loaded_mb` | 500 | `86 + 1.84 x (500 + 4945)` = 10105 MB, still inside |
+| `max_concurrent_translations` | **1** | `2 x 4945` = 9890 MB; ~2.3 GiB spare |
+| `max_loaded_mb` | 500 | `2 x (500 + 4945)` = 10890 MB, still inside |
 | container `mem_limit` | 12 GiB | the backstop; keep it |
 
 Serving one request at a time is a real cost. If that is unacceptable, use B.
@@ -372,11 +364,11 @@ loaded**, at routing time.
 | Setting | Value | Why |
 |---|---|---|
 | `max_model_mb` | 1300 | drops MADLAD; largest reachable is ~1207 MB |
-| `max_concurrent_translations` | 4 | `86 + 1.84 x (1500 + 4 x 1207)` = 11730 MB |
+| `max_concurrent_translations` | 3 | `2 x (1500 + 3 x 1207)` = 10242 MB |
 | `max_loaded_mb` | 1500 | retained set |
 | container `mem_limit` | 12 GiB | the backstop; keep it |
 
-Drop to `max_concurrent_translations=2` for a comfortable 7.1 GiB if the host
+Drop to `max_concurrent_translations=2` for a comfortable 7.6 GiB (7828 MB) if the host
 does anything else at all.
 
 ```python
@@ -421,7 +413,7 @@ and which are stale, so "someone published a model and forgot the registry"
 shows up as a failing check instead of a silent gap. Re-running the generator
 on an unchanged Hub produces a byte-identical file.
 
-It needs a network and a full 280-repo crawl, so no workflow runs it. It is a
+It needs a network and a full crawl of the export organisation's repos, so no workflow runs it. It is a
 command a maintainer runs, not a gate CI applies. Everything that *can* be
 checked offline against the committed registry is a test in
 `test/test_registry_sync.py`, and those do run in CI.

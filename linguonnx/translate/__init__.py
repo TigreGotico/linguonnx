@@ -356,11 +356,10 @@ class Translator:
         already drives routing (``max_model_mb``), it is stable, and it is
         known *before* the model is loaded - which is what a budget needs.
 
-        It is a proxy, and a generous one. Measured on this library's own
-        models, peak RSS runs **1.84x to 3.7x** the declared size, and the
-        multiplier moves *inversely* with size: 78 MB -> 288 MB is 3.7x,
-        1207 MB -> 2161 MB is 1.84x. A fixed per-process cost - ONNX Runtime
-        and its arenas - dominates a small model and is noise for a large one.
+        It is a proxy, and a generous one. Peak RSS is larger than the
+        declared size, and the ratio is higher for a small model: a fixed
+        per-process cost - ONNX Runtime and its arenas - dominates a small
+        model and is noise for a large one.
 
         This counts what the **cache retains**, which is bounded by
         ``max_loaded_mb`` at all times. It is not process RSS and does not
