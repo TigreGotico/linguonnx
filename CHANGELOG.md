@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0a4](https://github.com/TigreGotico/linguonnx/tree/1.7.0a4) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a3...1.7.0a4)
+
+**Merged pull requests:**
+
+- ci: add a scheduled live registry check [\#331](https://github.com/TigreGotico/linguonnx/pull/331) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.0a3](https://github.com/TigreGotico/linguonnx/tree/1.7.0a3) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a2...1.7.0a3)
@@ -400,10 +408,6 @@
 ## [0.26.9a1](https://github.com/TigreGotico/linguonnx/tree/0.26.9a1) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a5...0.26.9a1)
-
-**Merged pull requests:**
-
-- fix\(routing\): route Latin American Spanish regions to es-419 [\#217](https://github.com/TigreGotico/linguonnx/pull/217) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.8a5](https://github.com/TigreGotico/linguonnx/tree/0.26.8a5) (2026-11-29)
 
