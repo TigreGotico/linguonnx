@@ -462,6 +462,9 @@ class Route:
     #: differs from that of ``tgt`` (`es-CO` served as `es`), else ``None``.
     #: `en-US` on an `en` node is exact, because `en` maximizes to `en-Latn-US`.
     requested_tgt: Optional[str] = None
+    #: The standard form of the requested source when its maximized form
+    #: differs from that of ``src`` (`pt-PT` read as `pt`), else ``None``.
+    requested_src: Optional[str] = None
     #: The model that would keep the dropped region and the option that
     #: admits it, or ``""`` when no such model exists.
     regional_hint: str = ""
@@ -555,6 +558,8 @@ class Route:
                       f"nothing under it covers this pair")
         if self.requested_tgt is not None:
             waived += f", requested {self.requested_tgt}"
+        if self.requested_src is not None:
+            waived += f", requested source {self.requested_src}"
         return (f"[{self.src}->{self.tgt}, {self.n_hops} hop(s), "
                 f"prefer={self.prefer}{waived}] {chain}")
 
@@ -1222,7 +1227,7 @@ class TranslationGraph:
                 continue
             seen.add(sig)
             route = self._convert_input(route, raw_src, index)
-            out.append(self._note_request(route, raw_tgt, tgt, index))
+            out.append(self._note_request(route, raw_src, raw_tgt, tgt, index))
             if len(out) >= limit:
                 break
         return out
@@ -1274,19 +1279,22 @@ class TranslationGraph:
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
         best = self._convert_input(best, raw_src, index)
-        return self._note_request(best, raw_tgt, tgt, index)
+        return self._note_request(best, raw_src, raw_tgt, tgt, index)
 
     def _same_language_message(self, lang: str) -> str:
         return f"source and target are the same language ({lang!r}); nothing to translate"
 
-    def _note_request(self, route: Route, raw_tgt: str, node: str,
-                      index: _Index) -> Route:
-        """Set :attr:`Route.requested_tgt` when ``route.tgt`` says less than
-        the caller asked for.
+    def _note_request(self, route: Route, raw_src: str, raw_tgt: str,
+                      node: str, index: _Index) -> Route:
+        """Set :attr:`Route.requested_src` and :attr:`Route.requested_tgt`
+        when ``route.src`` or ``route.tgt`` says less than the caller asked for.
 
         ``node`` is the graph node of the request;
         when the route ends elsewhere, the hint names the model for ``node``.
         """
+        requested_src = _exact(raw_src)
+        if maximize(requested_src) != maximize(route.src):
+            route = replace(route, requested_src=requested_src)
         requested = _exact(raw_tgt)
         if requested == route.tgt or maximize(requested) == maximize(route.tgt):
             return route

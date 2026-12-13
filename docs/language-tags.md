@@ -38,8 +38,14 @@ A route says when its target is less specific than the request.
 `Route.tgt` drops a region or a script of it, and `None` when the route
 serves the target exactly.
 
-A target is exact when `linguatag.maximize` gives the same tag for the
-request and for the node. `en` maximizes to `en-Latn-US`, so `en-US` on the
+`Route.requested_src` is the same for the source: it holds the standard form
+of the requested source when `Route.src` drops a region or a script of it,
+and `None` when the route reads the source exactly. `route("pt-PT", "en")`
+gives `src` `pt` and `requested_src` `pt-PT`. A model or converter written for
+the source variety, such as `sr-Latn`, gives `None`.
+
+A target or source is exact when `linguatag.maximize` gives the same tag for
+the request and for the node. `en` maximizes to `en-Latn-US`, so `en-US` on the
 `en` node is exact and `en-GB` is not. `pt` maximizes to `pt-Latn-BR`, so
 `pt-BR` on the `pt` node is exact.
 
