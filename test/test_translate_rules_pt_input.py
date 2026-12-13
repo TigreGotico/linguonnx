@@ -21,7 +21,7 @@ CONVERTER = "desacordo-pt-PT"
 TRANSLATORS = [("mwl", "pt2mirandese", pt2mirandese),
                ("ext-PT-x-barranco", "pt2barranquenho", pt2barranquenho)]
 TARGETS = [(tgt, model) for tgt, model, _ in TRANSLATORS]
-BRAZILIAN = "Perdi o ônibus e o celular."
+BRAZILIAN = "Comprei um sorvete no banheiro."
 #: European sentences from benchmarks/pt_variant/results.tsv (class PT).
 EUROPEAN = ["Perdemos o autocarro esta manhã.", "O comboio parte ao meio-dia.",
             "O meu telemóvel está sem bateria.", "O frigorífico está vazio.",
