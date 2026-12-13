@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0a1](https://github.com/TigreGotico/linguonnx/tree/1.7.0a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.6.1a1...1.7.0a1)
+
+**Merged pull requests:**
+
+- feat: report the requested source tag on a Route [\#325](https://github.com/TigreGotico/linguonnx/pull/325) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.6.1a1](https://github.com/TigreGotico/linguonnx/tree/1.6.1a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.6.0a5...1.6.1a1)
@@ -400,10 +408,6 @@
 ## [0.26.8a3](https://github.com/TigreGotico/linguonnx/tree/0.26.8a3) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a2...0.26.8a3)
-
-**Merged pull requests:**
-
-- docs\(routing\): chrF for 11 more Indic pairs behind OUTRANKS\_DEDICATED [\#209](https://github.com/TigreGotico/linguonnx/pull/209) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.8a2](https://github.com/TigreGotico/linguonnx/tree/0.26.8a2) (2026-11-28)
 
