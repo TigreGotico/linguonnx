@@ -108,7 +108,20 @@ def test_openlid_detects_real_samples(openlid, text, expected):
 
 def test_lid176_uses_the_hierarchical_softmax_path(lid176):
     assert lid176.loss == "hs"
-    assert lid176._hs_combiner is not None
+    combiner = lid176._hs_combiner
+    assert type(combiner).__name__ == "HSCombiner"
+    assert len(combiner.paths) == lid176.num_labels == 176
+
+    # The detector's probabilities are the combiner's output, not the raw
+    # per-node sigmoids the graph emits.
+    text = "Hello, how are you today?"
+    (raw,) = lid176._session.run(
+        [lid176._output_name], {lid176._input_name: lid176._featurizer(text)})
+    probs = lid176._probs(text)
+    assert probs.shape == (176,)
+    assert raw.sum() > 10          # independent sigmoids, not a distribution
+    assert probs.sum() == pytest.approx(1.0, abs=1e-6)
+    assert probs == pytest.approx(combiner(raw))
 
 
 def test_lid176_probabilities_are_a_distribution(lid176):
