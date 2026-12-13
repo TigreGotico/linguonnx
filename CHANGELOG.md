@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0a5](https://github.com/TigreGotico/linguonnx/tree/1.6.0a5) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.6.0a4...1.6.0a5)
+
+**Merged pull requests:**
+
+- docs: tie every number on docs/detect.md to a file and a test [\#322](https://github.com/TigreGotico/linguonnx/pull/322) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.6.0a4](https://github.com/TigreGotico/linguonnx/tree/1.6.0a4) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.6.0a3...1.6.0a4)
@@ -400,10 +408,6 @@
 ## [0.26.8a1](https://github.com/TigreGotico/linguonnx/tree/0.26.8a1) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.7a1...0.26.8a1)
-
-**Merged pull requests:**
-
-- fix: a measured specialist outranks a dedicated model [\#204](https://github.com/TigreGotico/linguonnx/pull/204) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.7a1](https://github.com/TigreGotico/linguonnx/tree/0.26.7a1) (2026-11-28)
 
