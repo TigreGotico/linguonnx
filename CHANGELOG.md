@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0a2](https://github.com/TigreGotico/linguonnx/tree/1.7.0a2) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a1...1.7.0a2)
+
+**Merged pull requests:**
+
+- test: use a Brazilian sentence that pt2mirandese still reads apart [\#328](https://github.com/TigreGotico/linguonnx/pull/328) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.0a1](https://github.com/TigreGotico/linguonnx/tree/1.7.0a1) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.6.1a1...1.7.0a1)
@@ -400,10 +408,6 @@
 ## [0.26.8a4](https://github.com/TigreGotico/linguonnx/tree/0.26.8a4) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a3...0.26.8a4)
-
-**Merged pull requests:**
-
-- chore: load the models from the Linguonnx Hugging Face org [\#211](https://github.com/TigreGotico/linguonnx/pull/211) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.8a3](https://github.com/TigreGotico/linguonnx/tree/0.26.8a3) (2026-11-28)
 
