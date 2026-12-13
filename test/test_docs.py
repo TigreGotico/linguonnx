@@ -74,7 +74,8 @@ def test_detect_model_table_equals_the_registry():
     lid = list_models(kind="lid")
     rows = table_rows(page("detect.md"), r"`[^`]+`")
     shown = [r for r in rows if len(r) == 6]
-    assert len(shown) == 10
+    assert {r[0].strip("`") for r in shown} == set(lid)
+    assert len(shown) == len(lid)
     for model_id, file, size, labels, precision, licence in shown:
         entry = lid[model_id.strip("`")]
         mb = entry["size_mb"]

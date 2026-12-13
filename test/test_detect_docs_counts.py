@@ -71,5 +71,5 @@ def test_a_200000_character_word_costs_800000_features_and_820_mb():
     gather_mb = len(ids) * config["dim"] * 4 / 1e6
     assert round(len(ids), -4) == 800_000
     assert round(gather_mb, -1) == 820
-    assert f"about {800_000:,} feature ids" in DOC
-    assert f"At {config['dim']} floats each, the embedding gather is about 820 MB" in DOC
+    assert f"about {800_000:,} feature ids with GlotLID. At" in DOC
+    assert f"{config['dim']} floats each, the embedding gather is about 820 MB" in DOC

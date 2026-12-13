@@ -29,6 +29,8 @@ when you need the exact variety and script the classifier chose.
 | `glotlid` | `glotlid.onnx` | 1.68 GB | 2102 | fp32 | Apache-2.0 |
 | `lid176-int8` | `lid176.int8.onnx` | 33 MB | 176 | int8 | CC-BY-SA-3.0 |
 | `lid176` | `lid176.onnx` | 131 MB | 176 | fp32 | CC-BY-SA-3.0 |
+| `lid218e-int8` | `lid218e.int8.onnx` | 295 MB | 218 | int8 | CC-BY-NC-4.0 |
+| `lid218e` | `lid218e.onnx` | 1.18 GB | 218 | fp32 | CC-BY-NC-4.0 |
 | `openlid-int8` | `openlid.int8.onnx` | 310 MB | 201 | int8 | GPL-3.0 |
 | `openlid` | `openlid.onnx` | 1.23 GB | 201 | fp32 | GPL-3.0 |
 | `openlid-v2-int8` | `openlid-v2.int8.onnx` | 305 MB | 200 | int8 | GPL-3.0 |
@@ -235,7 +237,7 @@ this export — the same behaviour is present in the original fastText models.
 Detection is cheap per character but not free: feature hashing is a
 pure-Python loop that holds the GIL, and every token expands into character
 n-grams that the ONNX graph then gathers embeddings for. A 200,000-character
-string produces about 800,000 feature ids. At 256 floats each, the embedding
+string produces about 800,000 feature ids with GlotLID. At 256 floats each, the embedding
 gather is about 820 MB of transient allocation. Behind an HTTP handler, one such request slows every
 other request in the process.
 
