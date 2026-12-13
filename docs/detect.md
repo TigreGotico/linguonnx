@@ -29,6 +29,8 @@ when you need the exact variety and script the classifier chose.
 | `glotlid` | `glotlid.onnx` | 1.68 GB | 2102 | fp32 | Apache-2.0 |
 | `lid176-int8` | `lid176.int8.onnx` | 33 MB | 176 | int8 | CC-BY-SA-3.0 |
 | `lid176` | `lid176.onnx` | 131 MB | 176 | fp32 | CC-BY-SA-3.0 |
+| `lid218e-int8` | `lid218e.int8.onnx` | 295 MB | 218 | int8 | CC-BY-NC-4.0 |
+| `lid218e` | `lid218e.onnx` | 1.18 GB | 218 | fp32 | CC-BY-NC-4.0 |
 | `openlid-int8` | `openlid.int8.onnx` | 310 MB | 201 | int8 | GPL-3.0 |
 | `openlid` | `openlid.onnx` | 1.23 GB | 201 | fp32 | GPL-3.0 |
 | `openlid-v2-int8` | `openlid-v2.int8.onnx` | 305 MB | 200 | int8 | GPL-3.0 |
@@ -64,19 +66,17 @@ probability. The original PyTorch model does the same.
 
 ### Precision
 
-int8 is the default because it is almost free. GlotLID's HuggingFace repo
-reports identical top-1 decisions against the fp32 graph on a 78-sample
-multilingual set, and the same holds for OpenLID. `lid176.int8.onnx` does lose
-a little — 96.6% top-1 agreement with fastText against 100% for fp32 on the
-publisher's 59-language set — which is what you would expect from quantising a
-16-dimension model that was already small. Use `lid176` fp32 when 131 MB is
+int8 is the default because the file is a quarter of the size of the fp32 one:
+425 MB against 1.68 GB for GlotLID. Quantising a model can change its top-1
+decision on some inputs, and a small model such as lid.176, with 16
+dimensions, has the least room for it. Use `lid176` fp32 when 131 MB is
 affordable.
 
-AfroLID was measured against the original PyTorch model on 112 FLORES-200
-devtest sentences in 14 African languages. The fp32 graph gives the same
-top-5 labels on all 112, with probabilities within 1e-6. The int8 graph keeps
-the top-1 label on 111. The one change is a near tie on a Lingala sentence,
-where fp32 says Swahili at 0.59 and int8 says Lingala at 0.51.
+AfroLID was compared with the original PyTorch model on 28 FLORES-200 devtest
+sentences in 14 African languages, committed as
+`test/data/afrolid_flores_reference.json`. The fp32 graph gives the same top-5
+labels on all 28, with probabilities within 1e-3. The int8 graph keeps the
+top-1 label on all 28.
 
 ## How a fastText model becomes an ONNX graph
 
@@ -237,8 +237,8 @@ this export — the same behaviour is present in the original fastText models.
 Detection is cheap per character but not free: feature hashing is a
 pure-Python loop that holds the GIL, and every token expands into character
 n-grams that the ONNX graph then gathers embeddings for. A 200,000-character
-string produces around 800,000 feature ids and close to a gigabyte of
-transient allocation. Behind an HTTP handler, one such request slows every
+string produces about 800,000 feature ids with GlotLID. At 256 floats each, the embedding
+gather is about 820 MB of transient allocation. Behind an HTTP handler, one such request slows every
 other request in the process.
 
 Two bounds apply, and both **raise** rather than truncate. A truncated

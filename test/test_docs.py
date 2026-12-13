@@ -68,6 +68,52 @@ def test_detect_table():
         assert rows[0][3] == f"{case['confidence']:.2f}", case["input"]
 
 
+def test_detect_model_table_equals_the_registry():
+    from linguonnx.model_manager import list_models
+
+    lid = list_models(kind="lid")
+    rows = table_rows(page("detect.md"), r"`[^`]+`")
+    shown = [r for r in rows if len(r) == 6]
+    assert {r[0].strip("`") for r in shown} == set(lid)
+    assert len(shown) == len(lid)
+    for model_id, file, size, labels, precision, licence in shown:
+        entry = lid[model_id.strip("`")]
+        mb = entry["size_mb"]
+        assert file == f"`{entry['onnx_file']}`", model_id
+        assert size == (f"{mb / 1000:.2f} GB" if mb >= 1000 else f"{mb} MB"), model_id
+        assert labels == str(entry["num_labels"]), model_id
+        assert precision == entry["precision"], model_id
+        assert licence == entry["license"], model_id
+
+
+def test_detect_prose_numbers_equal_the_registry_and_the_code():
+    from linguonnx.limits import MAX_DETECT_CHARS, MAX_LINE_TOKENS
+    from linguonnx.model_manager import list_models
+
+    lid = list_models(kind="lid")
+    text = " ".join(page("detect.md").split())
+    glot, glot_fp32 = lid["glotlid-int8"], lid["glotlid"]
+    assert f"has {glot['num_labels']} language-script labels" in text
+    assert f"{lid['lid176']['num_labels']} languages and only {lid['lid176-int8']['size_mb']} MB in int8" in text
+    assert f"cover {lid['openlid-int8']['num_labels']} and {lid['openlid-v2-int8']['num_labels']} curated" in text
+    assert f"{glot['size_mb']} MB against {glot_fp32['size_mb'] / 1000:.2f} GB for GlotLID" in text
+    assert round(glot_fp32["size_mb"] / glot["size_mb"]) == 4
+    assert f"Use `lid176` fp32 when {lid['lid176']['size_mb']} MB is affordable" in text
+    assert f"{glot['num_labels']} labels yield" in text
+    assert f"| characters per call | {MAX_DETECT_CHARS:,} |" in text
+    assert f"| whitespace tokens per call | {MAX_LINE_TOKENS:,} |" in text
+    assert f"MAX_LINE_SIZE" in text and MAX_LINE_TOKENS == 1024
+
+
+def test_detect_afrolid_comparison_counts_equal_the_reference_file():
+    rows = json.loads((ROOT / "test/data/afrolid_flores_reference.json").read_text(encoding="utf-8"))["rows"]
+    languages = {row["flores"] for row in rows}
+    text = " ".join(page("detect.md").split())
+    assert f"on {len(rows)} FLORES-200 devtest sentences in {len(languages)} African languages" in text
+    assert f"on all {len(rows)}, with probabilities within 1e-3" in text
+    assert f"label on all {len(rows)}." in text
+
+
 def test_index_figure_alt_text():
     assert f'alt="{plot_budgets.alt(plot_budgets.budgets())}"' in page("index.md")
 
