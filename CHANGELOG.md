@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0a3](https://github.com/TigreGotico/linguonnx/tree/1.7.0a3) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a2...1.7.0a3)
+
+**Merged pull requests:**
+
+- docs: source every number on models.md from the registry or a benchmark file [\#327](https://github.com/TigreGotico/linguonnx/pull/327) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.0a2](https://github.com/TigreGotico/linguonnx/tree/1.7.0a2) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a1...1.7.0a2)
@@ -400,10 +408,6 @@
 ## [0.26.8a5](https://github.com/TigreGotico/linguonnx/tree/0.26.8a5) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.8a4...0.26.8a5)
-
-**Merged pull requests:**
-
-- test: classify node shadowing pairs and drop the xfail [\#213](https://github.com/TigreGotico/linguonnx/pull/213) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.8a4](https://github.com/TigreGotico/linguonnx/tree/0.26.8a4) (2026-11-28)
 
