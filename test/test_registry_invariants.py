@@ -576,7 +576,7 @@ def test_masakhane_reused_tokens_are_declared_in_native_codes(model_id):
     that the file, once fetched, contains a token for the language the entry
     claims to serve. These ten fine-tunes all keep the unmodified base
     M2M100 vocabulary and reuse an existing token as a stand-in (the
-    ``Linguonnx/m2m100_418M_bam_fr_rel_news_ft-onnx`` card: `"src_lang is
+    ``OpenVoiceOS-Model-Exports/m2m100_418M_bam_fr_rel_news_ft-onnx`` card: `"src_lang is
     'sw', which is *not* the ISO code of Bambara"`); the registry has to
     record that reuse as a ``native_codes`` override, or every call raises.
     """
@@ -640,3 +640,24 @@ def test_the_card_cache_holds_only_cited_repos():
              for entry in model_manager.list_models(kind=kind).values() if "hf_repo" in entry}
     extra = sorted(set(CARD_LANGUAGES) - cited)
     assert not extra, f"{len(extra)} repo(s) that the registry does not cite: {extra[:5]}"
+
+
+def _strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            yield key
+            yield from _strings(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from _strings(item)
+
+
+def test_no_registry_id_uses_the_old_hub_org():
+    """The models live in OpenVoiceOS-Model-Exports; the old org only redirects."""
+    index = Path(model_manager.__file__).parent / "model_index"
+    old = [(path.name, s) for path in sorted(index.glob("*.json"))
+           for s in _strings(json.loads(path.read_text(encoding="utf-8")))
+           if s.startswith("Linguonnx/") or "huggingface.co/Linguonnx/" in s]
+    assert old == []

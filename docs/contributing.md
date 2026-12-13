@@ -1,9 +1,13 @@
 # Contributing
 <!-- agent-hint: how to add a model to the registry, what `scripts/sync_registry.py --check` does, and the tests to run. Source: scripts/sync_registry.py and AGENTS.md. Verify: `python scripts/sync_registry.py --help`. -->
 
-A model enters the registry when its repo exists in the `Linguonnx`
+A model enters the registry when its repo exists in the `OpenVoiceOS-Model-Exports`
 HuggingFace org and the registry generator reads it. Nobody writes a registry
-entry by hand.
+entry by hand. The org also holds speech and voice exports, so the generator
+reads only the repos whose model card carries one of the Hub tags `translation`,
+`language-identification` or `dialect-identification` (for example through
+`pipeline_tag: translation`). A repo without one of these tags does not enter
+the registry, and `--check` does not report it.
 
 ```bash
 python scripts/sync_registry.py --help
@@ -17,7 +21,7 @@ the Hub.
 
 1. Export the model to ONNX. `scripts/export/` holds the quantisation scripts
    and the IndicTrans2 export recipe.
-2. Publish it as a repo in the `Linguonnx` org. The card or its YAML front
+2. Publish it as a repo in the `OpenVoiceOS-Model-Exports` org. The card or its YAML front
    matter must state the licence. The generator skips a repo whose licence it
    cannot read.
 3. Run `python scripts/sync_registry.py`. It crawls the org and rewrites

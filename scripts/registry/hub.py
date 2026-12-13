@@ -61,8 +61,16 @@ def _get_json(path: str):
     return json.loads(_get(path))
 
 
+#: The org also holds speech, TTS and G2P exports. Every text-translation and
+#: language-identification repo carries one of these Hub tags; no other family does.
+TEXT_MODEL_TAGS = frozenset(
+    {"translation", "language-identification", "dialect-identification"})
+
+
 def list_repos() -> List[dict]:
-    return _get_json(f"{HF_API}?author={AUTHOR}&limit=1000")
+    """The org's translation and language-identification repos."""
+    repos = _get_json(f"{HF_API}?author={AUTHOR}&limit=1000")
+    return [repo for repo in repos if TEXT_MODEL_TAGS & set(repo.get("tags", ()))]
 
 
 #: repo id -> commit sha to read it at. Filled by ``--check`` from the

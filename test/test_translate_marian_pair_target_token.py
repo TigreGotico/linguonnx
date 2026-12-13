@@ -5,7 +5,7 @@ recorded no `>>xxx<<` target token. Its vocabulary carries five: `>>ara<<`,
 `>>ara_Latn<<`, `>>arq<<`, `>>arq_Latn<<` and `>>arz<<`. Without one the model
 is not told which variety to write, and it does not fail - it answers.
 
-Measured on `Linguonnx/opus-mt-en-ar-onnx`, int8:
+Measured on `OpenVoiceOS-Model-Exports/opus-mt-en-ar-onnx`, int8:
 
     no token    "cancel the alarm" -> "هذا"          ("this")
     no token    "tell me a joke"   -> "تُخبرُني a يَمْزحُ"  (a gloss, English "a" left in)
@@ -54,7 +54,7 @@ def test_the_generator_picks_the_measured_token(monkeypatch, repo, tgt):
     monkeypatch.setattr(hub, "raw_file",
                         lambda repo_id, path: json.dumps(vocab))
     assert card_parse._pair_target_token(
-        f"Linguonnx/{repo}-onnx", ["vocab.json"], tgt) == expected
+        f"OpenVoiceOS-Model-Exports/{repo}-onnx", ["vocab.json"], tgt) == expected
 
 
 def test_an_export_without_a_vocab_gets_no_token():

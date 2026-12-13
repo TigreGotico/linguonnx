@@ -66,7 +66,7 @@ def test_translate_entry_is_complete(model_id):
                 "precision"):
         assert key in entry, f"{model_id} is missing {key!r}"
     assert entry["model_id"] == model_id
-    assert entry["hf_repo"].startswith("Linguonnx/")
+    assert entry["hf_repo"].startswith("OpenVoiceOS-Model-Exports/")
     assert entry["arch"] in (
         "marian", "m2m100", "nllb", "madlad", "t5-prefix", "indictrans2",
         "opennmt-bpe",
@@ -947,7 +947,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
     #: and a field nobody has taught the generator about yet.
     CURATED = {
         "model_id": "demo-mt",
-        "hf_repo": "Linguonnx/demo-mt-onnx",
+        "hf_repo": "OpenVoiceOS-Model-Exports/demo-mt-onnx",
         "arch": "marian",
         "license": "Apache-2.0",
         "license_tier": "permissive",
@@ -976,7 +976,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
     #: generator's own default one-liner where the caveat lives.
     GENERATED = {
         "model_id": "demo-mt",
-        "hf_repo": "Linguonnx/demo-mt-onnx",
+        "hf_repo": "OpenVoiceOS-Model-Exports/demo-mt-onnx",
         "arch": "marian",
         "license": "Apache-2.0",
         "license_tier": "permissive",
@@ -992,7 +992,7 @@ class TestASyncCannotDestroyCuratedRegistryData:
         "notes": "Demo group model.",
     }
 
-    LID = {"lid-demo": {"model_id": "lid-demo", "hf_repo": "Linguonnx/x",
+    LID = {"lid-demo": {"model_id": "lid-demo", "hf_repo": "OpenVoiceOS-Model-Exports/x",
                         "onnx_file": "model.onnx", "engine": "fasttext-onnx",
                         "loss": "softmax", "num_labels": 3, "size_mb": 1,
                         "precision": "fp32", "license": "MIT",
@@ -1420,7 +1420,7 @@ class TestARuleBasedEntrySurvivesAResync:
     """
 
     CRAWLED = {"demo-mt": {
-        "model_id": "demo-mt", "hf_repo": "Linguonnx/demo-mt-onnx",
+        "model_id": "demo-mt", "hf_repo": "OpenVoiceOS-Model-Exports/demo-mt-onnx",
         "arch": "marian", "license": "Apache-2.0",
         "license_tier": "permissive", "precision": "fp32", "size_mb": 300,
         "graphs": {"encoder": "encoder_model.onnx"},
@@ -1480,7 +1480,7 @@ class TestARuleBasedEntrySurvivesAResync:
 class TestFastTextLidExternalData:
     """A fastText export whose graph keeps its weights in ``<graph>_data``."""
 
-    # Sizes of Linguonnx/lid218e-onnx on the Hub.
+    # Sizes of OpenVoiceOS-Model-Exports/lid218e-onnx on the Hub.
     FILES = {"lid218e.onnx": 474, "lid218e.onnx_data": 1_173_665_792,
              "lid218e.int8.onnx": 293_417_764, "lid218e_hash.py": 4_785,
              "vocab.txt": 1_370_564, "labels.json": 4_578, "config.json": 123}
@@ -1492,7 +1492,7 @@ class TestFastTextLidExternalData:
         detail = {"cardData": {"license": "cc-by-nc-4.0"},
                   "siblings": [{"rfilename": f, "size": n}
                                for f, n in self.FILES.items()]}
-        entries = card_parse.lid_entries("Linguonnx/lid218e-onnx", detail, "")
+        entries = card_parse.lid_entries("OpenVoiceOS-Model-Exports/lid218e-onnx", detail, "")
         fp32, int8 = entries["lid218e"], entries["lid218e-int8"]
         # (474 + 1173665792 + 1370564 + 4578 + 123) / 1e6 = 1175.04
         assert fp32["size_mb"] == 1175
@@ -1523,7 +1523,7 @@ class TestTransformerLidEntries:
                   "siblings": [{"rfilename": f, "size": n}
                                for f, n in self.FILES.items()]}
         assert card_parse.classify(card_parse._files_of(detail)) == "lid"
-        return card_parse.lid_entries(f"Linguonnx/{name}-onnx", detail, "")
+        return card_parse.lid_entries(f"OpenVoiceOS-Model-Exports/{name}-onnx", detail, "")
 
     def test_both_precisions_are_registered_for_the_transformer_engine(
             self, sync, monkeypatch):

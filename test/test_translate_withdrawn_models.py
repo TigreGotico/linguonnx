@@ -30,7 +30,7 @@ def test_english_to_japanese_goes_to_a_model_that_translates():
 
 def test_the_sync_refuses_a_withdrawn_repo():
     with pytest.raises(tables.SkipRepo) as refused:
-        card_parse.translate_entries("Linguonnx/opus-mt-en-jap-onnx", {}, "")
+        card_parse.translate_entries("OpenVoiceOS-Model-Exports/opus-mt-en-jap-onnx", {}, "")
     assert str(refused.value) == tables.WITHDRAWN["opus-mt-en-jap"]
 
 
@@ -38,4 +38,4 @@ def test_every_withdrawn_repo_is_recorded_with_its_reason():
     skipped = json.loads(
         (ROOT / "linguonnx" / "model_index" / "skipped.json").read_text("utf-8"))
     for model_id, reason in tables.WITHDRAWN.items():
-        assert skipped[f"Linguonnx/{model_id}-onnx"] == reason
+        assert skipped[f"OpenVoiceOS-Model-Exports/{model_id}-onnx"] == reason

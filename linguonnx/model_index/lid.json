@@ -1,7 +1,7 @@
 {
   "afrolid_1.5": {
     "engine": "transformer-onnx",
-    "hf_repo": "Linguonnx/afrolid_1.5-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/afrolid_1.5-onnx",
     "license": "Apache-2.0",
     "model_id": "afrolid_1.5",
     "notes": "AfroLID v1.5 (UBC-NLP), an XLM-R classifier over 517 African languages; its ISO 639-3 labels are reported as BCP-47 tags. Upstream behaviour, reproduced with the unmodified PyTorch checkpoint: short Yoruba sentences can come out as Wolof or Fula with a top-1 probability under 0.4 (1 of 8 FLORES-200 devtest Yoruba sentences, 'O ko ago ilekun WiFi, O wi.'). Longer Yoruba is classified yor with or without tone marks. Text in a language outside the 517 still gets an African label, at times with a probability over 0.9 (English, French, Portuguese and Chinese FLORES-200 sentences); the model's nan_lang label did not fire for any of them.",
@@ -17,7 +17,7 @@
   },
   "afrolid_1.5-int8": {
     "engine": "transformer-onnx",
-    "hf_repo": "Linguonnx/afrolid_1.5-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/afrolid_1.5-onnx",
     "license": "Apache-2.0",
     "model_id": "afrolid_1.5-int8",
     "notes": "AfroLID v1.5 (UBC-NLP), an XLM-R classifier over 517 African languages; its ISO 639-3 labels are reported as BCP-47 tags. Upstream behaviour, reproduced with the unmodified PyTorch checkpoint: short Yoruba sentences can come out as Wolof or Fula with a top-1 probability under 0.4 (1 of 8 FLORES-200 devtest Yoruba sentences, 'O ko ago ilekun WiFi, O wi.'). Longer Yoruba is classified yor with or without tone marks. Text in a language outside the 517 still gets an African label, at times with a probability over 0.9 (English, French, Portuguese and Chinese FLORES-200 sentences); the model's nan_lang label did not fire for any of them.",
@@ -33,7 +33,7 @@
   },
   "glotlid": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/glotlid-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/glotlid-onnx",
     "license": "Apache-2.0",
     "loss": "softmax",
     "model_id": "glotlid",
@@ -50,7 +50,7 @@
   },
   "glotlid-int8": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/glotlid-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/glotlid-onnx",
     "license": "Apache-2.0",
     "loss": "softmax",
     "model_id": "glotlid-int8",
@@ -67,7 +67,7 @@
   },
   "lid176": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/lid176-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/lid176-onnx",
     "license": "CC-BY-SA-3.0",
     "loss": "hs",
     "model_id": "lid176",
@@ -85,7 +85,7 @@
   },
   "lid176-int8": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/lid176-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/lid176-onnx",
     "license": "CC-BY-SA-3.0",
     "loss": "hs",
     "model_id": "lid176-int8",
@@ -106,7 +106,7 @@
     "extra_files": [
       "lid218e.onnx_data"
     ],
-    "hf_repo": "Linguonnx/lid218e-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/lid218e-onnx",
     "license": "CC-BY-NC-4.0",
     "loss": "softmax",
     "model_id": "lid218e",
@@ -123,7 +123,7 @@
   },
   "lid218e-int8": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/lid218e-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/lid218e-onnx",
     "license": "CC-BY-NC-4.0",
     "loss": "softmax",
     "model_id": "lid218e-int8",
@@ -140,7 +140,7 @@
   },
   "openlid": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/openlid-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/openlid-onnx",
     "license": "GPL-3.0",
     "loss": "softmax",
     "model_id": "openlid",
@@ -157,7 +157,7 @@
   },
   "openlid-int8": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/openlid-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/openlid-onnx",
     "license": "GPL-3.0",
     "loss": "softmax",
     "model_id": "openlid-int8",
@@ -174,7 +174,7 @@
   },
   "openlid-v2": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/openlid-v2-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/openlid-v2-onnx",
     "license": "GPL-3.0",
     "loss": "softmax",
     "model_id": "openlid-v2",
@@ -191,7 +191,7 @@
   },
   "openlid-v2-int8": {
     "engine": "fasttext-onnx",
-    "hf_repo": "Linguonnx/openlid-v2-onnx",
+    "hf_repo": "OpenVoiceOS-Model-Exports/openlid-v2-onnx",
     "license": "GPL-3.0",
     "loss": "softmax",
     "model_id": "openlid-v2-int8",
