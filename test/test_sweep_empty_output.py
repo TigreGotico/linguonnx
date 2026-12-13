@@ -73,5 +73,5 @@ def test_unknown_source_language_is_skipped_not_substituted(sweep, monkeypatch):
 def test_known_source_language_is_not_skipped(sweep):
     """Sanity check: a language that IS in SAMPLES must not be reported as
     skipped by _sample_for (guards against the fixture itself being wrong)."""
-    assert sweep._sample_for("en") is not None
+    assert sweep._sample_for("en") == "The library opens at nine in the morning."
     assert sweep._sample_for("zzz-not-a-real-language") is None

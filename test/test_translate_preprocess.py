@@ -34,6 +34,33 @@ class TestPipelineRegistry:
     def test_every_registered_architecture_has_a_pipeline(self, arch):
         assert isinstance(pipeline_for(arch), Pipeline)
 
+    @pytest.mark.parametrize("arch,class_name", [
+        ("marian", "MarianPipeline"),
+        ("m2m100", "SpmLangTokenPipeline"),
+        ("nllb", "SpmLangTokenPipeline"),
+        ("madlad", "MadladPipeline"),
+        ("indictrans2", "IndicTrans2Pipeline"),
+        ("opennmt-bpe", "OpenNmtBpePipeline"),
+        ("t5-prefix", "T5TextPrefixPipeline"),
+        ("causal-lm", "PromptPipeline"),
+    ])
+    def test_each_architecture_maps_to_its_own_pipeline(self, arch,
+                                                        class_name):
+        assert type(pipeline_for(arch)).__name__ == class_name
+
+    def test_madlad_and_t5_prefix_differ_in_what_they_demand(self):
+        """MADLAD needs a target token; the T5 prefix pipeline needs a
+        registered instruction. Each refuses the other's missing input with
+        its own message."""
+        class _Model:
+            model_id = "stub"
+            entry = {}
+
+        with pytest.raises(ValueError, match="MADLAD"):
+            pipeline_for("madlad").encode(_Model, "x", "en", "pt")
+        with pytest.raises(ValueError, match="instruction"):
+            pipeline_for("t5-prefix").encode(_Model, "x", "en", "pt")
+
     def test_an_unknown_architecture_raises_and_lists_what_is_known(self):
         with pytest.raises(ValueError) as err:
             pipeline_for("no-such-arch")

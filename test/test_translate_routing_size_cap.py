@@ -86,7 +86,7 @@ class TestTheWaiverNeverDiscardsAnOperatorsBudget:
     def test_an_env_budget_survives_a_pinned_model(self, monkeypatch, variable):
         self._operator_sets(monkeypatch, variable, "500")
         translator = load_translator(model=self.OVERSIZED)
-        assert translator.graph.max_model_mb is not None, \
+        assert translator.graph.max_model_mb == 500, \
             f"{variable} was discarded: the graph runs with no budget at all"
         assert [c.model_id for c in translator.graph.oversized_capabilities] \
             == [self.OVERSIZED]
@@ -102,7 +102,7 @@ class TestTheWaiverNeverDiscardsAnOperatorsBudget:
                if int(entry["size_mb"]) > 4000]
         assert len(big) > 5, "the registry no longer has a big-model tail to test"
         translator = load_translator(models=big)
-        assert translator.graph.max_model_mb is not None
+        assert translator.graph.max_model_mb == 500
         # Every model named is over the budget, so the graph routes nothing.
         # Before the fix it routed all of them - 136 GB under a 500 MB budget.
         assert translator.graph.languages == frozenset(), (
