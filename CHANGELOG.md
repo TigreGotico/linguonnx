@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.1a1](https://github.com/TigreGotico/linguonnx/tree/1.7.1a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a6...1.7.1a1)
+
+**Merged pull requests:**
+
+- fix: name the missing rules extra when a pt-PT request drops the variety [\#337](https://github.com/TigreGotico/linguonnx/pull/337) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.0a6](https://github.com/TigreGotico/linguonnx/tree/1.7.0a6) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a5...1.7.0a6)
