@@ -130,9 +130,9 @@ def test_the_converter_changes_the_spelling():
 
 
 def test_the_steps_run_in_the_order_words_spelling_grammar():
-    line = "O usuário havia comido o contato."
+    line = "Ele havia comido perto da tela do contato."
     expected = convert_grammar(
         convert(convert_vocabulary(line, "pt-BR", "pt-PT"), "ao1990-br", "ao1990-pt"),
         "pt-BR", "pt-PT")
     assert load_translator().translate(line, "pt", "pt-PT") == expected
-    assert expected.startswith("O utilizador tinha comido o contacto")
+    assert expected.startswith("Ele tinha comido perto do ecrã do contacto")
