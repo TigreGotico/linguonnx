@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4a1](https://github.com/TigreGotico/linguonnx/tree/1.7.4a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.3a1...1.7.4a1)
+
+**Merged pull requests:**
+
+- fix: route the macrolanguage no like its default member nb [\#343](https://github.com/TigreGotico/linguonnx/pull/343) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.3a1](https://github.com/TigreGotico/linguonnx/tree/1.7.3a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.2a1...1.7.3a1)
@@ -400,10 +408,6 @@
 ## [0.26.10a5](https://github.com/TigreGotico/linguonnx/tree/0.26.10a5) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a4...0.26.10a5)
-
-**Merged pull requests:**
-
-- fix: the Marian label pob is the pt-BR region, not a language [\#232](https://github.com/TigreGotico/linguonnx/pull/232) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.10a4](https://github.com/TigreGotico/linguonnx/tree/0.26.10a4) (2026-12-03)
 
