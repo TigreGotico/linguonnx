@@ -21,7 +21,7 @@ GALICIAN = ["Bo día", "Bo día, como estás?", "Bo día, o meu nome é Miro",
 def routing(base=False):
     """The routing counts. ``base=True`` counts as on an install with no
     extra: each entry that names an ``extra`` cannot run."""
-    graph_module = importlib.import_module("linguonnx.translate.graph")
+    graph_module = importlib.import_module("linguonnx.translate._capability")
     real = graph_module.entry_runnability
     if base:
         graph_module.entry_runnability = lambda entry: (
