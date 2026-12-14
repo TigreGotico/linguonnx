@@ -624,17 +624,20 @@ None of these three models gives European Portuguese. `nllb-600M-int8` and the
 fp32 twins `opus-mt-en-pt` and `nos-coda_iacobus-en-pt` are not measured.
 
 With the `rules` extra installed, a `pt-PT` request gets one more hop: the
-entry `desacordo-pt-PT` runs `desacordo_ortografico.convert_vocabulary` on the
-output of the model. It changes the Brazilian words that its cited table holds
-and keeps the grammar. With desacordo_ortografico 1.0.1a1 and tugalex 3.10.2a3
-it changes 9 of the 30 saved `pt-PT` outputs: European markers go from 10 to
-19, and Brazilian markers from 14 to 5
+entry `desacordo-pt-PT` runs three `desacordo_ortografico` steps on the
+output of the model: `convert_vocabulary` changes the Brazilian words that its
+cited table holds, `convert` changes the spelling (contato to contacto), and
+`convert_grammar` changes *haver* with a participle to *ter* and *estar* with
+a gerund to *estar a* with an infinitive. With
+desacordo_ortografico 1.1.0a1 and tugalex 3.10.2a3 it changes 14 of the 30
+saved `pt-PT` outputs: European markers go from 10 to 24, and Brazilian
+markers from 14 to 0
 ([`converter.json`](../benchmarks/pt_variant/converter.json), written by
 `benchmarks/pt_variant_converter.py`). The pair table is in tugalex, so a newer
-tugalex converts more words. "estou comendo" stays.
+tugalex converts more words. The clitic stays before the infinitive ("deve se registar").
 
 The converter keeps `{slots}`, web addresses, e-mail addresses and a
-capitalised name. Its known limits, with desacordo_ortografico 1.0.1a1 and tugalex 3.10.2a3:
+capitalised name. Its known limits, with desacordo_ortografico 1.1.0a1 and tugalex 3.10.2a3:
 
 - It chooses the sense of a word from cue words in the sentence: a painter's
   "tela" stays, and the "tela" of a phone becomes "ecrã". A sentence with no

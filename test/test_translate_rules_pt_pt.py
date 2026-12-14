@@ -7,7 +7,7 @@ extra, which the ``test`` extra pulls in.
 import sys
 
 import pytest
-from desacordo_ortografico import convert_vocabulary
+from desacordo_ortografico import convert, convert_grammar, convert_vocabulary
 
 from linguonnx.model_manager import list_models
 from linguonnx.translate import load_translator
@@ -106,3 +106,43 @@ def test_without_the_package_pt_pt_routes_as_before(without_package):
 def test_without_the_package_a_pinned_model_names_the_extra(without_package):
     with pytest.raises(NoRouteError, match=r"linguonnx\[rules\]"):
         load_translator(model=MODEL).translate(LINES[0], model=MODEL)
+
+
+# desacordo_ortografico docs/grammar.md: convert_grammar("Ele havia sido avisado.",
+# "pt-BR", "pt-PT") == 'Ele tinha sido avisado.'; the same rule gives tinha for havia.
+def test_the_converter_changes_the_grammar_after_the_words():
+    translator = load_translator()
+    assert translator.translate("Ele havia sido avisado.", "pt", "pt-PT") \
+        == "Ele tinha sido avisado."
+    assert translator.translate("Ele havia comido.", "pt", "pt-PT") == "Ele tinha comido."
+
+
+def test_the_converter_still_changes_the_words():
+    assert load_translator().translate("O usuário abriu a tela.", "pt", "pt-PT") \
+        == "O utilizador abriu o ecrã."
+
+
+def test_the_converter_changes_the_spelling():
+    """Live output of desacordo_ortografico.convert(..., "ao1990-br", "ao1990-pt")."""
+    assert load_translator().translate(
+        "Entraremos em contato com o gerente amanhã.", "pt", "pt-PT") \
+        == "Entraremos em contacto com o gerente amanhã."
+
+
+def test_the_steps_run_in_the_order_words_spelling_grammar():
+    line = "Ele havia comido perto da tela do contato."
+    expected = convert_grammar(
+        convert(convert_vocabulary(line, "pt-BR", "pt-PT"), "ao1990-br", "ao1990-pt"),
+        "pt-BR", "pt-PT")
+    assert load_translator().translate(line, "pt", "pt-PT") == expected
+    assert expected.startswith("Ele tinha comido perto do ecrã do contacto")
+
+
+def test_the_registry_lists_the_steps_words_spelling_grammar():
+    entry = list_models(kind="translate")["desacordo-pt-PT"]
+    steps = [entry] + entry["then"]
+    assert [(s["callable"], s["callable_args"]) for s in steps] == [
+        ("desacordo_ortografico:convert_vocabulary", {"source": "pt-BR", "target": "pt-PT"}),
+        ("desacordo_ortografico:convert", {"source": "ao1990-br", "target": "ao1990-pt"}),
+        ("desacordo_ortografico:convert_grammar", {"source": "pt-BR", "target": "pt-PT"}),
+    ]

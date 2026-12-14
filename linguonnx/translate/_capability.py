@@ -128,14 +128,15 @@ def entry_runnability(entry: Dict) -> Tuple[bool, Optional[str]]:
     if entry.get("runnable") is False:
         return False, entry.get("unrunnable_reason") or "the registry marks it unrunnable"
     if entry.get("callable"):
-        module = entry["callable"].partition(":")[0]
-        try:
-            missing = importlib.util.find_spec(module) is None
-        except ModuleNotFoundError:
-            missing = True
-        if missing:
-            return False, (f"the {module!r} package is not installed; "
-                           f"install linguonnx[{entry['extra']}]")
+        for step in [entry] + entry.get("then", []):
+            module = step["callable"].partition(":")[0]
+            try:
+                missing = importlib.util.find_spec(module) is None
+            except ModuleNotFoundError:
+                missing = True
+            if missing:
+                return False, (f"the {module!r} package is not installed; "
+                               f"install linguonnx[{entry['extra']}]")
     if entry.get("extra"):
         missing = missing_extra_packages(entry["extra"])
         if missing:

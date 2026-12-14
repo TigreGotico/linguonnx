@@ -849,15 +849,23 @@ RULE_BASED_MODELS: Dict[str, Dict] = {
         "pair": ["pt", "pt-PT"],
         "callable": "desacordo_ortografico:convert_vocabulary",
         "callable_args": {"source": "pt-BR", "target": "pt-PT"},
+        "then": [
+            {"callable": "desacordo_ortografico:convert",
+             "callable_args": {"source": "ao1990-br", "target": "ao1990-pt"}},
+            {"callable": "desacordo_ortografico:convert_grammar",
+             "callable_args": {"source": "pt-BR", "target": "pt-PT"}},
+        ],
         "extra": "rules",
         "license": "Apache-2.0",
         "license_tier": "permissive",
         "size_mb": 0,
-        "notes": ("Word converter from Brazilian to European Portuguese "
+        "notes": ("Converter from Brazilian to European Portuguese "
                   "(TigreGotico/desacordo_ortografico). It runs after a "
-                  "model that writes mixed or Brazilian Portuguese, changes "
-                  "the words that its cited pair table holds and keeps the "
-                  "grammar. It has no reverse direction here."),
+                  "model that writes mixed or Brazilian Portuguese. It "
+                  "changes the words that its cited pair table holds, then "
+                  "the spelling (contato to contacto), then the grammar "
+                  "(haver + participle to ter). It has no reverse "
+                  "direction here."),
     },
     "desacordo-pt-BR": {
         "model_id": "desacordo-pt-BR",
@@ -1000,7 +1008,7 @@ GENERATED_KEYS: FrozenSet[str] = frozenset({
     "directions",
     # rule-based translators (`RULE_BASED_MODELS`), and architectures that
     # need an optional extra (`ARCH_EXTRAS`)
-    "callable", "callable_args", "extra", "source_variety",
+    "callable", "callable_args", "then", "extra", "source_variety",
     # LID
     "engine", "loss", "num_labels", "onnx_file",
     # emitted together whenever `arch in UNRUNNABLE_ARCHS`, and consumed as a
