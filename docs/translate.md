@@ -105,7 +105,7 @@ Greedy and beam search are both implemented over the raw graphs.
 from linguonnx.translate import GenerationConfig
 
 tx = load_translator(generation=GenerationConfig(num_beams=4, max_new_tokens=128))   # the defaults
-tx.translate("bom dia", src="pt", tgt="en", num_beams=1)   # greedy, ~4x faster
+tx.translate("bom dia", src="pt", tgt="en", num_beams=1)   # greedy; speed.md gives the time per beam count
 ```
 
 `GenerationConfig` holds the decode settings:
