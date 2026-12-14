@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import (LanguageTagError, language_scope,  # noqa: F401
+from linguatag import (LanguageTagError, default_member, language_scope,  # noqa: F401
                        likely_script, maximize, parent, parse_tag,
                        standardize_lang)
 
@@ -1113,11 +1113,34 @@ class TranslationGraph(_ExplainMixin):
                 f"{self._why_not(src, tgt, max_hops, prefer, index, fallback=fallback)}"
                 f"{self._barred_hint(src, tgt)}"
                 f"{self._related_hint(src, tgt)}")
+        found, waived = self._prefer_default_member(
+            src, tgt, found, waived, max_hops, prefer, index, fallback)
         best = min(found, key=lambda r: _route_key(r, prefer))
         if waived is not None:
             best = replace(best, waived_size_cap=waived)
         best = self._convert_input(best, raw_src, index)
         return self._note_request(best, raw_src, raw_tgt, tgt, index)
+
+    def _prefer_default_member(self, src: str, tgt: str, found: List[Route],
+                               waived: Optional[int], max_hops: int, prefer: str,
+                               index: _Index, fallback: bool
+                               ) -> Tuple[List[Route], Optional[int]]:
+        """Serve a macrolanguage endpoint (`no`) with the models of its default
+        member (`nb`), unless that needs more hops than the macrolanguage's own."""
+        member_src = default_member(src) or src
+        member_tgt = default_member(tgt) or tgt
+        if (member_src, member_tgt) == (src, tgt) \
+                or member_src not in self._addressable \
+                or member_tgt not in self._addressable \
+                or member_src == member_tgt:
+            return found, waived
+        member_found, member_waived = self._search_endpoints(
+            member_src, member_tgt, max_hops, prefer, short_circuit=True,
+            index=index, fallback=fallback)
+        if member_found and (not found or min(r.n_hops for r in member_found)
+                             <= min(r.n_hops for r in found)):
+            return member_found, member_waived
+        return found, waived
 
     def _same_language_message(self, lang: str) -> str:
         return f"source and target are the same language ({lang!r}); nothing to translate"
@@ -1134,6 +1157,8 @@ class TranslationGraph(_ExplainMixin):
         if maximize(requested_src) != maximize(route.src):
             route = replace(route, requested_src=requested_src)
         requested = _exact(raw_tgt)
+        if default_member(requested) == route.tgt:
+            return route
         if requested == route.tgt or maximize(requested) == maximize(route.tgt):
             return route
         hint = ""

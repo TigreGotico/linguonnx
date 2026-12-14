@@ -25,6 +25,8 @@ from contextlib import contextmanager
 from typing import (Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple,
                     Union)
 
+from linguatag import default_member, maximize
+
 from linguonnx.limits import operator_budget_is_set
 from linguonnx import model_manager
 from linguonnx.model_manager import list_models
@@ -608,8 +610,17 @@ class Translator:
         if token:
             return token
         template = entry.get("target_token_template")
-        if template and region in entry["native_codes"]:
-            return template.format(code=entry["native_codes"][region])
+        if template:
+            language, _, subtag = region.partition("-")
+            candidates = [region]
+            # A region that is the language's own (`nn-NO`) is the bare
+            # language. `pt-PT` and `es-CO` are other varieties: no token.
+            if subtag and str(maximize(language)).endswith("-" + subtag):
+                candidates.append(language)
+            candidates.append(default_member(candidates[-1]))
+            for candidate in candidates:
+                if candidate in entry["native_codes"]:
+                    return template.format(code=entry["native_codes"][candidate])
         return entry.get("target_token")
 
     def _pinned_route(self, model_id: str, src: Optional[str],

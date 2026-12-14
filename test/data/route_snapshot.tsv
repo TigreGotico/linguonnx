@@ -93,12 +93,12 @@ pt	es-CO	default	1	pt>es opus-mt-itc-itc-int8 None 165MB	es-CO
 pt	es-CO	unlimited	1	pt>es-419 madlad400-3b-mt-es_419-int8 None 4945MB	es-CO
 pt	ext-PT-x-barranco	default	2	pt>pt-PT desacordo-pt-PT None 0MB ; pt>ext-PT-x-barranco pt2barranquenho None 0MB	
 pt	ext-PT-x-barranco	unlimited	2	pt>pt-PT desacordo-pt-PT None 0MB ; pt>ext-PT-x-barranco pt2barranquenho None 0MB	
-pt	fr-FR	default	1	pt>fr opus-mt-itc-itc-int8 None 165MB	
-pt	fr-FR	unlimited	1	pt>fr opus-mt-itc-itc-int8 None 165MB	
+pt	fr-FR	default	1	pt>fr opus-mt-itc-itc-int8 >>fra<< 165MB	
+pt	fr-FR	unlimited	1	pt>fr opus-mt-itc-itc-int8 >>fra<< 165MB	
 pt	hi-IN	default	1	pt>hi m2m100-418M-int8 None 1207MB	
 pt	hi-IN	unlimited	1	pt>hi m2m100-418M-int8 None 1207MB	
-pt	it-IT	default	1	pt>it opus-mt-itc-itc-int8 None 165MB	
-pt	it-IT	unlimited	1	pt>it opus-mt-itc-itc-int8 None 165MB	
+pt	it-IT	default	1	pt>it opus-mt-itc-itc-int8 >>ita<< 165MB	
+pt	it-IT	unlimited	1	pt>it opus-mt-itc-itc-int8 >>ita<< 165MB	
 pt	kab	default	0	NoRouteError: no route from 'pt' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them	
 pt	kab	unlimited	0	NoRouteError: no route from 'pt' to 'kab' within 2 hop(s) -- excluded non-commercial model(s) cover this pair: nllb-600M, nllb-600M-int8; pass include_noncommercial=True to use them	
 pt	mwl	default	2	pt>pt-PT desacordo-pt-PT None 0MB ; pt>mwl pt2mirandese None 0MB	
