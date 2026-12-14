@@ -324,6 +324,9 @@ class TranslationModel:
     def rules(self) -> Callable[[str], str]:
         """The line translator a ``rules`` entry names in its ``callable``.
 
+        The entry's optional ``then`` list holds further ``callable`` steps,
+        each applied to the output of the one before.
+
         A caller who pins the model with ``model=`` skips the router's
         runnability check, so the same check runs here and the error names the
         extra to install instead of a bare ``ModuleNotFoundError``.
@@ -334,10 +337,19 @@ class TranslationModel:
                 raise NoRouteError(
                     f"{self.model_id} covers this pair but cannot be run: "
                     f"{reason}")
-            module, _, function = self.entry["callable"].partition(":")
-            self._rules = functools.partial(
-                getattr(importlib.import_module(module), function),
-                **self.entry.get("callable_args", {}))
+            steps = [self.entry] + self.entry.get("then", [])
+            functions = [
+                functools.partial(
+                    getattr(importlib.import_module(module), function),
+                    **step.get("callable_args", {}))
+                for step in steps
+                for module, _, function in [step["callable"].partition(":")]]
+
+            def run(line: str) -> str:
+                for function in functions:
+                    line = function(line)
+                return line
+            self._rules = run
         return self._rules
 
     @property

@@ -1,10 +1,11 @@
 """What does the pt-BR -> pt-PT word converter change in saved pt-PT output?
 
 Usage: python benchmarks/pt_variant_converter.py benchmarks/pt_variant   (from the repo root)
-Reads results.tsv (the opus-mt-en-pt output of pt_variant.py), runs
-desacordo_ortografico.convert_vocabulary on each pt-PT row and writes
-converter.tsv and converter.json. No model runs. The pair table of the converter
-is in tugalex, so the result follows the installed versions; the JSON names them.
+Reads results.tsv (the opus-mt-en-pt output of pt_variant.py), runs the three
+steps of the desacordo-pt-PT registry entry (convert_vocabulary, convert,
+convert_grammar) on each pt-PT row and writes converter.tsv and converter.json.
+No model runs. The pair table of the converter is in tugalex, so the result
+follows the installed versions; the JSON names them.
 """
 import csv
 import json
@@ -13,7 +14,7 @@ from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
 
-from desacordo_ortografico import convert_vocabulary
+from desacordo_ortografico import convert, convert_grammar, convert_vocabulary
 
 sys.path.insert(0, str(Path(__file__).parent))
 from pt_variant import CASES, classify
@@ -27,6 +28,8 @@ def main(out_dir):
     before, after, out = Counter(), Counter(), []
     for r in rows:
         converted = convert_vocabulary(r["output"], "pt-BR", "pt-PT")
+        converted = convert(converted, "ao1990-br", "ao1990-pt")
+        converted = convert_grammar(converted, "pt-BR", "pt-PT")
         was, now = (classify(text, *cases[r["english"]]) for text in (r["output"], converted))
         before[was] += 1
         after[now] += 1
