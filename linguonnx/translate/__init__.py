@@ -25,6 +25,7 @@ from contextlib import contextmanager
 from typing import (Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple,
                     Union)
 
+from linguonnx.translate._tags import MACRO_DEFAULT_MEMBER
 from linguonnx.limits import operator_budget_is_set
 from linguonnx import model_manager
 from linguonnx.model_manager import list_models
@@ -608,6 +609,8 @@ class Translator:
         if token:
             return token
         template = entry.get("target_token_template")
+        if template and region not in entry["native_codes"]:
+            region = MACRO_DEFAULT_MEMBER.get(region, region)
         if template and region in entry["native_codes"]:
             return template.format(code=entry["native_codes"][region])
         return entry.get("target_token")
