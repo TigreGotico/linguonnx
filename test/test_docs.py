@@ -189,7 +189,7 @@ def test_the_pt_pt_converter_numbers_on_the_pages_are_those_of_the_result_file()
     sentence = (f"With desacordo_ortografico {result['desacordo_ortografico']} and tugalex {result['tugalex']} it "
                 f"changes {result['changed']} of the {result['sentences']} saved `pt-PT` outputs: European markers "
                 f"go from {result['before']['PT']} to {result['after']['PT']}, and Brazilian markers from "
-                f"{result['before']['BR']} to {result['after']['BR']}")
+                f"{result['before']['BR']} to {result['after'].get('BR', 0)}")
     assert sentence in page("models.md").replace("\n", " ")
     assert (f"from {result['before']['PT']} to {result['after']['PT']} of {result['sentences']}"
             in page("translate.md").replace("\n", " "))
@@ -203,4 +203,4 @@ def test_a_fresh_converter_run_does_not_make_a_saved_output_more_brazilian(tmp_p
     shutil.copy(ROOT / "benchmarks/pt_variant/results.tsv", tmp_path)
     fresh = pt_variant_converter.main(tmp_path)
     assert fresh["sentences"] == 30 and fresh["before"] == {"BR": 14, "PT": 10, "neither": 6}
-    assert fresh["after"]["BR"] < fresh["before"]["BR"] and fresh["after"]["PT"] > fresh["before"]["PT"]
+    assert fresh["after"].get("BR", 0) < fresh["before"]["BR"] and fresh["after"]["PT"] > fresh["before"]["PT"]

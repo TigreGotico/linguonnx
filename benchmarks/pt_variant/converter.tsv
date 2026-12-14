@@ -5,7 +5,7 @@ id	output	converted	class	converted_class
 4	Tomei café da manhã às sete.	Tomei pequeno-almoço às sete.	BR	PT
 5	O usuário deve inserir uma senha.	O utilizador deve inserir uma senha.	BR	PT
 6	A tela é muito brilhante.	O ecrã é muito brilhante.	BR	PT
-7	Estou comendo uma maçã.	Estou comendo uma maçã.	BR	BR
+7	Estou comendo uma maçã.	Estou a comer uma maçã.	BR	PT
 8	O frigorífico está vazio.	O frigorífico está vazio.	PT	PT
 9	Ela comprou um sorvete.	Ela comprou um gelado.	BR	PT
 10	Por favor, salve o arquivo.	Por favor, salve o ficheiro.	BR	PT
@@ -15,7 +15,7 @@ id	output	converted	class	converted_class
 14	Você deve se registrar antes de sexta-feira.	Você deve se registar antes de sexta-feira.	BR	PT
 15	Entraremos em contato com o gerente amanhã.	Entraremos em contacto com o gerente amanhã.	BR	PT
 16	Estou a beber café.	Estou a beber café.	PT	PT
-17	Ele está lendo um livro.	Ele está lendo um livro.	BR	BR
+17	Ele está lendo um livro.	Ele está a ler um livro.	BR	PT
 18	O sanduíche é delicioso.	O sanduíche é delicioso.	neither	neither
 19	Caminhamos ao longo da calçada.	Caminhamos ao longo da calçada.	neither	neither
 20	O camião está a bloquear a estrada.	O camião está a bloquear a estrada.	PT	PT
@@ -27,5 +27,5 @@ id	output	converted	class	converted_class
 26	Eu quebrei a taça.	Eu quebrei a taça.	neither	neither
 27	Ele usa ténis.	Ele usa ténis.	PT	PT
 28	A passagem de pedestres é nova.	A passagem de pedestres é nova.	neither	neither
-29	Estou trabalhando hoje.	Estou trabalhando hoje.	BR	BR
+29	Estou trabalhando hoje.	Estou a trabalhar hoje.	BR	PT
 30	Ele está à minha espera.	Ele está à minha espera.	PT	PT

@@ -231,8 +231,9 @@ The `rules` extra adds a converter for words, spelling and grammar as the last h
 t.route("en", "pt-PT").model_ids  # ('opus-mt-en-pt-int8', 'desacordo-pt-PT')
 ```
 
-It raises the European markers of that measurement from 10 to 21 of 30. It
-changes *haver* with a participle to *ter*. See [models.md](models.md#two-things-the-script-refuses-to-guess) for the
+It raises the European markers of that measurement from 10 to 24 of 30. It
+changes *haver* with a participle to *ter*, and *estar* with a gerund to
+*estar a* with an infinitive. See [models.md](models.md#two-things-the-script-refuses-to-guess) for the
 numbers. The converter is not a translation hop: the router finds the best
 route to `pt` under `max_hops` and adds the converter after it. Without the
 extra, the request gets that route alone.

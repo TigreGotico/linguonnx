@@ -136,3 +136,13 @@ def test_the_steps_run_in_the_order_words_spelling_grammar():
         "pt-BR", "pt-PT")
     assert load_translator().translate(line, "pt", "pt-PT") == expected
     assert expected.startswith("Ele tinha comido perto do ecrã do contacto")
+
+
+def test_the_registry_lists_the_steps_words_spelling_grammar():
+    entry = list_models(kind="translate")["desacordo-pt-PT"]
+    steps = [entry] + entry["then"]
+    assert [(s["callable"], s["callable_args"]) for s in steps] == [
+        ("desacordo_ortografico:convert_vocabulary", {"source": "pt-BR", "target": "pt-PT"}),
+        ("desacordo_ortografico:convert", {"source": "ao1990-br", "target": "ao1990-pt"}),
+        ("desacordo_ortografico:convert_grammar", {"source": "pt-BR", "target": "pt-PT"}),
+    ]
