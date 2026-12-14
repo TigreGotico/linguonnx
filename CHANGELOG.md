@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.2a1](https://github.com/TigreGotico/linguonnx/tree/1.7.2a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.1a1...1.7.2a1)
+
+**Merged pull requests:**
+
+- fix: run spelling and grammar steps after the pt-PT word converter [\#339](https://github.com/TigreGotico/linguonnx/pull/339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.1a1](https://github.com/TigreGotico/linguonnx/tree/1.7.1a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a6...1.7.1a1)
@@ -400,10 +408,6 @@
 ## [0.26.10a3](https://github.com/TigreGotico/linguonnx/tree/0.26.10a3) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a2...0.26.10a3)
-
-**Merged pull requests:**
-
-- docs: measured pt-BR and pt-PT output of the English to Portuguese model [\#227](https://github.com/TigreGotico/linguonnx/pull/227) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.10a2](https://github.com/TigreGotico/linguonnx/tree/0.26.10a2) (2026-12-02)
 
