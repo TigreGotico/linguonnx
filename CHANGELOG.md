@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.3a1](https://github.com/TigreGotico/linguonnx/tree/1.7.3a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.2a1...1.7.3a1)
+
+**Merged pull requests:**
+
+- fix: pin desacordo\_ortografico 1.2.0a1 for pt-PT clitics and agreement [\#341](https://github.com/TigreGotico/linguonnx/pull/341) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.2a1](https://github.com/TigreGotico/linguonnx/tree/1.7.2a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.1a1...1.7.2a1)
@@ -400,10 +408,6 @@
 ## [0.26.10a4](https://github.com/TigreGotico/linguonnx/tree/0.26.10a4) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a3...0.26.10a4)
-
-**Merged pull requests:**
-
-- test: a routing snapshot for the leader languages [\#229](https://github.com/TigreGotico/linguonnx/pull/229) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.10a3](https://github.com/TigreGotico/linguonnx/tree/0.26.10a3) (2026-12-02)
 
