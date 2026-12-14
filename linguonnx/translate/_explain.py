@@ -32,19 +32,21 @@ class _ExplainMixin:
             cap = min(oversized, key=lambda c: (c.size_mb, c.model_id))
             return (f"{cap.model_id} ({cap.size_mb} MB) writes {node}, above "
                     f"the {index.max_model_mb} MB size cap; pass max_model_mb=None")
-        hint = (self._excluded_hint(src, node)
+        return (self._excluded_hint(src, node)
                 + self._uncached_hint(src, node)).removeprefix(" -- ")
-        return hint
 
     def _missing_converter_hint(self, variety: str) -> str:
         """Name the converter into ``variety`` that only a missing extra keeps
         out of the route."""
         language = variety.split("-")[0]
+        caps = [cap for cap in self.unrunnable_capabilities
+                if cap.arch == "rules" and cap.pair == (language, variety)]
+        if not caps:
+            return ""
         entries = list_models(kind="translate")
-        for cap in self.unrunnable_capabilities:
+        for cap in caps:
             entry = entries.get(cap.model_id, {})
-            if (cap.arch == "rules" and cap.pair == (language, variety)
-                    and entry.get("extra")
+            if (entry.get("extra")
                     and missing_extra_packages(entry["extra"])):
                 return (f"install linguonnx[{entry['extra']}] to add the "
                         f"{cap.model_id} converter to {variety}")
