@@ -33,5 +33,26 @@ def test_no_keeps_its_one_hop_model_where_nb_needs_a_pivot(translator):
     assert route.n_hops <= translator.route("nb", "fr").n_hops
 
 
-def test_no_request_is_served_exactly_by_its_default_member(translator):
-    assert translator.route("en", "no").requested_tgt is None
+def test_no_request_is_served_by_the_nb_node(translator):
+    route = translator.route("en", "no")
+    assert route.tgt == "nb"
+    assert route.requested_tgt is None
+
+
+@pytest.mark.parametrize("tgt,token", [
+    ("no-NO", ">>nob<<"), ("nb-NO", ">>nob<<"), ("nn-NO", ">>nno<<"),
+])
+def test_norwegian_region_tag_gets_the_gmq_token(translator, tgt, token):
+    route = translator.route("en", tgt)
+    assert route.model_ids == ("opus-mt-en-gmq-int8",)
+    assert translator.target_token(route.model_ids[-1], tgt) == token
+
+
+@pytest.mark.parametrize("tgt,model,token", [
+    ("es-CO", "opus-mt-en-es-int8", None),
+    ("pt-BR", "opus-mt-en-pt-int8", ">>pob<<"),
+    ("pt-PT", "opus-mt-en-pt-int8", ">>por<<"),
+    ("zh-TW", "madlad400-3b-mt-int8", None),
+])
+def test_other_region_tokens_are_unchanged(translator, tgt, model, token):
+    assert translator.target_token(model, tgt) == token
