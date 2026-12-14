@@ -1139,6 +1139,7 @@ class TranslationGraph(_ExplainMixin):
         hint = ""
         if node != route.tgt:
             hint = self._regional_hint(route.src, node, index)
+        hint = hint or self._missing_converter_hint(requested)
         return replace(route, requested_tgt=requested, regional_hint=hint)
 
     def can_translate(self, src: str, tgt: str, max_hops: Optional[int] = None,

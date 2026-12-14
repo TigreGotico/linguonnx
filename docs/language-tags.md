@@ -50,8 +50,11 @@ the request and for the node. `en` maximizes to `en-Latn-US`, so `en-US` on the
 `pt-BR` on the `pt` node is exact.
 
 `Route.regional_hint` names a model that writes the requested region but that
-the size cap, a licence filter or the cache rule leaves out. It is `""` when
-no such model exists.
+the size cap, a licence filter or the cache rule leaves out. It also names a
+variety converter that only a missing extra keeps out: without
+`linguonnx[rules]`, `route("en", "pt-PT")` gives `requested_tgt` `pt-PT` and
+the hint `install linguonnx[rules] to add the desacordo-pt-PT converter to
+pt-PT`. It is `""` when no such model exists.
 
 `translate()` logs the dropped region once for each pair of requested target
 and node, for each `Translator`. The level is WARNING when the hint names a

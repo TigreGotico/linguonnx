@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Dict, List, Tuple
 
 from linguatag import language_scope, parent
 
+from linguonnx.model_manager import list_models
+from linguonnx.translate._capability import missing_extra_packages
 from linguonnx.translate._tags import hint_pairs
 
 if TYPE_CHECKING:
@@ -30,8 +32,23 @@ class _ExplainMixin:
             cap = min(oversized, key=lambda c: (c.size_mb, c.model_id))
             return (f"{cap.model_id} ({cap.size_mb} MB) writes {node}, above "
                     f"the {index.max_model_mb} MB size cap; pass max_model_mb=None")
-        return (self._excluded_hint(src, node)
+        hint = (self._excluded_hint(src, node)
                 + self._uncached_hint(src, node)).removeprefix(" -- ")
+        return hint
+
+    def _missing_converter_hint(self, variety: str) -> str:
+        """Name the converter into ``variety`` that only a missing extra keeps
+        out of the route."""
+        language = variety.split("-")[0]
+        entries = list_models(kind="translate")
+        for cap in self.unrunnable_capabilities:
+            entry = entries.get(cap.model_id, {})
+            if (cap.arch == "rules" and cap.pair == (language, variety)
+                    and entry.get("extra")
+                    and missing_extra_packages(entry["extra"])):
+                return (f"install linguonnx[{entry['extra']}] to add the "
+                        f"{cap.model_id} converter to {variety}")
+        return ""
 
     def _why_not(self, src: str, tgt: str, max_hops: int, prefer: str,
                  index: _Index, fallback: bool = False) -> str:

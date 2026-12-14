@@ -1,5 +1,7 @@
 """A route names the target region it drops, and the model that would keep it."""
 
+import importlib.metadata
+import importlib.util
 import logging
 from dataclasses import replace
 
@@ -7,6 +9,9 @@ import pytest
 
 from linguonnx import load_translator
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB
+from linguonnx.translate._capability import _registry_runnability
+
+real_find = importlib.util.find_spec
 
 ES_419 = "madlad400-3b-mt-es_419-int8"
 ES_419_HINT = (f"{ES_419} (4945 MB) writes es-419, above the "
@@ -120,3 +125,33 @@ def test_translate_logs_a_region_no_model_writes_at_debug(monkeypatch, caplog):
     messages = [(r.levelno, r.getMessage()) for r in caplog.records
                 if "is translated as" in r.getMessage()]
     assert messages == [(logging.DEBUG, "'de-AT' is translated as 'de'")]
+
+
+@pytest.fixture
+def no_rules_extra(monkeypatch):
+    """Make the `rules` extra look uninstalled."""
+    real_version = importlib.metadata.version
+    hidden = {"desacordo-ortografico", "pt2barranquenho", "pt2mirandese"}
+
+    def version(name):
+        if name.lower().replace("_", "-") in hidden:
+            raise importlib.metadata.PackageNotFoundError(name)
+        return real_version(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", version)
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None
+                        if name == "desacordo_ortografico" else real_find(name, *a))
+    _registry_runnability.cache_clear()
+    yield
+    _registry_runnability.cache_clear()
+
+
+def test_missing_rules_extra_is_named_for_pt_pt(no_rules_extra):
+    tx = load_translator(max_model_mb=DEFAULT_MAX_MODEL_MB,
+                         oversize_fallback=False, count_cached_as_free=False)
+    route = tx.route("en", "pt-PT")
+    assert route.tgt == "pt" and route.requested_tgt == "pt-PT"
+    assert route.regional_hint == ("install linguonnx[rules] to add the "
+                                   "desacordo-pt-PT converter to pt-PT")
+    exact = tx.route("en", "pt-BR")
+    assert (exact.requested_tgt, exact.regional_hint) == (None, "")
