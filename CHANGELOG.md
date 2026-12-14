@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0a6](https://github.com/TigreGotico/linguonnx/tree/1.7.0a6) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a5...1.7.0a6)
+
+**Merged pull requests:**
+
+- refactor: split the route graph into search, capability and hint modules [\#335](https://github.com/TigreGotico/linguonnx/pull/335) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.0a5](https://github.com/TigreGotico/linguonnx/tree/1.7.0a5) (2026-12-13)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.0a4...1.7.0a5)
@@ -396,10 +404,6 @@
 ## [0.26.10a1](https://github.com/TigreGotico/linguonnx/tree/0.26.10a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.9a2...0.26.10a1)
-
-**Merged pull requests:**
-
-- fix: a pt-BR request selects the Brazilian target token [\#221](https://github.com/TigreGotico/linguonnx/pull/221) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.9a2](https://github.com/TigreGotico/linguonnx/tree/0.26.9a2) (2026-12-02)
 
