@@ -117,6 +117,16 @@ def test_the_converter_changes_the_grammar_after_the_words():
     assert translator.translate("Ele havia comido.", "pt", "pt-PT") == "Ele tinha comido."
 
 
+def test_the_converter_puts_the_clitic_after_the_verb_and_makes_the_adjective_agree():
+    # European clitic placement and agreement, desacordo_ortografico docs (#233, #234).
+    translator = load_translator()
+    assert translator.translate("Você deve se registrar antes de sexta-feira.", "pt", "pt-PT") \
+        == "Você deve registar-se antes de sexta-feira."
+    assert translator.translate("Me desculpe.", "pt", "pt-PT") == "Desculpe-me."
+    assert translator.translate("Não se preocupe.", "pt", "pt-PT") == "Não se preocupe."
+    assert translator.translate("A minha tela nova.", "pt", "pt-PT") == "O meu ecrã novo."
+
+
 def test_the_converter_still_changes_the_words():
     assert load_translator().translate("O usuário abriu a tela.", "pt", "pt-PT") \
         == "O utilizador abriu o ecrã."

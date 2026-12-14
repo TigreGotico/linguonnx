@@ -627,23 +627,28 @@ With the `rules` extra installed, a `pt-PT` request gets one more hop: the
 entry `desacordo-pt-PT` runs three `desacordo_ortografico` steps on the
 output of the model: `convert_vocabulary` changes the Brazilian words that its
 cited table holds, `convert` changes the spelling (contato to contacto), and
-`convert_grammar` changes *haver* with a participle to *ter* and *estar* with
-a gerund to *estar a* with an infinitive. With
-desacordo_ortografico 1.1.0a1 and tugalex 3.10.2a3 it changes 14 of the 30
+`convert_grammar` changes *haver* with a participle to *ter*, *estar* with
+a gerund to *estar a* with an infinitive, and puts a clitic after the verb
+("deve se registar" to "deve registar-se", "Me desculpe" to "Desculpe-me"). With
+desacordo_ortografico 1.2.0a1 and tugalex 3.10.2a3 it changes 14 of the 30
 saved `pt-PT` outputs: European markers go from 10 to 24, and Brazilian
 markers from 14 to 0
 ([`converter.json`](../benchmarks/pt_variant/converter.json), written by
 `benchmarks/pt_variant_converter.py`). The pair table is in tugalex, so a newer
-tugalex converts more words. The clitic stays before the infinitive ("deve se registar").
+tugalex converts more words.
 
 The converter keeps `{slots}`, web addresses, e-mail addresses and a
-capitalised name. Its known limits, with desacordo_ortografico 1.1.0a1 and tugalex 3.10.2a3:
+capitalised name. Its known limits, with desacordo_ortografico 1.2.0a1 and tugalex 3.10.2a3:
 
 - It chooses the sense of a word from cue words in the sentence: a painter's
   "tela" stays, and the "tela" of a phone becomes "ecrã". A sentence with no
   cue word can get the wrong sense.
-- An adjective after a converted noun keeps the old gender: "A minha tela
-  nova" becomes "O meu ecrã nova".
+- An adjective agrees with a converted noun only when it is the next word and
+  is on a closed list: "A minha tela nova" becomes "O meu ecrã novo", but "A
+  tela está quebrada" keeps "quebrada".
+- A clitic stays before the verb after a word that attracts it ("Não se
+  preocupe"), with a subject pronoun ("eu me sento") and in the future and
+  conditional.
 - It adds no article: "Tomei café da manhã" becomes "Tomei pequeno-almoço".
 
 A caller who does not want the converter asks for `pt`, or pins the model
