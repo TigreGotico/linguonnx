@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4a2](https://github.com/TigreGotico/linguonnx/tree/1.7.4a2) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a1...1.7.4a2)
+
+**Merged pull requests:**
+
+- docs: drop the untested greedy speed ratio [\#345](https://github.com/TigreGotico/linguonnx/pull/345) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.4a1](https://github.com/TigreGotico/linguonnx/tree/1.7.4a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.3a1...1.7.4a1)
@@ -400,10 +408,6 @@
 ## [0.26.11a1](https://github.com/TigreGotico/linguonnx/tree/0.26.11a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.10a5...0.26.11a1)
-
-**Merged pull requests:**
-
-- fix: key SPECIALIST\_MAP by graph node names \(ne, or, bm, ee\) [\#235](https://github.com/TigreGotico/linguonnx/pull/235) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.10a5](https://github.com/TigreGotico/linguonnx/tree/0.26.10a5) (2026-12-03)
 
