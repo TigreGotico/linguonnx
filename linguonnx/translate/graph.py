@@ -10,14 +10,9 @@ pivot rank, recency, model ids). ``docs/routing.md`` has the full behaviour.
 
 from __future__ import annotations
 
-import importlib.metadata
-import importlib.util
 import itertools
 import logging
-import re
 from dataclasses import dataclass, field, replace
-from datetime import date
-from functools import lru_cache
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
@@ -27,9 +22,15 @@ from linguatag import (LanguageTagError, language_scope,  # noqa: F401
 
 from linguonnx.limits import DEFAULT_MAX_MODEL_MB, MAX_MODEL_MB
 from linguonnx.translate import distance as _distance
+from linguonnx.translate._capability import (  # noqa: F401
+    OUTRANKS_DEDICATED, SPECIALIST_MAP, _normalize_name, _recency_sort_value,
+    _registry_runnability, entry_runnability, is_specialist_for,
+    missing_extra_packages)
+from linguonnx.translate._explain import (  # noqa: F401
+    RELATED_LANGUAGES, _ExplainMixin)
 from linguonnx.translate._tags import (NONSTANDARD_TAGS, MalformedTagError,
                                        _exact, _is_bare, closer_region_node,
-                                       default_region_fallbacks, hint_pairs,
+                                       default_region_fallbacks,
                                        normalize_tag, regional_fallbacks,
                                        same_script)
 
@@ -93,172 +94,9 @@ REGIONAL_PIVOTS: Dict[str, Tuple[str, ...]] = {
 }
 
 
-#: Languages that no model names, with the graph languages of the same small
-#: group. The no-route message names them; nothing routes to them. `raj` is
-#: the ISO 639-2 code of Rajasthani, and Glottolog puts Marwari in its
-#: Rajasthani clade (raja1256). The linguatag tree is too uneven to derive
-#: these rows: many of its clades are whole families.
-RELATED_LANGUAGES: Dict[str, Tuple[str, ...]] = {"mwr": ("raj",)}
-
 #: Accepted values for ``pivot_ranking``. ``"auto"`` is phonological when
 #: orthography2ipa is installed, else table.
 PIVOT_RANKINGS: Tuple[str, ...] = ("auto", "phonological", "table")
-
-
-#: Institution that owns a language, for the specialist tie-break. Keyed on
-#: graph nodes (after :func:`normalize_tag`), script suffixes included. It only
-#: breaks ties; an explicit ``route=`` or ``models=`` wins.
-#:
-#: ``ast`` goes to Proxecto Nós and ``an`` to Projecte AINA, by proximity: Asturian
-#: sits on the Galician continuum, Aragonese borders Catalonia.
-SPECIALIST_MAP: Dict[str, str] = {
-    # Basque
-    "eu": "HiTZ",
-    # Galician-Portuguese continuum: Asturian by proximity, see above.
-    "gl": "Proxecto Nós",
-    "ast": "Proxecto Nós",
-    # Catalan + its transitional neighbours: Aragonese and Occitan/Aranese by
-    # proximity, see above. Occitan and Aranese are the same graph node.
-    "ca": "Projecte AINA",
-    "an": "Projecte AINA",
-    "oc": "Projecte AINA",
-    # Indic block (AI4Bharat / IndicTrans2). Base tags as `normalize_tag`
-    # resolves the registry's FLORES-style codes to, including the
-    # script-qualified nodes the registry keeps distinct.
-    "as": "AI4Bharat", "bn": "AI4Bharat", "brx": "AI4Bharat",
-    "doi": "AI4Bharat", "gom": "AI4Bharat", "gu": "AI4Bharat",
-    "hi": "AI4Bharat", "kn": "AI4Bharat", "ks": "AI4Bharat",
-    "ks-Deva": "AI4Bharat", "mai": "AI4Bharat", "ml": "AI4Bharat",
-    "mni": "AI4Bharat", "mni-Mtei": "AI4Bharat", "mr": "AI4Bharat",
-    "ne": "AI4Bharat", "or": "AI4Bharat", "pa": "AI4Bharat",
-    "sa": "AI4Bharat", "sat": "AI4Bharat", "sd": "AI4Bharat",
-    "sd-Deva": "AI4Bharat", "ta": "AI4Bharat", "te": "AI4Bharat",
-    "ur": "AI4Bharat",
-    # West-African pairs Masakhane trained and published themselves.
-    "bm": "Masakhane", "bbj": "Masakhane", "fon": "Masakhane",
-    "ee": "Masakhane", "mos": "Masakhane",
-    # Finno-Ugric/smugri minority languages TartuNLP maintains, distinct from
-    # Livonian: liv4ever is the dedicated specialist for `liv` specifically
-    # (below), even though TartuNLP's own smugri model also covers it.
-    "et": "TartuNLP", "vro": "TartuNLP", "sma": "TartuNLP",
-    # Livonian: liv4ever is a smaller, more specific project than TartuNLP's
-    # general smugri model, and wins for `liv` even though both cover it.
-    "liv": "liv4ever",
-}
-
-#: Specialists whose multilingual model measures better than the dedicated
-#: bilingual one, so under ``fewest_hops`` it outranks it. IndicTrans2 wins all
-#: 16 measured Indic pairs (``docs/routing.md``). TartuNLP's smugri model loses
-#: en>et 43.0 vs 49.5 and et>en 47.3 vs 56.0, so it is not listed.
-OUTRANKS_DEDICATED = frozenset({"AI4Bharat"})
-
-
-def is_specialist_for(provenance_org: Optional[str], src: str, tgt: str) -> bool:
-    """Whether an org is *the* named specialist for either side of a pair."""
-    if not provenance_org:
-        return False
-    return SPECIALIST_MAP.get(src) == provenance_org \
-        or SPECIALIST_MAP.get(tgt) == provenance_org
-
-
-def _recency_sort_value(release_date: Optional[str]) -> float:
-    """Sort value, lower first (more recent). Unknown is infinitely old.
-
-    ``release_date`` is the upstream publish date, not the mirror timestamp.
-    """
-    if not release_date:
-        return float("inf")
-    try:
-        year, month, day = (int(part) for part in release_date.split("-"))
-        return -date(year, month, day).toordinal()
-    except (TypeError, ValueError):
-        LOG.warning("unparseable release_date %r; treating as unknown",
-                    release_date)
-        return float("inf")
-
-
-def _normalize_name(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower()
-
-
-def missing_extra_packages(extra: str) -> List[str]:
-    """The packages that ``linguonnx[extra]`` requires and that are not installed.
-
-    Empty when linguonnx has no installed metadata.
-    """
-    try:
-        requirements = importlib.metadata.requires("linguonnx") or []
-    except importlib.metadata.PackageNotFoundError:
-        return []
-    wanted = _normalize_name(extra)
-    missing = []
-    for requirement in requirements:
-        marker = re.search(r"""extra\s*==\s*['"]([^'"]+)['"]""", requirement)
-        if marker is None or _normalize_name(marker.group(1)) != wanted:
-            continue
-        name = re.match(r"[A-Za-z0-9][A-Za-z0-9._-]*", requirement).group(0)
-        if _normalize_name(name) == "linguonnx":
-            continue
-        try:
-            importlib.metadata.version(name)
-        except importlib.metadata.PackageNotFoundError:
-            missing.append(name)
-    return missing
-
-
-def entry_runnability(entry: Dict) -> Tuple[bool, Optional[str]]:
-    """``(runnable, reason)`` for one ``translate.json`` entry.
-
-    A model runs unless its entry says otherwise. A ``callable`` entry needs
-    its module importable, and an ``extra`` entry needs the extra's packages.
-    A multi-target Marian model with no target token is refused, because it
-    answers in whichever language it likes.
-    """
-    if entry.get("runnable") is False:
-        return False, entry.get("unrunnable_reason") or "the registry marks it unrunnable"
-    if entry.get("callable"):
-        module = entry["callable"].partition(":")[0]
-        try:
-            missing = importlib.util.find_spec(module) is None
-        except ModuleNotFoundError:
-            missing = True
-        if missing:
-            return False, (f"the {module!r} package is not installed; "
-                           f"install linguonnx[{entry['extra']}]")
-    if entry.get("extra"):
-        missing = missing_extra_packages(entry["extra"])
-        if missing:
-            return False, (f"{', '.join(missing)} not installed; install "
-                           f"linguonnx[{entry['extra']}]")
-    # A many-source, one-target group export (`opus-mt-tc-big-cat_oci_spa-en`)
-    # has no target to select, so it needs no token. Absent target lists count
-    # as ambiguous.
-    targets = entry.get("tgt_languages") if entry.get("tgt_languages") is not None \
-        else entry.get("languages")
-    single_target = isinstance(targets, list) and len(targets) == 1
-    multi_target = entry["arch"] == "marian" and not entry.get("pair") \
-        and not single_target
-    if multi_target and not (entry.get("target_token")
-                             or entry.get("target_token_template")):
-        LOG.warning(
-            "%s is a multi-target Marian model with no target_token and no "
-            "target_token_template; it cannot select a target language and "
-            "would translate into an arbitrary one. Excluded from routing.",
-            entry["model_id"])
-        return False, ("multi-target Marian model with no target token; it "
-                       "cannot select which language it translates into")
-    return True, None
-
-
-@lru_cache(maxsize=None)
-def _registry_runnability(model_id: str) -> Tuple[bool, Optional[str]]:
-    """Runnability of a model with no stated flag. Only a registry entry can say no."""
-    from linguonnx.model_manager import list_models
-
-    entry = list_models(kind="translate").get(model_id)
-    if entry is None:
-        return True, None
-    return entry_runnability(entry)
 
 
 @dataclass(frozen=True)
@@ -680,7 +518,7 @@ def _build_index(capabilities: Iterable[Capability],
                   count_cached_as_free=count_cached_as_free)
 
 
-class TranslationGraph:
+class TranslationGraph(_ExplainMixin):
     """Resolve ``src -> tgt`` into a :class:`Route` over the registered models."""
 
     def __init__(
@@ -1302,180 +1140,6 @@ class TranslationGraph:
         if node != route.tgt:
             hint = self._regional_hint(route.src, node, index)
         return replace(route, requested_tgt=requested, regional_hint=hint)
-
-    def _regional_hint(self, src: str, node: str, index: _Index) -> str:
-        """Name a model that writes ``node`` from ``src`` but that the size
-        cap, a licence filter or the cache rule left out."""
-        oversized = [cap for cap in index.oversized if cap.covers(src, node)]
-        if oversized:
-            cap = min(oversized, key=lambda c: (c.size_mb, c.model_id))
-            return (f"{cap.model_id} ({cap.size_mb} MB) writes {node}, above "
-                    f"the {index.max_model_mb} MB size cap; pass max_model_mb=None")
-        return (self._excluded_hint(src, node)
-                + self._uncached_hint(src, node)).removeprefix(" -- ")
-
-    def _why_not(self, src: str, tgt: str, max_hops: int, prefer: str,
-                 index: _Index, fallback: bool = False) -> str:
-        """Name the constraint that blocked the route, on the failure path only.
-
-        Probes each cap on its own: the hop cap (one more hop under the same
-        budget) and the size cap (no budget within the same hops). Both are
-        reported when both hold. Otherwise the pair is uncovered and the
-        licence, cache and runnability hints say what covers it elsewhere. The
-        hop probe starts from ``max_hops=1`` only, so a miss stays cheap, and
-        neither cap is traded for the other on the caller's behalf.
-        """
-        hint = ""
-        if max_hops == 1:
-            hint += " (max_hops=1: only direct models were considered)"
-            if self._enumerate(src, tgt, 2, prefer, short_circuit=True,
-                               index=index):
-                hint += "; a 2-hop route exists, so raise max_hops to use it"
-        if fallback:
-            # The fallback already waived `max_model_mb`, so naming it
-            # would point at a knob that is off for this case.
-            ceiling = self._download_ceiling_hint(src, tgt, max_hops, prefer,
-                                                  index)
-            if ceiling:
-                return hint + ceiling
-            if hint:
-                return hint
-            return (self._excluded_hint(src, tgt)
-                    + self._uncached_hint(src, tgt)
-                    + self._unrunnable_hint(src, tgt))
-        if index.oversized:
-            uncapped = self._index_for(None, True)
-            if self._enumerate(src, tgt, max_hops, prefer, short_circuit=True,
-                               index=uncapped):
-                blocking = sorted({
-                    f"{cap.model_id} ({cap.size_mb} MB)"
-                    for cap in index.oversized
-                    if self._could_serve(cap, src, tgt, uncapped, max_hops)})
-                return hint + (
-                    f" -- the {index.max_model_mb} MB size cap (max_model_mb) "
-                    f"excluded the model(s) that would serve this: "
-                    f"{', '.join(blocking)}. Raise the cap, allow more hops so "
-                    f"smaller models can be chained, or prefetch the model so "
-                    f"the download is already paid for")
-        if hint:
-            return hint
-        return (self._excluded_hint(src, tgt)
-                + self._uncached_hint(src, tgt)
-                + self._unrunnable_hint(src, tgt))
-
-    def _download_ceiling_hint(self, src: str, tgt: str, max_hops: int,
-                               prefer: str, index: _Index) -> str:
-        """Name the download budget when it, not the size cap, blocked a pair.
-
-        Only with ``oversize_fallback`` on, where the cap was already waived and
-        :meth:`_fallback_steps` refuses to go past ``LINGUONNX_MAX_DOWNLOAD_MB``.
-        Advising a higher ``max_model_mb`` would make the route appear and then
-        fail with ``DownloadTooLargeError``. A cached model is never named,
-        because the budget is checked only for a missing file.
-        """
-        ceiling = self._fallback_ceiling()
-        if ceiling is None:
-            return ""
-        uncapped = self._index_for(None, index.count_cached_as_free)
-        if not self._enumerate(src, tgt, max_hops, prefer, short_circuit=True,
-                               index=uncapped):
-            return ""  # genuinely uncovered; not a budget question at all
-        blocking = sorted({
-            f"{cap.model_id} ({cap.size_mb} MB)"
-            for cap in index.oversized
-            if cap.size_mb > ceiling and not cap.is_cached
-            and self._could_serve(cap, src, tgt, uncapped, max_hops)})
-        if not blocking:
-            return ""
-        return (
-            f" -- the {index.max_model_mb} MB size cap (max_model_mb) was "
-            f"already waived for this pair (oversize_fallback), but the "
-            f"{ceiling} MB download budget (LINGUONNX_MAX_DOWNLOAD_MB) still "
-            f"excludes the only model(s) that would serve it: "
-            f"{', '.join(blocking)}. Raise LINGUONNX_MAX_DOWNLOAD_MB, or "
-            f"prefetch the model so no download is needed; raising "
-            f"max_model_mb will not help")
-
-    def _could_serve(self, cap: Capability, src: str, tgt: str,
-                     uncapped: _Index, max_hops: int) -> bool:
-        """Whether an excluded model is on a route that lifting the cap allows."""
-        if cap.covers(src, tgt):
-            return True
-        found = self._enumerate(src, tgt, max_hops, self.prefer,
-                                short_circuit=False, index=uncapped)
-        return any(cap.model_id in route.model_ids for route in found)
-
-    def _barred_hint(self, src: str, tgt: str) -> str:
-        """Quote the language flags that removed this pair's edges."""
-        flags = sorted(
-            {f"{cap.model_id} covers {lang} but is flagged: {barred[lang]}"
-             for cap in self.capabilities
-             for lang, barred in ((src, cap.barred_sources),
-                                  (tgt, cap.barred_targets))
-             if lang in barred})
-        return f" -- {'; '.join(flags)}" if flags else ""
-
-    def _related_hint(self, src: str, tgt: str) -> str:
-        """Name the :data:`RELATED_LANGUAGES` of an endpoint that no model names.
-
-        A member of a macrolanguage reads the row of the macrolanguage: `rwr`
-        is in `mwr`. A tag that a filtered-out model names gets the hint of
-        that filter, not this one.
-        """
-        named = set(self._addressable)
-        for cap, _ in self.excluded_capabilities:
-            named |= cap.endpoints()
-        for cap in (*self.uncached_capabilities, *self.unrunnable_capabilities):
-            named |= cap.endpoints()
-        hint = ""
-        for tag in dict.fromkeys((src, tgt)):
-            if tag in named:
-                continue
-            language = tag.split("-")[0]
-            if language not in RELATED_LANGUAGES \
-                    and language_scope(parent(language) or "") == "macrolanguage":
-                language = parent(language)
-            related = [node for node in RELATED_LANGUAGES.get(language, ())
-                       if node in self._addressable]
-            if related:
-                hint += (f" -- no model names {tag!r}; the same language "
-                         f"group has {', '.join(map(repr, related))}")
-        return hint
-
-    def _excluded_hint(self, src: str, tgt: str) -> str:
-        """Say so when a selection filter (non-commercial licence) is the blocker."""
-        pairs = hint_pairs(src, tgt)
-        covering: Dict[str, List[str]] = {}
-        for cap, hint in self.excluded_capabilities:
-            if any(cap.covers(*pair) for pair in pairs):
-                covering.setdefault(hint, []).append(cap.model_id)
-        return "".join(f" -- {hint.format(', '.join(sorted(ids)))}"
-                       for hint, ids in sorted(covering.items()))
-
-    def _uncached_hint(self, src: str, tgt: str) -> str:
-        """Say so when only an uncached model covers the pair and ``fetch_on_demand`` is off."""
-        pairs = hint_pairs(src, tgt)
-        covering = sorted({f"{cap.model_id} ({cap.size_mb} MB)"
-                           for cap in self.uncached_capabilities
-                           if any(cap.covers(*pair) for pair in pairs)})
-        if not covering:
-            return ""
-        return (f" -- model(s) cover this pair but are not cached and "
-                f"fetch_on_demand is off: {', '.join(covering)}; prefetch "
-                f"them (linguonnx.model_manager.prefetch) or pass "
-                f"fetch_on_demand=True to download on the request path")
-
-    def _unrunnable_hint(self, src: str, tgt: str) -> str:
-        """Say so when only a model nothing can run covers the pair."""
-        pairs = hint_pairs(src, tgt)
-        blocked = [cap for cap in self.unrunnable_capabilities
-                   if any(cap.covers(*pair) for pair in pairs)]
-        if not blocked:
-            return ""
-        covering = sorted({cap.model_id for cap in blocked})
-        reasons = sorted({cap.unrunnable_because for cap in blocked})
-        return (f" -- model(s) cover this pair but cannot be run: "
-                f"{', '.join(covering)} ({'; '.join(reasons)})")
 
     def can_translate(self, src: str, tgt: str, max_hops: Optional[int] = None,
                       max_model_mb: Union[int, None, "_Unset"] = UNSET,
