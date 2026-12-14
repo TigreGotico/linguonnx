@@ -33,11 +33,6 @@ NONSTANDARD_TAGS: Dict[str, str] = {
 }
 
 
-#: Macrolanguage -> the member that models name it by. `no` is served by the
-#: models of `nb` (Bokmal), the default member; `nn` stays a separate node.
-MACRO_DEFAULT_MEMBER: Dict[str, str] = {"no": "nb"}
-
-
 def normalize_tag(tag: str, strict: bool = False) -> str:
     """Normalise any language tag shape to the graph's BCP-47 node name.
 

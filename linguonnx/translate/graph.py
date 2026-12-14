@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence,
                     Tuple, Union)
 
-from linguatag import (LanguageTagError, language_scope,  # noqa: F401
+from linguatag import (LanguageTagError, default_member, language_scope,  # noqa: F401
                        likely_script, maximize, parent, parse_tag,
                        standardize_lang)
 
@@ -28,8 +28,7 @@ from linguonnx.translate._capability import (  # noqa: F401
     missing_extra_packages)
 from linguonnx.translate._explain import (  # noqa: F401
     RELATED_LANGUAGES, _ExplainMixin)
-from linguonnx.translate._tags import (MACRO_DEFAULT_MEMBER, NONSTANDARD_TAGS,
-                                       MalformedTagError,
+from linguonnx.translate._tags import (NONSTANDARD_TAGS, MalformedTagError,
                                        _exact, _is_bare, closer_region_node,
                                        default_region_fallbacks,
                                        normalize_tag, regional_fallbacks,
@@ -1128,8 +1127,8 @@ class TranslationGraph(_ExplainMixin):
                                ) -> Tuple[List[Route], Optional[int]]:
         """Serve a macrolanguage endpoint (`no`) with the models of its default
         member (`nb`), unless that needs more hops than the macrolanguage's own."""
-        member_src = MACRO_DEFAULT_MEMBER.get(src, src)
-        member_tgt = MACRO_DEFAULT_MEMBER.get(tgt, tgt)
+        member_src = default_member(src) or src
+        member_tgt = default_member(tgt) or tgt
         if (member_src, member_tgt) == (src, tgt) \
                 or member_src not in self._addressable \
                 or member_tgt not in self._addressable \
@@ -1158,7 +1157,7 @@ class TranslationGraph(_ExplainMixin):
         if maximize(requested_src) != maximize(route.src):
             route = replace(route, requested_src=requested_src)
         requested = _exact(raw_tgt)
-        if MACRO_DEFAULT_MEMBER.get(requested) == route.tgt:
+        if default_member(requested) == route.tgt:
             return route
         if requested == route.tgt or maximize(requested) == maximize(route.tgt):
             return route
