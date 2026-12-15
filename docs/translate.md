@@ -58,10 +58,35 @@ tx = load_translator(
 )
 ```
 
-`precision="int8"` is the default because these are CPU models and int8 is
-where they become usable on one. Nothing forces you to it: pass `"fp32"` for
-the full-precision graphs, or `None` to let both into the graph and let the
-cost model prefer the smaller file.
+`precision="int8"` is the default because of the file size. For the 225 models
+that ship in both precisions, the int8 files are 1.3 to 4.0 times smaller than
+the fp32 files, and the median is 3.9 times. For example, `opus-mt-en-es` is
+672 MB in fp32 and 172 MB in int8. Smaller files download faster and use less
+disk space.
+
+int8 is not faster. On the x86 laptop of [speed.md](speed.md), fp32 has the
+lower median time per sentence for each of the five measured pairs, with one
+beam and with four. That page does not measure ARM boards, so it says nothing
+about them. For speed, pass `precision="fp32"` and `GenerationConfig(num_beams=1)`:
+
+```python
+tx = load_translator(precision="fp32",
+                     generation=GenerationConfig(num_beams=1))
+```
+
+Check the route with `tx.route(src, tgt)` before you pass `"fp32"`, because
+fp32 can select another model than int8. For en→pt it selects
+`nos-coda_iacobus-en-pt` (919 MB, needs the `opennmt` extra), or
+`opus-mt-en-pt` (1748 MB) without that extra. [speed.md](speed.md) does not
+measure `opus-mt-en-pt`. For a language that only a multilingual model serves,
+the fp32 file can be over 4 GB: en→sw uses `m2m100-418M` (4759 MB) in fp32 and
+`m2m100-418M-int8` (1207 MB) in int8.
+
+Pass `None` to let both precisions into the graph. Under the default policy,
+the router ranks the routes by flagged hops, hop count, unproven hops,
+multilingual hops, non-specialist hops, licence tier and total size, in that
+order. [routing.md](routing.md#cost-ordering) explains each term. Total size
+decides only between routes that tie on the six earlier terms.
 
 `models=["opus-mt-pt-en-int8", ...]` restricts the graph to exactly those
 registry ids and overrides every filter, which is the right tool for a
