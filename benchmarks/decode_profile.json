@@ -1,0 +1,67 @@
+{
+ "model": "opus-mt-en-da",
+ "precision": "fp32",
+ "sentences": 50,
+ "repeats": 3,
+ "linguonnx_version": "1.7.4a3",
+ "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+ "settings": [
+  {
+   "num_beams": 1,
+   "wall_ms_of_each_repeat": [
+    478.3,
+    413.6,
+    405.1
+   ],
+   "wall_ms": 413.56,
+   "onnxruntime_run_ms": 410.27,
+   "step_feeds_and_cache_dict_ms": 0.51,
+   "beam_reorder_ms": 0.0,
+   "log_softmax_ms": 0.0,
+   "floor_ms": 393.08,
+   "decoder_steps_per_sentence": 30.02,
+   "median_past_run_ms": 12.11,
+   "other_python_ms": 2.78,
+   "share_percent": {
+    "onnxruntime_run": 99.2,
+    "step_feeds_and_cache_dict": 0.1,
+    "beam_reorder": 0.0,
+    "log_softmax": 0.0,
+    "other_python": 0.7,
+    "floor": 95.0
+   }
+  },
+  {
+   "num_beams": 4,
+   "wall_ms_of_each_repeat": [
+    495.3,
+    472.0,
+    467.2
+   ],
+   "wall_ms": 472.05,
+   "onnxruntime_run_ms": 418.67,
+   "step_feeds_and_cache_dict_ms": 0.54,
+   "beam_reorder_ms": 5.22,
+   "log_softmax_ms": 18.64,
+   "floor_ms": 411.29,
+   "decoder_steps_per_sentence": 32.16,
+   "median_past_run_ms": 11.92,
+   "other_python_ms": 28.98,
+   "share_percent": {
+    "onnxruntime_run": 88.7,
+    "step_feeds_and_cache_dict": 0.1,
+    "beam_reorder": 1.1,
+    "log_softmax": 3.9,
+    "other_python": 6.1,
+    "floor": 87.1
+   }
+  }
+ ],
+ "graphs_in_registry": [
+  "decoder_model.onnx",
+  "decoder_with_past_model.onnx",
+  "encoder_model.onnx"
+ ],
+ "cache_inputs_of_decoder_with_past": 24,
+ "cache_inputs_the_graph_returns": 12
+}
