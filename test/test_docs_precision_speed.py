@@ -45,7 +45,6 @@ def test_speed_page_ratios():
     assert f"takes {span([ms(t, 'fp32', 1) / argos(t) for t in TARGETS])} times as long" in SPEED_DOC
     assert f"by {span([ms(t, 'int8', 4) / ms(t, 'int8', 1) for t in TARGETS])} for int8" in SPEED_DOC
     assert f"by {span([ms(t, 'fp32', 4) / ms(t, 'fp32', 1) for t in TARGETS])} for fp32" in SPEED_DOC
-    assert f"Those rows take {span([ms(t, 'fp32', 4) / argos(t) for t in TARGETS])} times" in SPEED_DOC
     one = span([ms(t, "int8", 1) / ms(t, "fp32", 1) for t in SAME_MODEL_TARGETS])
     four = span([ms(t, "int8", 4) / ms(t, "fp32", 4) for t in SAME_MODEL_TARGETS])
     assert f"int8 takes {one} times as long as fp32 with 1 beam and {four}" in SPEED_DOC
@@ -62,6 +61,16 @@ def test_pt_has_the_slowest_int8_rows_with_one_beam():
     slowest = sorted(TARGETS, key=lambda t: ms(t, "int8", 1))[-2:]
     assert sorted(slowest) == ["pt-BR", "pt-PT"]
     assert "`opus-mt-en-pt-int8`, which has 441 MB" in SPEED_DOC
+
+
+def test_remainder_with_four_beams_in_speed_page():
+    both = span([ms(t, "fp32", 4) / argos(t) for t in TARGETS])
+    assert f"fp32 still takes {both} times as long as argos-translate" in SPEED_DOC
+
+
+def test_config_sizes_in_speed_page():
+    assert "`d_model` 1024 and `encoder_ffn_dim` 4096" in SPEED_DOC
+    assert "sets 512 and 2048" in SPEED_DOC
 
 
 def test_model_sizes_in_speed_page():
@@ -100,6 +109,58 @@ def test_default_precision_is_int8():
     assert inspect.signature(load_translator).parameters["precision"].default == "int8"
 
 
+ROUTER_ORDER = ("flagged hops, hop count, unproven hops, multilingual hops, "
+                "non-specialist hops, licence tier and total size")
+
+
+def test_router_order_sentence_matches_route_key():
+    from types import SimpleNamespace
+    from linguonnx.translate.graph import _route_key
+    hop = SimpleNamespace(specialist=False, provenance_org=None, release_date=None,
+                          license_tier="permissive")
+    route = SimpleNamespace(n_flagged_hops=101, n_hops=102, n_multilingual_hops=104,
+                            n_non_specialist_hops=105, total_size_mb=107, pivot_rank=108,
+                            hops=[hop, hop], model_ids=("m",))
+    key = _route_key(route, "fewest_hops")
+    at = {name: key.index(v) for name, v in
+          [("flagged", 101), ("hops", 102), ("multi", 104), ("nonspec", 105), ("size", 107)]}
+    # unproven sits between hops and multi, the licence tier between nonspec and size
+    assert (at["flagged"], at["hops"], at["multi"], at["nonspec"], at["size"]) == (0, 1, 3, 4, 6)
+    assert len(ROUTER_ORDER.replace(" and ", ", ").split(", ")) == 7
+    assert f"the router ranks the routes by {ROUTER_ORDER}, in that order" in TRANSLATE_DOC
+    assert "decides only between routes that tie on the six earlier terms" in TRANSLATE_DOC
+
+
+def route_ids(precision, tgt, missing_extra=False):
+    from unittest import mock
+    from linguonnx.translate import load_translator
+    import linguonnx.translate._capability as cap
+    absent = (lambda extra: ["sacremoses"] if extra == "opennmt" else []) \
+        if missing_extra else (lambda extra: [])
+    cap._registry_runnability.cache_clear()
+    try:
+        with mock.patch.object(cap, "missing_extra_packages", absent):
+            return load_translator(precision=precision).route("en", tgt).model_ids
+    finally:
+        cap._registry_runnability.cache_clear()
+
+
+def test_fp32_route_advice_in_translate_page():
+    assert route_ids("fp32", "pt-BR") == ("nos-coda_iacobus-en-pt",)
+    assert route_ids("fp32", "pt-BR", missing_extra=True) == ("opus-mt-en-pt",)
+    assert route_ids("fp32", "sw") == ("m2m100-418M",)
+    assert route_ids("int8", "sw") == ("m2m100-418M-int8",)
+    assert REGISTRY["nos-coda_iacobus-en-pt"]["extra"] == "opennmt"
+    size = lambda m: REGISTRY[m]["size_mb"]
+    assert (f"`nos-coda_iacobus-en-pt` ({size('nos-coda_iacobus-en-pt')} MB, needs the "
+            f"`opennmt` extra), or `opus-mt-en-pt` ({size('opus-mt-en-pt')} MB) without "
+            "that extra") in TRANSLATE_DOC
+    assert (f"en→sw uses `m2m100-418M` ({size('m2m100-418M')} MB) in fp32 and "
+            f"`m2m100-418M-int8` ({size('m2m100-418M-int8')} MB) in int8") in TRANSLATE_DOC
+    assert size("m2m100-418M") > 4000
+    assert "use less disk space" in TRANSLATE_DOC
+
+
 @pytest.mark.network
 def test_published_config_sizes():
     base = "https://huggingface.co/OpenVoiceOS-Model-Exports/%s/raw/main/int8/config.json"
@@ -109,5 +170,3 @@ def test_published_config_sizes():
             cfg = json.load(f)
         got[repo] = (cfg["d_model"], cfg["encoder_ffn_dim"])
     assert got == {"opus-mt-en-pt-onnx": (1024, 4096), "opus-mt-en-es-onnx": (512, 2048)}
-    assert "`d_model` 1024 and `encoder_ffn_dim` 4096" in SPEED_DOC
-    assert "sets 512 and 2048" in SPEED_DOC
