@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4a4](https://github.com/TigreGotico/linguonnx/tree/1.7.4a4) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a3...1.7.4a4)
+
+**Merged pull requests:**
+
+- docs: measure where the decode time goes \(refs \#200\) [\#349](https://github.com/TigreGotico/linguonnx/pull/349) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.4a3](https://github.com/TigreGotico/linguonnx/tree/1.7.4a3) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a2...1.7.4a3)
@@ -395,10 +403,6 @@
 ## [0.26.12a3](https://github.com/TigreGotico/linguonnx/tree/0.26.12a3) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a2...0.26.12a3)
-
-**Merged pull requests:**
-
-- refactor: make graph, providers and limits easier to read [\#239](https://github.com/TigreGotico/linguonnx/pull/239) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.12a2](https://github.com/TigreGotico/linguonnx/tree/0.26.12a2) (2026-12-03)
 
