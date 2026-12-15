@@ -1,0 +1,75 @@
+{
+ "cpu": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz",
+ "threads": 1,
+ "groups": [
+  [
+   "pt-PT",
+   "fp32"
+  ],
+  [
+   "pt-PT",
+   "int8"
+  ],
+  [
+   "pt-BR",
+   "fp32"
+  ],
+  [
+   "pt-BR",
+   "int8"
+  ],
+  [
+   "es",
+   "fp32"
+  ],
+  [
+   "es",
+   "int8"
+  ],
+  [
+   "fr",
+   "fp32"
+  ],
+  [
+   "fr",
+   "int8"
+  ],
+  [
+   "de",
+   "fp32"
+  ],
+  [
+   "de",
+   "int8"
+  ]
+ ],
+ "median_ms": {
+  "pt-PT fp32 1": 622.1,
+  "pt-PT fp32 4": 721.2,
+  "pt-PT int8 1": 1515.4,
+  "pt-PT int8 4": 2941.4,
+  "pt-BR fp32 1": 709.0,
+  "pt-BR fp32 4": 822.5,
+  "pt-BR int8 1": 1665.9,
+  "pt-BR int8 4": 2635.6,
+  "es fp32 1": 572.2,
+  "es fp32 4": 672.8,
+  "es int8 1": 909.4,
+  "es int8 4": 1866.6,
+  "fr fp32 1": 585.4,
+  "fr fp32 4": 769.1,
+  "fr int8 1": 1249.2,
+  "fr int8 4": 2278.9,
+  "de fp32 1": 588.0,
+  "de fp32 4": 708.2,
+  "de int8 1": 851.6,
+  "de int8 4": 1514.1
+ },
+ "argos_median_ms": {
+  "pt-PT": 264.4,
+  "pt-BR": 244.5,
+  "es": 165.1,
+  "fr": 292.2,
+  "de": 264.4
+ }
+}
