@@ -72,3 +72,29 @@ python docs/img/plot_speed.py
 | argos-translate | en→es | default | 4 | `translate-en_es-1.0` | 165 | 303 |
 | argos-translate | en→fr | default | 4 | `translate-en_fr-1.9` | 292 | 558 |
 | argos-translate | en→de | default | 4 | `translate-en_de-1.3` | 264 | 497 |
+
+## Why the time differs
+
+On this machine, the default route (int8, 4 beams) takes 5.7 to 11.3 times the
+median time of argos-translate. The fastest linguonnx setting (fp32, 1 beam)
+takes 2.0 to 3.5 times as long. These causes apply:
+
+- **Beam count.** Going from 1 beam to 4 multiplies the median time by 1.6 to
+  2.1 for int8 and by 1.2 to 1.3 for fp32. argos-translate runs 4 beams, as
+  the fp32 4-beam rows do. Those rows take 2.6 to 4.1 times its time.
+- **Precision.** For en→es, en→fr and en→de, where both precisions use the
+  same model, int8 takes 1.4 to 2.1 times as long as fp32 with 1 beam and 2.1
+  to 3.0 times as long with 4 beams. Dynamic quantization may cost more per
+  decoder step than it saves when each step generates one token. No test in
+  this repository measured that explanation.
+- **Model size.** The en→pt route uses `opus-mt-en-pt-int8`, which has 441 MB
+  in the registry. The en→es route uses `opus-mt-en-es-int8`, which has 172
+  MB. The published `config.json` of `opus-mt-en-pt-onnx` (in `int8/`) sets
+  `d_model` 1024 and `encoder_ffn_dim` 4096. The one of `opus-mt-en-es-onnx`
+  sets 512 and 2048. The en→pt times are the highest of the int8 rows with 1
+  beam, which agrees with this. The size of the argos-translate models is not
+  measured here.
+
+The caveats of the method apply to all of these numbers: one thread, a shared
+laptop, one run for each row, and different models for pt-PT and pt-BR in
+the int8 and fp32 rows.

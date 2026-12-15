@@ -58,10 +58,26 @@ tx = load_translator(
 )
 ```
 
-`precision="int8"` is the default because these are CPU models and int8 is
-where they become usable on one. Nothing forces you to it: pass `"fp32"` for
-the full-precision graphs, or `None` to let both into the graph and let the
-cost model prefer the smaller file.
+`precision="int8"` is the default because of the file size. For the 225 models
+that ship in both precisions, the int8 files are 1.3 to 4.0 times smaller than
+the fp32 files, and the median is 3.9 times. For example, `opus-mt-en-es` is
+672 MB in fp32 and 172 MB in int8. Smaller files download faster and use less
+memory.
+
+int8 is not faster. On the x86 laptop of [speed.md](speed.md), fp32 has the
+lower median time per sentence for each of the five measured pairs, with one
+beam and with four. That page does not measure ARM boards, so it says nothing
+about them. For speed, pass `precision="fp32"` and `GenerationConfig(num_beams=1)`:
+
+```python
+tx = load_translator(precision="fp32",
+                     generation=GenerationConfig(num_beams=1))
+```
+
+Pass `None` to let both precisions into the graph. The router then ranks the
+routes by hop count, non-specialist hops and licence tier first, and by total
+size only after those. Thus `None` prefers the smaller file only between
+routes that tie on the earlier criteria.
 
 `models=["opus-mt-pt-en-int8", ...]` restricts the graph to exactly those
 registry ids and overrides every filter, which is the right tool for a
