@@ -88,8 +88,9 @@ takes 2.0 to 3.5 times as long. Two settings change the time of linguonnx:
   this repository measured that explanation.
 
 argos-translate runs 4 beams. With 4 beams in both packages, fp32 still takes
-2.6 to 4.1 times as long as argos-translate. The section "Where the decode time goes"
-shows that the Python around ONNX Runtime does not cause this remainder.
+2.6 to 4.1 times as long as argos-translate. The section "Where the decode time
+goes" gives the time inside the graph runs for one model. No test in this
+repository compares that model with argos-translate.
 
 The time also differs between the linguonnx pairs. The en→pt route uses
 `opus-mt-en-pt-int8`, which has 441 MB in the registry. The en→es route uses
@@ -126,9 +127,13 @@ for every later step. The with-past graph takes 24 cache inputs and returns
 
 A sentence takes 30.0 decoder steps with 1 beam and 32.2 with 4 beams. The
 median run of the with-past graph takes 12.1 ms with 1 beam and 11.9 ms with
-4 beams, so one run costs about the same for 1 row and for 4 rows. The graph
-runs are 88.7 % or more of the time in both settings. The copies of the cache
-dict and of `encoder_hidden_states` cost 0.1 %, because they copy references
-and not tensors. All Python around the graph runs costs at most 11.3 % of the
-time. This is too small to explain a factor of 2.6 to 4.1, so the time of the
-graph runs themselves causes the remainder.
+4 beams, so one run costs about the same for 1 row and for 4 rows. For `opus-mt-en-da`, the graph runs are 88.7 % or
+more of the time in both settings. The copy of the cache dict in each step costs 0.1 %, because it
+copies references and not tensors. The with-past graph of this model takes no
+`encoder_hidden_states` input. The only copy of the hidden states is one
+`np.repeat` for each sentence in beam search, which is part of the other
+Python. For this model, the Python outside the graph runs takes at most
+11.3 % of the time, and most of the time is inside the graph runs.
+
+These shares are for `opus-mt-en-da` only. They can differ for a larger model,
+such as the en→pt Transformer-big with `d_model` 1024.

@@ -213,4 +213,5 @@ def test_profile_numbers_in_speed_page():
             f"{four['median_past_run_ms']:.1f} ms with 4 beams") in SPEED_DOC
     python = 100 - four["share_percent"]["onnxruntime_run"]
     assert f"at most {python:.1f} % of the time" in SPEED_DOC
-    assert f"{four['share_percent']['onnxruntime_run']} % or more" in SPEED_DOC
+    assert f"the graph runs are {four['share_percent']['onnxruntime_run']} % or more" in SPEED_DOC
+    assert "These shares are for `opus-mt-en-da` only." in SPEED_DOC
