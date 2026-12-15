@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4a3](https://github.com/TigreGotico/linguonnx/tree/1.7.4a3) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a2...1.7.4a3)
+
+**Merged pull requests:**
+
+- docs: int8 is smaller, not faster; explain the time against argos-translate [\#347](https://github.com/TigreGotico/linguonnx/pull/347) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.4a2](https://github.com/TigreGotico/linguonnx/tree/1.7.4a2) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a1...1.7.4a2)
@@ -399,11 +407,6 @@
 ## [0.26.12a1](https://github.com/TigreGotico/linguonnx/tree/0.26.12a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.11a1...0.26.12a1)
-
-**Merged pull requests:**
-
-- test: make test\_docs independent of the size-limit variables [\#238](https://github.com/TigreGotico/linguonnx/pull/238) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: narrow optional-import except and sweep except [\#237](https://github.com/TigreGotico/linguonnx/pull/237) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.26.11a1](https://github.com/TigreGotico/linguonnx/tree/0.26.11a1) (2026-12-03)
 
