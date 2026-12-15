@@ -170,3 +170,48 @@ def test_published_config_sizes():
             cfg = json.load(f)
         got[repo] = (cfg["d_model"], cfg["encoder_ffn_dim"])
     assert got == {"opus-mt-en-pt-onnx": (1024, 4096), "opus-mt-en-es-onnx": (512, 2048)}
+
+
+PROFILE = json.loads((ROOT / "benchmarks" / "decode_profile.json").read_text(encoding="utf-8"))
+PROFILE_ROWS = {r["num_beams"]: r for r in PROFILE["settings"]}
+
+
+def test_profile_parts_add_up_to_the_wall_time():
+    for beams, row in PROFILE_ROWS.items():
+        parts = (row["onnxruntime_run_ms"] + row["step_feeds_and_cache_dict_ms"]
+                 + row["beam_reorder_ms"] + row["log_softmax_ms"] + row["other_python_ms"])
+        assert parts == pytest.approx(row["wall_ms"], abs=0.05), beams
+        assert row["floor_ms"] <= row["onnxruntime_run_ms"], beams
+        assert row["wall_ms"] == pytest.approx(
+            statistics.median(row["wall_ms_of_each_repeat"]), abs=0.06), beams
+        assert len(row["wall_ms_of_each_repeat"]) == PROFILE["repeats"]
+
+
+def test_profile_cache_inputs_match_the_graph_facts():
+    assert PROFILE["model"] == "opus-mt-en-da"
+    assert PROFILE["graphs_in_registry"] == [
+        "decoder_model.onnx", "decoder_with_past_model.onnx", "encoder_model.onnx"]
+    # 6 layers, each with self-attention and cross-attention, key and value;
+    # the with-past graph returns only the self-attention half
+    assert PROFILE["cache_inputs_of_decoder_with_past"] == 24
+    assert PROFILE["cache_inputs_the_graph_returns"] == 12
+
+
+def test_profile_numbers_in_speed_page():
+    one, four = PROFILE_ROWS[1], PROFILE_ROWS[4]
+    share = lambda row, key: f"{row['share_percent'][key]:.1f} %"  # noqa: E731
+    assert f"| Time per sentence | {one['wall_ms']:.1f} ms | {four['wall_ms']:.1f} ms |" in SPEED_DOC
+    for label, key in [("Graph runs of ONNX Runtime", "onnxruntime_run"),
+                       ("Feeds and cache dict of each step", "step_feeds_and_cache_dict"),
+                       ("Beam reorder", "beam_reorder"), ("Log-softmax", "log_softmax"),
+                       ("Other Python (tokenizer, loop, beam bookkeeping)", "other_python"),
+                       ("Graph time alone (median run time times the run count)", "floor")]:
+        assert f"| {label} | {share(one, key)} | {share(four, key)} |" in SPEED_DOC, label
+    assert (f"A sentence takes {one['decoder_steps_per_sentence']:.1f} decoder steps with 1 beam "
+            f"and {four['decoder_steps_per_sentence']:.1f} with 4 beams") in SPEED_DOC
+    assert (f"takes {one['median_past_run_ms']:.1f} ms with 1 beam and "
+            f"{four['median_past_run_ms']:.1f} ms with 4 beams") in SPEED_DOC
+    python = 100 - four["share_percent"]["onnxruntime_run"]
+    assert f"at most {python:.1f} % of the time" in SPEED_DOC
+    assert f"the graph runs are {four['share_percent']['onnxruntime_run']} % or more" in SPEED_DOC
+    assert "These shares are for `opus-mt-en-da` only." in SPEED_DOC

@@ -88,8 +88,9 @@ takes 2.0 to 3.5 times as long. Two settings change the time of linguonnx:
   this repository measured that explanation.
 
 argos-translate runs 4 beams. With 4 beams in both packages, fp32 still takes
-2.6 to 4.1 times as long as argos-translate. This repository does not measure
-the cause of that remainder.
+2.6 to 4.1 times as long as argos-translate. The section "Where the decode time
+goes" gives the time inside the graph runs for one model. No test in this
+repository compares that model with argos-translate.
 
 The time also differs between the linguonnx pairs. The en→pt route uses
 `opus-mt-en-pt-int8`, which has 441 MB in the registry. The en→es route uses
@@ -101,3 +102,38 @@ explain part of the higher en→pt times with 1 beam. No test isolates it.
 The caveats of the method apply to all of these numbers: one thread, a shared
 laptop, one run for each row, and different models for pt-PT and pt-BR in
 the int8 and fp32 rows.
+
+## Where the decode time goes
+
+`benchmarks/decode_profile.py` times each part of the decode loop for
+`opus-mt-en-da` in fp32 with one thread. It translates the 50 sentences of the
+method above with 1 and 4 beams, repeats each setting 3 times, and writes the
+median repeat to `benchmarks/decode_profile.json`. The model ships three graphs:
+`encoder_model.onnx`, `decoder_model.onnx` and `decoder_with_past_model.onnx`.
+The decoder runs the first for the source, the second for step 0 and the third
+for every later step. The with-past graph takes 24 cache inputs and returns
+12 of them: only the self-attention entries. A beam reorder gathers those 12. To measure again, run
+`LINGUONNX_THREADS=1 python benchmarks/decode_profile.py`.
+
+| Part | 1 beam | 4 beams |
+| --- | ---: | ---: |
+| Time per sentence | 413.6 ms | 472.1 ms |
+| Graph runs of ONNX Runtime | 99.2 % | 88.7 % |
+| Feeds and cache dict of each step | 0.1 % | 0.1 % |
+| Beam reorder | 0.0 % | 1.1 % |
+| Log-softmax | 0.0 % | 3.9 % |
+| Other Python (tokenizer, loop, beam bookkeeping) | 0.7 % | 6.1 % |
+| Graph time alone (median run time times the run count) | 95.0 % | 87.1 % |
+
+A sentence takes 30.0 decoder steps with 1 beam and 32.2 with 4 beams. The
+median run of the with-past graph takes 12.1 ms with 1 beam and 11.9 ms with
+4 beams, so one run costs about the same for 1 row and for 4 rows. For `opus-mt-en-da`, the graph runs are 88.7 % or
+more of the time in both settings. The copy of the cache dict in each step costs 0.1 %, because it
+copies references and not tensors. The with-past graph of this model takes no
+`encoder_hidden_states` input. The only copy of the hidden states is one
+`np.repeat` for each sentence in beam search, which is part of the other
+Python. For this model, the Python outside the graph runs takes at most
+11.3 % of the time, and most of the time is inside the graph runs.
+
+These shares are for `opus-mt-en-da` only. They can differ for a larger model,
+such as the en→pt Transformer-big with `d_model` 1024.
