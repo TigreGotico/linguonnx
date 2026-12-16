@@ -27,7 +27,7 @@ jobs:
       - name: Committed registry matches the Hub
         run: python scripts/sync_registry.py --check
       - name: Cache Hub downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface
           key: hf-smallest-int8-${{ hashFiles('linguonnx/model_index/translate.json') }}
