@@ -137,3 +137,6 @@ Python. For this model, the Python outside the graph runs takes at most
 
 These shares are for `opus-mt-en-da` only. They can differ for a larger model,
 such as the en→pt Transformer-big with `d_model` 1024.
+
+---
+[← Prev](language-tags.md) · [Home](index.md) · [Next →](models.md)

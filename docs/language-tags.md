@@ -108,4 +108,4 @@ was an unvalidated query parameter. A node the lenient path minted stays
 addressable by the name it was given.
 
 ---
-[← Prev](routing.md) · [Home](index.md) · [Next →](models.md)
+[← Prev](routing.md) · [Home](index.md) · [Next →](speed.md)
