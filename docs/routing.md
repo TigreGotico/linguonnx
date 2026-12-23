@@ -1094,9 +1094,10 @@ position:
 Output through a pivot is bottlenecked by the worse leg, so a candidate that
 happens to sit very close to the source cannot buy its way past a bad second
 leg. Ranking on the total alone would pick Galician as the `es -> ru` pivot,
-purely because `es -> gl` is 0.10; the worst-leg rule picks Ukrainian, whose
-leg into Russian is 0.23. For `pt -> eu` Spanish wins either way — its worst
-leg is 0.25 against English's 0.45.
+purely because `es -> gl` is 0.11; the worst-leg rule picks Ukrainian, whose
+leg into Russian is 0.23. For `pt -> eu` both rules rank Galician first: its
+worst leg is 0.23, against 0.25 for Spanish and 0.45 for English. These values
+come from orthography2ipa 10.3.5a2.
 
 The total is a tiebreak rather than the primary key, and both are judgement
 calls a benchmark could overturn.
