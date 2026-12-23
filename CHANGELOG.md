@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4a6](https://github.com/TigreGotico/linguonnx/tree/1.7.4a6) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a5...1.7.4a6)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#351](https://github.com/TigreGotico/linguonnx/pull/351) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.4a5](https://github.com/TigreGotico/linguonnx/tree/1.7.4a5) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a4...1.7.4a5)
