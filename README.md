@@ -1,5 +1,12 @@
 # linguonnx
-<!-- agent-hint: language identification and machine translation on ONNX Runtime, no torch. Verify the examples: `python scripts/check_docs.py README.md` (downloads models). -->
+<!-- agent-hint
+covers: language identification and machine translation on ONNX Runtime, the quickstart
+source: linguonnx/__init__.py, linguonnx/model_index/
+generated: no
+verify: python scripts/check_docs.py README.md
+see: docs/index.md
+note: the command downloads models
+-->
 
 Language identification and machine translation on CPU, with ONNX Runtime and
 no torch.
@@ -29,6 +36,7 @@ tx = load_translator()
 print(tx.translate("bom dia, como estás?", src="pt", tgt="en"))
 # 'Good morning, how are you?'
 
+# This route needs the `opennmt` extra. Without it, the pivot is Galician.
 route = tx.route("pt", "eu", prefer="dedicated")
 print(route.model_ids)      # ('opus-mt-pt-en-int8', 'mt-hitz-en-eu-int8')
 print(route.pivots)         # ('en',)

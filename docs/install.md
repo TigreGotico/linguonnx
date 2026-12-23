@@ -1,5 +1,11 @@
 # Install and run
-<!-- agent-hint: extras, GPU providers, the model cache and the development commands. Verify: `grep -n "optional-dependencies" -A40 pyproject.toml` lists each extra named here. -->
+<!-- agent-hint
+covers: the extras, GPU providers, the model cache and the OpenVoiceOS plugins
+source: pyproject.toml, linguonnx/providers.py
+generated: no
+verify: python -c 'import json, re; t=open("docs/install.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; import tomllib; P=tomllib.load(open("pyproject.toml", "rb"))["project"]; X=P["optional-dependencies"]; n=lambda s: re.split(r"[<>=;!~ \[]", s)[0]; rows=re.findall(r"^\| `([a-z-]+)` \| ([^|]*) \|", t, re.M); bad=[(e, c) for e, c in rows if e not in X or (e != "test" and set(re.findall(r"`([^`]+)`", c)) != {n(d) for d in X[e]})]; d=re.search(r"The runtime dependencies are (.*?)\. The", t, re.S)[1]; assert len(rows) == 6 and not bad and set(re.findall(r"`([^`]+)`", d)) == {n(x) for x in P["dependencies"]}, bad'
+see: detect.md
+-->
 
 ```bash
 pip install linguonnx

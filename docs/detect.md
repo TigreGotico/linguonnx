@@ -1,5 +1,12 @@
 # Language identification
-<!-- agent-hint: language identification: the models, variety labels, BCP-47 mapping and input limits. Verify: `python scripts/check_docs.py docs/detect.md`. -->
+<!-- agent-hint
+covers: language identification: the models, variety labels, BCP-47 mapping and input limits
+source: linguonnx/detect/, linguonnx/model_index/lid.json, benchmarks/results.json
+generated: no
+verify: python scripts/check_docs.py docs/detect.md && pytest -q test/test_docs.py test/test_detect_docs_counts.py
+see: language-tags.md
+note: the first command downloads `glotlid-int8`
+-->
 
 `linguonnx.detect` answers one question: what language is this text in?
 
@@ -211,7 +218,7 @@ related languages collapse into each other. Galician shows this clearly:
 |---|---|---|---|
 | `Bo día` | 6 | `pap` (Papiamento) | 0.77 |
 | `Bo día, como estás?` | 19 | `es` | 0.53 |
-| `Bo día, o meu nome é Miro` | 25 | `gl` | 1.00 |
+| `Bo día, o meu nome é Xoán` | 25 | `gl` | 1.00 |
 | `A lingua galega é unha lingua románica que se fala principalmente en Galicia.` | 77 | `gl` | 1.00 |
 
 The first two are wrong, and the second is wrong *confidently enough to look

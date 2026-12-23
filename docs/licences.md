@@ -1,5 +1,12 @@
 # Licences
-<!-- agent-hint: licence tiers, non-commercial models and NoRouteError. Verify: `python scripts/check_docs.py docs/licences.md`. -->
+<!-- agent-hint
+covers: licence tiers, non-commercial models and NoRouteError
+source: linguonnx/translate/graph.py, linguonnx/model_index/translate.json
+generated: no
+verify: python -c 'import re; t=open("docs/licences.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; r=open("docs/routing.md", encoding="utf-8").read(); k=[re.search(r"^\| `\"%s\"`[^|]*\| `\(([^)]*)\)` \|$" % p, r, re.M)[1].split(", ").index("licence_tier") + 1 for p in ("fewest_hops", "dedicated")]; o={5: "fifth", 6: "sixth"}; assert "is the %s element under\n`fewest_hops` and the %s under `dedicated`" % tuple(o[i] for i in k) in t, k' && python scripts/check_docs.py docs/licences.md && pytest -q test/test_docs.py
+see: routing.md
+note: install `.[test]` first, which has each extra that the examples need
+-->
 
 `linguonnx` is Apache-2.0. The models are not all Apache-2.0, and a model's
 licence follows its output into whatever you build. So the library treats
@@ -18,8 +25,9 @@ tiers, in order of how many strings are attached:
 | `share-alike` | CC-BY-SA-3.0, CC-BY-SA-4.0, GPL-3.0, AGPL-3.0 | yes |
 | `non-commercial` | CC-BY-NC-4.0 | no |
 
-Tier is a routing key, not just metadata. It is the third element of the
-[route cost tuple](routing.md#cost-ordering), so between two otherwise equal
+Tier is a routing key, not just metadata. In the
+[route cost tuple](routing.md#cost-ordering) it is the sixth element under
+`fewest_hops` and the fifth under `dedicated`, so between two otherwise equal
 routes the more permissive chain wins.
 
 ## Language identification
@@ -79,7 +87,7 @@ restriction go beyond Apache-2.0 or MIT, so a caller with its own downstream
 licensing terms should check it separately rather than assume `permissive`
 means "as unencumbered as the rest of this tier."
 
-That is not a judgement about the models. NLLB-200 is excellent and covers 202
+That is not a judgement about the models. NLLB-200 is excellent and covers 201
 languages, more than anything else here except MADLAD. It is a judgement about
 defaults: a library should not put a non-commercial licence into a caller's
 output because the caller did not read a table.
