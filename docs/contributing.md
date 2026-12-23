@@ -1,5 +1,11 @@
 # Contributing
-<!-- agent-hint: how to add a model to the registry, what `scripts/sync_registry.py --check` does, and the tests to run. Source: scripts/sync_registry.py and AGENTS.md. Verify: `python scripts/sync_registry.py --help`. -->
+<!-- agent-hint
+covers: how to add a model to the registry, what `scripts/sync_registry.py --check` does, and the tests to run
+source: scripts/sync_registry.py, AGENTS.md
+generated: no
+verify: python scripts/sync_registry.py --help | grep -qxF "$(sed -n 's/^# \(usage: sync_registry.py .*\)/\1/p' docs/contributing.md)" && ! grep -oE '(scripts|test|benchmarks|linguonnx)/[a-zA-Z0-9_/.]*[a-zA-Z0-9_/]' docs/contributing.md | sort -u | while read -r f; do test -e "$f" || echo "$f"; done | grep .
+see: models.md
+-->
 
 A model enters the registry when its repo exists in the `OpenVoiceOS-Model-Exports`
 HuggingFace org and the registry generator reads it. Nobody writes a registry

@@ -1,5 +1,12 @@
 # Routing
-<!-- agent-hint: how the router selects a route: prefer policies, hop caps, the size budget, pivot ranking, quality flags. Verify: `python scripts/check_docs.py docs/routing.md` and `pytest -q test/test_docs.py`. -->
+<!-- agent-hint
+covers: how the router selects a route: prefer policies, hop caps, the size budget, pivot ranking, quality flags
+source: linguonnx/translate/graph.py, linguonnx/limits.py
+generated: no
+verify: python -c 'import json, re; t=open("docs/routing.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; from linguonnx import limits as l, load_translator as L; b=lambda **k: L(**k).graph.count_cached_as_free; assert "it is %d MB, or" % l.DEFAULT_MAX_MODEL_MB in t; assert (b(), b(max_model_mb=500), b(max_model_mb=500, oversize_fallback=True)) == (False, True, False); from pathlib import Path; assert "PROVENANCE_BY_PREFIX: " in Path("scripts/registry/tables.py").read_text() and "`scripts/registry/tables.py`, derived" in t; E=json.load(open("linguonnx/model_index/translate.json", encoding="utf-8")); n=len(E["nllb-600M"]["languages"]); assert "%d-language clique" % n in t and str(n * (n - 1)) in t' && python scripts/check_docs.py docs/routing.md && pytest -q test/test_docs.py
+see: models.md
+note: install the `distance` and `rules` extras first
+-->
 
 No single translation model covers every pair anyone wants. Some pairs have a
 dedicated bilingual model, some are only reachable inside a big multilingual
@@ -87,8 +94,8 @@ model about what it can translate.
   `en-indic` only goes English into 25 Indic tags, `indic-en` only the
   reverse, `indic-indic` is symmetric.
 
-Storing the sets rather than the pairs is what makes this tractable. NLLB's 202
-languages would be 40602 directed edges written out; the set is stored once and
+Storing the sets rather than the pairs is what makes this tractable. NLLB's 201
+languages would be 40200 directed edges written out; the set is stored once and
 expanded only when a pair is resolved. Directionality is stored too, because
 treating a one-way model as any-to-any would let the router propose a hop that
 fails at runtime.
@@ -247,9 +254,10 @@ print(tx.route("pt", "ru", prefer="dedicated").model_ids)
 Basque is a good illustration of why the default graph is not flat: **M2M100
 does not support Basque at all**, `eu` is absent from its 100 codes. Leaving
 Basque to a general multilingual model would have dropped it entirely, so the
-dedicated `opus-mt-*-eu` and `mt-hitz-*-eu` models are what make it reachable
-under `prefer="dedicated"`, and MADLAD is what makes it a single hop by
-default.
+dedicated `opus-mt-*-eu` and `mt-hitz-*-eu` models are what make it reachable.
+Under both policies, `en -> eu` is one hop with `mt-hitz-en-eu-int8`, and
+`pt -> eu` is two hops through English. MADLAD has a direct `pt -> eu` hop, but
+it is over the default size limit.
 
 ## Specialist provenance
 
@@ -276,7 +284,7 @@ languages, the institution that is *the* specialist for it:
 
 A model's registry entry carries `provenance_org` when it is a fine-tune or
 export from one of these institutions (see `PROVENANCE_BY_PREFIX` in
-`scripts/sync_registry.py`, derived from the model_id prefix, not guessed
+`scripts/registry/tables.py`, derived from the model_id prefix, not guessed
 from the card). `TranslationGraph` checks that against `SPECIALIST_MAP` for
 the `src` and `tgt` of the whole route - `is_specialist_for(org, src, tgt)`.
 A hop into or out of a pivot counts as a specialist hop only when the
@@ -462,8 +470,10 @@ cost, which is the thing that fails on a slow link.
 
 ### Download cost, not memory cost
 
-By default `count_cached_as_free=True`, and a model already in
-`~/.cache/linguonnx` passes the budget however big it is. Nothing is
+When you set a budget and no `oversize_fallback`, `count_cached_as_free` is
+`True`, and a model already in `~/.cache/linguonnx` passes the budget however
+big it is. With the default budget, or with `oversize_fallback=True`, it is
+`False`. An explicit `count_cached_as_free=` overrules both. Nothing is
 downloaded to find that out — the cache directory is inspected, the hub is
 never contacted.
 
@@ -471,7 +481,7 @@ The two settings answer two different questions:
 
 | | reading | set |
 |---|---|---|
-| `count_cached_as_free=True` (default) | "do not **download** more than this" | metered or slow connection |
+| `count_cached_as_free=True` (default with a budget that you set) | "do not **download** more than this" | metered or slow connection |
 | `count_cached_as_free=False` | "do not **use** a model bigger than this" | small disk, or a memory ceiling |
 
 So `prefetch("madlad400-3b-mt-int8", kind="translate")` at startup keeps MADLAD
@@ -479,7 +489,7 @@ routable under a 500 MB budget: the download it was excluded for has already
 been paid. Under `count_cached_as_free=False` it stays excluded, because there
 the number is about the model, not the fetch.
 
-The default is `True` because the budget is a *download* budget: refusing a
+It is `True` for a budget that you set because that is a *download* budget: refusing a
 model already on disk costs quality and saves nothing.
 
 ### What a budget costs in coverage
@@ -562,7 +572,7 @@ different route but no route. Four rules make that safe:
   empty. A pair with a route under the cap never enumerates an oversized
   model, so an oversized model can never *win* a pair a small one serves.
 - **Smallest sufficient.** The cap is raised one model size at a time, not
-  lifted. A pair in both NLLB (1866 MB) and MADLAD (4945 MB) gets NLLB.
+  lifted. A pair in both NLLB (1899 MB) and MADLAD (4945 MB) gets NLLB.
 - **Per model, not per route.** A two-hop chain of 237 MB models is 474 MB in
   total and is found by the capped search. The cap bounds one session load,
   and a chain pays it in pieces the cache can hold.
@@ -637,13 +647,14 @@ tx.route("pt", "ru", count_cached_as_free=False)
 patching the caller. An explicit `max_model_mb=` argument, including
 `max_model_mb=None`, overrules it.
 
-When neither is set, the default is not "no budget": it is the cold-download
-bound, `LINGUONNX_MAX_DOWNLOAD_MB` (8192 MB). Routing has to agree with what
-the download path will actually fetch. Without that, `precision="fp32"` let
-the router plan a hop through the 19.7 GB `madlad400-3b-mt`, `can_translate`
-answered `True` for the 270 languages only MADLAD serves, and `translate`
-then raised `DownloadTooLargeError`. Raise `LINGUONNX_MAX_DOWNLOAD_MB`, or
-pass `max_model_mb=None`, to route over the big fp32 exports deliberately.
+When neither is set, the default is not "no budget": it is 2048 MB, or
+`LINGUONNX_MAX_DOWNLOAD_MB` when that is lower. A pair that no model under the
+default can serve falls back to a larger model, up to
+`LINGUONNX_MAX_DOWNLOAD_MB` (8192 MB). Routing has to agree with what the
+download path will actually fetch: with `precision="fp32"`, the 19.7 GB
+`madlad400-3b-mt` is over that bound, so `can_translate` answers `False` for a
+language that only MADLAD serves. Raise `LINGUONNX_MAX_DOWNLOAD_MB`, or pass
+`max_model_mb=None`, to route over the big fp32 exports deliberately.
 
 Routing is the only thing the budget governs. `translate(model=...)` pins a
 model and bypasses routing entirely, and it stays pinned; the download bound
@@ -1014,7 +1025,7 @@ raising; use `route()` when you want the `NoRouteError`.
 
 ## Why routing stays fast
 
-The graph is mostly cliques — NLLB alone is a 202-language clique — so a naive
+The graph is mostly cliques — NLLB alone is a 201-language clique — so a naive
 breadth-first search over materialised nodes would weigh around 200 pivots at
 two hops and 40000 at three, nearly all of them pointless. Three bounds prevent
 that:

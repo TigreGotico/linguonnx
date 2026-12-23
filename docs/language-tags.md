@@ -1,5 +1,12 @@
 # Language tags
-<!-- agent-hint: how the router maps a BCP-47 tag onto a graph node: regions, scripts, fallbacks and malformed tags. Verify: `python scripts/check_docs.py docs/language-tags.md` and `pytest -q test/test_docs.py`. -->
+<!-- agent-hint
+covers: how the router maps a BCP-47 tag onto a graph node: regions, scripts, fallbacks and malformed tags
+source: linguonnx/translate/graph.py
+generated: no
+verify: python scripts/check_docs.py docs/language-tags.md && pytest -q test/test_docs.py
+see: routing.md
+note: install the `distance` and `rules` extras first
+-->
 
 Nodes are BCP-47, and `normalize_tag` maps every shape onto one node name:
 `por_Latn`, `POR` and `pt` all resolve to `pt`. A tag carrying a region the
@@ -65,10 +72,11 @@ from linguonnx import load_translator
 
 tx = load_translator()
 r = tx.route("en", "es-CO")
-r.tgt            # 'es'
-r.requested_tgt  # 'es-CO'
-r.regional_hint  # 'madlad400-3b-mt-es_419-int8 (4945 MB) writes es-419, above
-                 #  the 2048 MB size cap; pass max_model_mb=None'
+print(r.tgt)            # 'es'
+print(r.requested_tgt)  # 'es-CO'
+print(r.regional_hint)
+# 'madlad400-3b-mt-es_419-int8 (4945 MB) writes es-419, above
+#  the 2048 MB size cap; pass max_model_mb=None'
 ```
 
 With `max_model_mb=None`, the same request runs on

@@ -1,5 +1,12 @@
 # Translation
-<!-- agent-hint: the translation API and how each architecture selects its target language. Verify: `python scripts/check_docs.py docs/translate.md`. -->
+<!-- agent-hint
+covers: the translation API and how each architecture selects its target language
+source: linguonnx/translate/
+generated: no
+verify: python scripts/check_docs.py docs/translate.md && pytest -q test/test_docs.py
+see: routing.md
+note: the first command downloads models
+-->
 
 `linguonnx.translate` runs encoder-decoder translation models on ONNX Runtime,
 with numpy doing the generation loop. Nothing here imports torch.

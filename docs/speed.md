@@ -1,5 +1,12 @@
 # Translation speed
-<!-- agent-hint: `benchmarks/speed.py` writes `benchmarks/speed.json`; `test/test_benchmark_scripts.py` compares the table below with that file. -->
+<!-- agent-hint
+covers: the time per sentence of the default route for five pairs from English
+source: benchmarks/speed.json
+generated: no
+verify: pytest -q test/test_docs_precision_speed.py test/test_benchmark_scripts.py
+see: translate.md
+note: `benchmarks/speed.py` writes the result file
+-->
 
 This page gives the time per sentence of the default route for five pairs
 from English: en→pt-PT, en→pt-BR, en→es, en→fr and en→de.

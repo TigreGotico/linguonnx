@@ -14,7 +14,7 @@ ROOT = Path(__file__).parent.parent
 BUDGETS = [None, 2000, 1000, 500, 300]
 EXTRAS = ["distance", "indic", "opennmt", "fast-tokenizers", "rules"]
 # count_cached_as_free=False makes the counts independent of the local cache.
-GALICIAN = ["Bo día", "Bo día, como estás?", "Bo día, o meu nome é Miro",
+GALICIAN = ["Bo día", "Bo día, como estás?", "Bo día, o meu nome é Xoán",
             "A lingua galega é unha lingua románica que se fala principalmente en Galicia."]
 
 

@@ -1,5 +1,12 @@
 # The model registry
-<!-- agent-hint: the model registry, the rule-based models and the sync workflow. Verify: `python scripts/check_docs.py docs/models.md`. -->
+<!-- agent-hint
+covers: the model registry, the rule-based models and the sync workflow
+source: linguonnx/model_index/, scripts/sync_registry.py
+generated: no
+verify: python -c 'import json, re; t=open("docs/models.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; E=json.load(open("linguonnx/model_index/translate.json", encoding="utf-8")); V=list(E.values()); s=t.split("The opus-mt pairs published")[0]; bad=[(m, c) for m, c in re.findall(r"^\| `([^`]+)` \|[^|]*\| (\d+), any-to-any", s, re.M) if len(E[m]["languages"]) != int(c)]; U={"MB": 1, "GB": 1000}; near=lambda x, v, u: abs(float(x) * U[u] - v) <= (0.5 if u == "MB" else 51 if len(x.split(".")[-1]) == 1 else 6); R=re.findall(r"^\| `([\w.-]+)` \|[^|]*\|[^|]*\| ([\d.]+) (MB|GB) \|", s, re.M); bad+=[(m, x) for m, x, u in R if m + "-int8" in E and not near(x, E[m + "-int8"]["size_mb"], u)]; b=[e["size_mb"] for e in V if e.get("size_mb", 0) > 8192]; assert len(R) > 10 and not bad, bad; assert "refuses %d fp32 exports, up to the %s MB" % (len(b), format(max(b), ",")) in t' && python scripts/check_docs.py docs/models.md && pytest -q test/test_docs.py test/test_models_docs_counts.py
+see: contributing.md
+note: install the `rules` extra first
+-->
 
 Two JSON files under `linguonnx/model_index/` say what exists: `lid.json` for
 language identification and `translate.json` for translation. They hold 12 and
@@ -19,18 +26,21 @@ rule-based entries. `load_translator()` defaults to `precision="int8"`. Pass
 `precision="fp32"` or `precision=None` for both. A rule-based entry has no
 weights and no precision, so the precision filter never removes it.
 
+The size is that of the int8 files. A range that ends with "(fp32)" goes up to
+the largest fp32 export of the row.
+
 | model | arch | coverage | size (int8) | licence |
 |---|---|---|---|---|
-| `madlad400-3b-mt` | T5 (MADLAD) | 450, any-to-any | 4.9 GB | Apache-2.0 |
-| `AKK-60m` | T5, instruction-prefixed | Akkadian (cuneiform and transliteration) ↔ English | 151 MB | Apache-2.0 |
-| `AKK_300m` | UMT5, instruction-prefixed | Akkadian (cuneiform and transliteration) ↔ English | 731 MB | Apache-2.0 |
+| `madlad400-3b-mt` | T5 (MADLAD) | 447, any-to-any | 4.9 GB | Apache-2.0 |
+| `AKK-60m` | T5, instruction-prefixed | Akkadian (cuneiform and transliteration) ↔ English | 154 MB | Apache-2.0 |
+| `AKK_300m` | UMT5, instruction-prefixed | Akkadian (cuneiform and transliteration) ↔ English | 748 MB | Apache-2.0 |
 | `cuneiformBase-400m` | UMT5, instruction-prefixed | Akkadian, Sumerian, Hittite, Linear B (signs and transliteration) ↔ English; Hittite ↔ German | 1.3 GB | Apache-2.0 |
-| `nllb-600M` | NLLB-200 | 202, any-to-any | 1.9 GB | **CC-BY-NC-4.0** |
+| `nllb-600M` | NLLB-200 | 201, any-to-any | 1.9 GB | **CC-BY-NC-4.0** |
 | `m2m100-418M` | M2M100 | 100, any-to-any | 1.2 GB | MIT |
 | `m2m100-1.2B` | M2M100 | 100, any-to-any | 2.3 GB | MIT |
-| `m2m100-418M-smugri` | M2M100 | 104, any-to-any; adds Livonian, Võro, Sami | 1.2 GB | MIT |
-| `liv4ever-mt` | Marian, multi-target | 4, any-to-any (en, et, lv, Livonian) | 569 MB | Apache-2.0 |
-| `indictrans2-en-indic-1B` | IndicTrans2 | English → 25 Indic tags, **one-way** | 1.77 GB | MIT |
+| `m2m100-418M-smugri` | M2M100 | 8, any-to-any: English, Estonian, Finnish, Latvian, Livonian, Võro, Northern Sami, Southern Sami | 1.2 GB | MIT |
+| `liv4ever-mt` | Marian, multi-target | 4, any-to-any (en, et, lv, Livonian) | 571 MB | Apache-2.0 |
+| `indictrans2-en-indic-1B` | IndicTrans2 | English → 25 Indic tags, **one-way** | 1.8 GB | MIT |
 | `indictrans2-en-indic-dist-200M` | IndicTrans2 | English → 25 Indic tags, **one-way** | 480 MB | MIT |
 | `indictrans2-indic-en-dist-200M` | IndicTrans2 | 25 Indic tags → English, **one-way** | 342 MB | MIT |
 | `indictrans2-indic-indic-dist-320M` | IndicTrans2 | 25 Indic tags, any-to-any | 532 MB | MIT |
@@ -39,18 +49,18 @@ weights and no precision, so the precision filter never removes it.
 | `nos-coda_iacobus-*` (6) | OpenNMT | one pair each; en/es/pt → gl, es↔pt, en↔es | 499 MB – 814 MB | MIT |
 | `nos-mt-*` (7) | OpenNMT | one pair each; en↔gl, es↔gl, es → {arg, arn, ast} | 445 MB – 747 MB | MIT |
 | `mt-hitz-*` (6) | Marian | `ca-eu`, `en-eu`, `es-eu`, `eu-en`, `eu-es`, `gl-eu` | 90 MB – 153 MB | Apache-2.0 |
-| `m2m100_418M_*` African fine-tunes (18) | M2M100 | one pair each; fr↔{bam, bbj, ewe, fon, mos}, en↔{hau, ibo, lug, nso} | 1.21 GB – 4.76 GB | Apache-2.0 for the `nso` pair; **AFL-3.0 for the rest** |
-| `nllb_200_distilled_600m-*` (6) | NLLB-200-600M fine-tune (DSFSI) | one pair each; en↔{am, yo, zu} | 1.90 GB – 7.41 GB | **non-commercial** (fine-tune of NLLB-200), Apache-2.0 card |
+| `m2m100_418M_*` African fine-tunes (18) | M2M100 | one pair each; fr↔{bam, bbj, ewe, fon, mos}, en↔{hau, ibo, lug, nso} | 1.21 GB – 4.76 GB (fp32) | Apache-2.0 for the `nso` pair; **AFL-3.0 for the rest** |
+| `nllb_200_distilled_600m-*` (6) | NLLB-200-600M fine-tune (DSFSI) | one pair each; en↔{am, yo, zu} | 1.90 GB – 7.41 GB (fp32) | **non-commercial** (fine-tune of NLLB-200), Apache-2.0 card |
 | `translate-eus-cat`, `translate-oci-cat` | Pegasus (fast) | `eu-ca`, `oc-ca` | 590 MB each | MIT |
 | `arat5-arabic-dialects-translation` | T5 (fast), AraT5 fine-tune | 12 Arabic varieties → Modern Standard Arabic (`ar`), **one-way**: acm, aeb, afb, apc, apd, arq, ars, ary, arz, ayl, ayn, ayp | 2.0 GB | Apache-2.0 |
 | `vinai-translate-vi2en-v2` | mBART fine-tune | Vietnamese → English, **one-way**; fp32 only, no int8 | 3.5 GB (fp32) | **AGPL-3.0** |
-| `opus-mt-*` (124) | Marian | one pair each | 78 MB – 2.34 GB | Apache-2.0 or CC-BY-4.0 |
-| `afrigloss-opus-mt-*` (14) | Marian fine-tune | one pair each; en → {ee, ha, ig, sn, sw, tw, yo}, fr → {ee, ha, ig, sn, sw, tw, yo} | 216 MB – 904 MB | **CC-BY-NC-4.0**; fr-ee, fr-ha, fr-ig, fr-sn: Apache-2.0 |
-| `afrigloss-nllb-600m`, `-1.3b` | NLLB-200 fine-tune | {en, fr} → {ee, ha, ig, sn, sw, tw, yo}: 14 directions | 1.9 GB – 11.9 GB | **CC-BY-NC-4.0** |
-| `IbRo-nllb` | NLLB-1.3B fine-tune | es ↔ {an, ast, ca, gl, oc (Aranese)}, ca ↔ oc: 12 directions | 3.04 GB – 11.9 GB | **non-commercial** (fine-tune of NLLB-200), Apache-2.0 card |
-| `Plume32k`, `Plume128k` | Gemma decoder-only (`causal-lm`) | ca ↔ {de, en, es, eu, fr, gl, it, pt}: 16 directions | 2.76 GB – 10.0 GB | Apache-2.0 |
-| `madlad400-3b-mt-oc_aranes`, `-ast-an-oc_aranes` | MADLAD-400-3B fine-tune | {ca, en, es, fr} ↔ oc (Aranese): 8 directions; {ca, en, es, fr} ↔ {an, ast, oc}: 24 directions | 4.95 GB – 19.7 GB | Apache-2.0 |
-| `madlad400-3b-mt-es_ES`, `-es_419` | MADLAD-400-3B fine-tune | every MADLAD language → `es-ES`, or → `es-419` | 4.95 GB – 19.7 GB | Apache-2.0 |
+| `opus-mt-*` (124) | Marian | one pair each | 78 MB – 2.34 GB (fp32) | Apache-2.0 or CC-BY-4.0 |
+| `afrigloss-opus-mt-*` (14) | Marian fine-tune | one pair each; en → {ee, ha, ig, sn, sw, tw, yo}, fr → {ee, ha, ig, sn, sw, tw, yo} | 216 MB – 904 MB (fp32) | **CC-BY-NC-4.0**; fr-ee, fr-ha, fr-ig, fr-sn: Apache-2.0 |
+| `afrigloss-nllb-600m`, `-1.3b` | NLLB-200 fine-tune | {en, fr} → {ee, ha, ig, sn, sw, tw, yo}: 14 directions | 1.9 GB – 11.9 GB (fp32) | **CC-BY-NC-4.0** |
+| `IbRo-nllb` | NLLB-1.3B fine-tune | es ↔ {an, ast, ca, gl, oc (Aranese)}, ca ↔ oc: 12 directions | 3.04 GB – 11.9 GB (fp32) | **non-commercial** (fine-tune of NLLB-200), Apache-2.0 card |
+| `Plume32k`, `Plume128k` | Gemma decoder-only (`causal-lm`) | ca ↔ {de, en, es, eu, fr, gl, it, pt}: 16 directions | 2.76 GB – 10.0 GB (fp32) | Apache-2.0 |
+| `madlad400-3b-mt-oc_aranes`, `-ast-an-oc_aranes` | MADLAD-400-3B fine-tune | {ca, en, es, fr} ↔ oc (Aranese): 8 directions; {ca, en, es, fr} ↔ {an, ast, oc}: 24 directions | 4.95 GB – 19.7 GB (fp32) | Apache-2.0 |
+| `madlad400-3b-mt-es_ES`, `-es_419` | MADLAD-400-3B fine-tune | every MADLAD language → `es-ES`, or → `es-419` | 4.95 GB – 19.7 GB (fp32) | Apache-2.0 |
 | `desacordo-pt-PT` | rules (Python package) | Portuguese → European Portuguese (`pt-PT`), words only, **one-way** | 0 MB, nothing to download | Apache-2.0 |
 | `pt2barranquenho` | rules (Python package) | Portuguese → Barranquenho (`ext-PT-x-barranco`), **one-way** | 0 MB, nothing to download | Apache-2.0 |
 | `pt2mirandese` | rules (Python package) | Portuguese → Mirandese (`mwl`), **one-way** | 0 MB, nothing to download | Apache-2.0 code, **CC-BY-SA-4.0 word lists** |
@@ -236,7 +246,8 @@ of the repo at the time of the crawl. It does not write `sha256` yet.
 
 A cold fetch bigger than `LINGUONNX_MAX_DOWNLOAD_MB` raises
 `DownloadTooLargeError` instead of holding a request thread for an hour on a
-slow link. The default of 8192 refuses nothing in the current registry. Set it
+slow link. The default of 8192 refuses 12 fp32 exports, up to the 19,747 MB of
+`madlad400-3b-mt`, and no int8 model. Set it
 lower on a server where the request path must stay predictable. `0` disables
 the check. A warm cache never trips it.
 

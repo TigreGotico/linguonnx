@@ -1,5 +1,12 @@
 # linguonnx
-<!-- agent-hint: language identification and machine translation on ONNX Runtime, no torch. Verify the examples: `python scripts/check_docs.py README.md` (downloads models). -->
+<!-- agent-hint
+covers: language identification and machine translation on ONNX Runtime, the quickstart
+source: linguonnx/__init__.py, linguonnx/model_index/
+generated: no
+verify: python scripts/check_docs.py README.md
+see: docs/index.md
+note: the command downloads models
+-->
 
 Language identification and machine translation on CPU, with ONNX Runtime and
 no torch.
