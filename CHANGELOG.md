@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.4a5](https://github.com/TigreGotico/linguonnx/tree/1.7.4a5) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a4...1.7.4a5)
+
+**Merged pull requests:**
+
+- ci: start fewer workflow runs for a pull request [\#352](https://github.com/TigreGotico/linguonnx/pull/352) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.7.4a4](https://github.com/TigreGotico/linguonnx/tree/1.7.4a4) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/1.7.4a3...1.7.4a4)
@@ -396,10 +404,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a3...0.26.12a4)
 
-**Merged pull requests:**
-
-- test: empty the model cache in the size-cap routing tests [\#243](https://github.com/TigreGotico/linguonnx/pull/243) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.26.12a3](https://github.com/TigreGotico/linguonnx/tree/0.26.12a3) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.26.12a2...0.26.12a3)
@@ -794,15 +798,15 @@
 
 ## [0.5.1a1](https://github.com/TigreGotico/linguonnx/tree/0.5.1a1) (2026-08-02)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0...0.5.1a1)
-
-## [0.5.0](https://github.com/TigreGotico/linguonnx/tree/0.5.0) (2026-08-02)
-
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0a1...0.5.0)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0a1...0.5.1a1)
 
 ## [0.5.0a1](https://github.com/TigreGotico/linguonnx/tree/0.5.0a1) (2026-08-02)
 
-[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.4.0a1...0.5.0a1)
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.5.0...0.5.0a1)
+
+## [0.5.0](https://github.com/TigreGotico/linguonnx/tree/0.5.0) (2026-08-02)
+
+[Full Changelog](https://github.com/TigreGotico/linguonnx/compare/0.4.0a1...0.5.0)
 
 ## [0.4.0a1](https://github.com/TigreGotico/linguonnx/tree/0.4.0a1) (2026-08-02)
 
