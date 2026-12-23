@@ -1,0 +1,31 @@
+id	english	marker	tgt	output	class
+1	We missed the bus this morning.	bus	pt	Faltamos o ônibus esta manhã.	BR
+2	The train leaves at noon.	train	pt	O trem sai à meia-noite.	BR
+3	My cell phone is out of battery.	cell phone	pt	O celular está fora da bateria.	BR
+4	I had breakfast at seven.	breakfast	pt	Eu tive café da manhã às 7h.	BR
+5	The user must enter a password.	user	pt	O usuário deve inserir uma senha.	BR
+6	The screen is too bright.	screen	pt	A tela é muito brilhante.	BR
+7	I am eating an apple.	progressive eat	pt	Eu estou comendo uma maçã.	BR
+8	The fridge is empty.	fridge	pt	O frigorífico está vazio.	PT
+9	She bought an ice cream.	ice cream	pt	Ela comprou um gelado.	PT
+10	Please save the file.	file	pt	Por favor, salve o arquivo.	BR
+11	Our team won the game.	team	pt	Nossa equipe ganhou o jogo.	BR
+12	Where is the toilet?	toilet	pt	Onde está o banheiro?	BR
+13	I drink orange juice every day.	juice	pt	Eu bebi suco de laranja todos os dias.	BR
+14	You must register before Friday.	register	pt	Você deve se inscrever antes de sexta-feira.	neither
+15	I will contact the manager tomorrow.	contact	pt	Amanhã entraremos em contato com o diretor.	BR
+16	I am drinking coffee.	progressive drink	pt	Eu estou bebendo café.	BR
+17	He is reading a book.	progressive read	pt	Ele está lendo um livro.	BR
+18	The sandwich is delicious.	sandwich	pt	O sanduíche é delicioso.	neither
+19	We walked along the sidewalk.	sidewalk	pt	Nós caminhamos ao longo do lado.	neither
+20	The truck is blocking the road.	truck	pt	O caminhão está bloqueando a estrada.	BR
+21	Click the mouse button.	mouse	pt	Clique no botão do mouse.	BR
+22	The goalkeeper saved the penalty.	goalkeeper	pt	O jogador salvou a penalidade.	neither
+23	The shower is broken.	shower	pt	A chuva foi quebrada.	neither
+24	The ticket office is closed.	ticket office	pt	O escritório de ingressos está fechado.	neither
+25	The trash can is full.	trash can	pt	O lixo pode ficar cheio.	neither
+26	I broke the cup.	cup	pt	Eu quebrei a copa.	neither
+27	He wears sneakers.	sneakers	pt	Ele usa sneakers.	neither
+28	The pedestrian crossing is new.	pedestrian crossing	pt	O cruzamento de pedestres é novo.	neither
+29	I am working today.	progressive work	pt	Estou trabalhando hoje.	BR
+30	He is waiting for me.	progressive wait	pt	Ele está esperando por mim.	BR

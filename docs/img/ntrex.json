@@ -1,0 +1,100 @@
+{
+ "pairs": [
+  {
+   "pair": "gu -> en",
+   "other_model": "m2m100-418M",
+   "other_chrF": 10.3,
+   "indictrans2_chrF": 61.7
+  },
+  {
+   "pair": "kn -> en",
+   "other_model": "m2m100-418M",
+   "other_chrF": 9.9,
+   "indictrans2_chrF": 58.1
+  },
+  {
+   "pair": "mr -> en",
+   "other_model": "opus-mt",
+   "other_chrF": 18.1,
+   "indictrans2_chrF": 64.1
+  },
+  {
+   "pair": "en -> gu",
+   "other_model": "m2m100-418M",
+   "other_chrF": 7.2,
+   "indictrans2_chrF": 48.4
+  },
+  {
+   "pair": "en -> mr",
+   "other_model": "opus-mt",
+   "other_chrF": 10.3,
+   "indictrans2_chrF": 50.9
+  },
+  {
+   "pair": "pa -> en",
+   "other_model": "opus-mt",
+   "other_chrF": 29.0,
+   "indictrans2_chrF": 65.8
+  },
+  {
+   "pair": "en -> kn",
+   "other_model": "m2m100-418M",
+   "other_chrF": 13.7,
+   "indictrans2_chrF": 46.3
+  },
+  {
+   "pair": "en -> ta",
+   "other_model": "m2m100-418M",
+   "other_chrF": 20.9,
+   "indictrans2_chrF": 53.4
+  },
+  {
+   "pair": "ur -> en",
+   "other_model": "opus-mt",
+   "other_chrF": 31.5,
+   "indictrans2_chrF": 62.6
+  },
+  {
+   "pair": "ml -> en",
+   "other_model": "opus-mt",
+   "other_chrF": 31.7,
+   "indictrans2_chrF": 60.2
+  },
+  {
+   "pair": "en -> ur",
+   "other_model": "opus-mt",
+   "other_chrF": 26.3,
+   "indictrans2_chrF": 51.5
+  },
+  {
+   "pair": "ta -> en",
+   "other_model": "m2m100-418M",
+   "other_chrF": 30.9,
+   "indictrans2_chrF": 55.9
+  },
+  {
+   "pair": "en -> ml",
+   "other_model": "opus-mt",
+   "other_chrF": 29.9,
+   "indictrans2_chrF": 50.3
+  },
+  {
+   "pair": "hi -> en",
+   "other_model": "opus-mt",
+   "other_chrF": 39.8,
+   "indictrans2_chrF": 57.1
+  },
+  {
+   "pair": "en -> hi",
+   "other_model": "opus-mt",
+   "other_chrF": 28.0,
+   "indictrans2_chrF": 44.8
+  },
+  {
+   "pair": "bn -> en",
+   "other_model": "opus-mt",
+   "other_chrF": 44.2,
+   "indictrans2_chrF": 53.8
+  }
+ ]
+}
