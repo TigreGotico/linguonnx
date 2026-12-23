@@ -36,6 +36,7 @@ tx = load_translator()
 print(tx.translate("bom dia, como estás?", src="pt", tgt="en"))
 # 'Good morning, how are you?'
 
+# This route needs the `opennmt` extra. Without it, the pivot is Galician.
 route = tx.route("pt", "eu", prefer="dedicated")
 print(route.model_ids)      # ('opus-mt-pt-en-int8', 'mt-hitz-en-eu-int8')
 print(route.pivots)         # ('en',)

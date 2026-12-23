@@ -5,7 +5,7 @@ source: linguonnx/model_index/, scripts/sync_registry.py
 generated: no
 verify: python -c 'import json, re; t=open("docs/models.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; E=json.load(open("linguonnx/model_index/translate.json", encoding="utf-8")); V=list(E.values()); s=t.split("The opus-mt pairs published")[0]; bad=[(m, c) for m, c in re.findall(r"^\| `([^`]+)` \|[^|]*\| (\d+), any-to-any", s, re.M) if len(E[m]["languages"]) != int(c)]; U={"MB": 1, "GB": 1000}; near=lambda x, v, u: abs(float(x) * U[u] - v) <= (0.5 if u == "MB" else 51 if len(x.split(".")[-1]) == 1 else 6); R=re.findall(r"^\| `([\w.-]+)` \|[^|]*\|[^|]*\| ([\d.]+) (MB|GB) \|", s, re.M); bad+=[(m, x) for m, x, u in R if m + "-int8" in E and not near(x, E[m + "-int8"]["size_mb"], u)]; b=[e["size_mb"] for e in V if e.get("size_mb", 0) > 8192]; assert len(R) > 10 and not bad, bad; assert "refuses %d fp32 exports, up to the %s MB" % (len(b), format(max(b), ",")) in t' && python scripts/check_docs.py docs/models.md && pytest -q test/test_docs.py test/test_models_docs_counts.py
 see: contributing.md
-note: install the `rules` extra first
+note: install `.[test]` first, which has each extra that the examples need
 -->
 
 Two JSON files under `linguonnx/model_index/` say what exists: `lid.json` for

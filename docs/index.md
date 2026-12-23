@@ -5,6 +5,7 @@ source: docs/, linguonnx/model_index/
 generated: no
 verify: diff <(ls docs/*.md | sed 's#docs/##' | grep -v '^index.md$' | sort) <(grep -oE '\]\([a-z-]+\.md' docs/index.md | sed 's/](//' | sort -u) && pytest -q test/test_docs.py
 see: install.md
+note: install `.[test]` first, which has each extra that the examples need
 -->
 
 `linguonnx` identifies the language of a text and translates it on CPU, with

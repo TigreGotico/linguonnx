@@ -5,7 +5,7 @@ source: linguonnx/translate/graph.py
 generated: no
 verify: python scripts/check_docs.py docs/language-tags.md && pytest -q test/test_docs.py
 see: routing.md
-note: install the `distance` and `rules` extras first
+note: install `.[test]` first, which has each extra that the examples need
 -->
 
 Nodes are BCP-47, and `normalize_tag` maps every shape onto one node name:

@@ -5,7 +5,7 @@ source: linguonnx/translate/graph.py, linguonnx/limits.py
 generated: no
 verify: python -c 'import json, re; t=open("docs/routing.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; from linguonnx import limits as l, load_translator as L; b=lambda **k: L(**k).graph.count_cached_as_free; assert "it is %d MB, or" % l.DEFAULT_MAX_MODEL_MB in t; assert (b(), b(max_model_mb=500), b(max_model_mb=500, oversize_fallback=True)) == (False, True, False); from pathlib import Path; assert "PROVENANCE_BY_PREFIX: " in Path("scripts/registry/tables.py").read_text() and "`scripts/registry/tables.py`, derived" in t; E=json.load(open("linguonnx/model_index/translate.json", encoding="utf-8")); n=len(E["nllb-600M"]["languages"]); assert "%d-language clique" % n in t and str(n * (n - 1)) in t' && python scripts/check_docs.py docs/routing.md && pytest -q test/test_docs.py
 see: models.md
-note: install the `distance` and `rules` extras first
+note: install `.[test]` first, which has each extra that the examples need
 -->
 
 No single translation model covers every pair anyone wants. Some pairs have a
@@ -31,8 +31,10 @@ print(tx.route("pt", "ru").model_ids)
 ```
 
 `en -> eu` has one model from HiTZ, the specialist for Basque. `pt -> eu` has
-no direct model, so the router chains two models through English. `pt -> ru`
-has no direct bilingual model, so one multilingual model does the work.
+no direct model under the size limit, so the router chains two models. With the
+`opennmt` extra it goes through English, as above. Without that extra it goes
+through Galician, with other models. `pt -> ru` has no direct bilingual model,
+so one multilingual model does the work.
 The router picks among the candidate routes like this:
 
 ```mermaid
@@ -169,7 +171,9 @@ print(route.licenses)   # ('CC-BY-4.0', 'Apache-2.0', 'Apache-2.0')
 ## Routes
 
 `tx.route(src, tgt)` returns a `Route`: an ordered list of `Hop`s, each naming
-the model and the exact `(src, tgt)` it handles.
+the model and the exact `(src, tgt)` it handles. The output below
+is with the `opennmt` extra installed. Without it, the pivot is Galician
+(`'gl'`) and the models are different:
 
 ```python
 from linguonnx import load_translator
@@ -256,8 +260,9 @@ does not support Basque at all**, `eu` is absent from its 100 codes. Leaving
 Basque to a general multilingual model would have dropped it entirely, so the
 dedicated `opus-mt-*-eu` and `mt-hitz-*-eu` models are what make it reachable.
 Under both policies, `en -> eu` is one hop with `mt-hitz-en-eu-int8`, and
-`pt -> eu` is two hops through English. MADLAD has a direct `pt -> eu` hop, but
-it is over the default size limit.
+`pt -> eu` is two hops: through English with the `opennmt` extra, and through
+Galician without it. MADLAD has a direct `pt -> eu` hop, but it is over the
+default size limit.
 
 ## Specialist provenance
 

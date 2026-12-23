@@ -5,6 +5,7 @@ source: linguonnx/translate/graph.py, linguonnx/model_index/translate.json
 generated: no
 verify: python -c 'import re; t=open("docs/licences.md", encoding="utf-8").read().split("\n-" + "->\n", 1)[1]; r=open("docs/routing.md", encoding="utf-8").read(); k=[re.search(r"^\| `\"%s\"`[^|]*\| `\(([^)]*)\)` \|$" % p, r, re.M)[1].split(", ").index("licence_tier") + 1 for p in ("fewest_hops", "dedicated")]; o={5: "fifth", 6: "sixth"}; assert "is the %s element under\n`fewest_hops` and the %s under `dedicated`" % tuple(o[i] for i in k) in t, k' && python scripts/check_docs.py docs/licences.md && pytest -q test/test_docs.py
 see: routing.md
+note: install `.[test]` first, which has each extra that the examples need
 -->
 
 `linguonnx` is Apache-2.0. The models are not all Apache-2.0, and a model's
